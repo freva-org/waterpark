@@ -11,7 +11,7 @@
 [source.shared]
 repo = "freva-org/grid-doctor"
 ref = "main"
-commit = "32732d5e47043cbb7d4239e28459188e2b0813df"
+commit = "f45ad4d34f1a306bfd6e94d17a84786021b65acf"
 source_dir = "docs/shared"
 target_dir = "shared"
 
