@@ -4,8 +4,8 @@
 # tell a hand edit from a sync without going to the network.
 
 [shared]
-commit = "86c13ab51dbdd81de6755a660230bd1c6969195e"
+commit = "59ce8a85f1aa9b530ab43a6b863ee173a35280ce"
 
 [shared.files]
-"high-level-access.md" = "0749150789a3b7fbb3091f651a1afa9e39e2dad3ed8c247bf43f7b8a9b886222"
-"technical-decisions.md" = "a861cbf5f57624ed0907d0f82b962872fc232dfdd44fe4fa5a4d1a486c9c4829"
+"high-level-access.md" = "2f947821871a40a43337f26284854c9366412934e56580781150f6fcaf034aa9"
+"technical-decisions.md" = "5c591d87409bc6ab39192e58b5cf0b4f1234215407934110068da3c09110c5fa"
