@@ -1,4 +1,4 @@
-<!-- Vendored from freva-org/grid-doctor@add625a1 (docs/shared/technical-decisions.md).
+<!-- Vendored from freva-org/grid-doctor@acf15cb0 (docs/shared/technical-decisions.md).
      Do not edit here: changes belong upstream and will be overwritten
      by scripts/sync_shared.py. -->
 
