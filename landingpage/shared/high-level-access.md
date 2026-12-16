@@ -1,4 +1,4 @@
-<!-- Vendored from freva-org/grid-doctor@1ebf0cdb (docs/shared/high-level-access.md).
+<!-- Vendored from freva-org/grid-doctor@d31eaf45 (docs/shared/high-level-access.md).
      Do not edit here: changes belong upstream and will be overwritten
      by scripts/sync_shared.py. -->
 
