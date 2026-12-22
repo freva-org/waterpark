@@ -1,0 +1,29 @@
+# The buckets shown on the website, in this order. A bucket that is not
+# listed here does not show up; that hides it, but does not protect it.
+#
+#   name    as in s3://<name>/
+#   title   shown in the dataset tree
+#   label   one line about what is in it
+#   href    optional: https:// link to more information
+#   locked  optional: listed, but cannot be opened yet; the text says why,
+#           for example "opens in June 2027"
+
+[[bucket]]
+name = "observations"
+title = "Observations"
+label = "Gridded and swath products from satellites and stations"
+
+[[bucket]]
+name = "reanalysis"
+title = "Reanalysis"
+label = "Reanalysis data for atmosphere, ocean and land"
+
+[[bucket]]
+name = "global"
+title = "Global models"
+label = "Global climate and storm-resolving simulations"
+
+[[bucket]]
+name = "regional"
+title = "Regional models"
+label = "Regional downscaling such as CORDEX"

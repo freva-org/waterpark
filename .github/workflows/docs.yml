@@ -75,7 +75,7 @@ jobs:
             landingpage/.prepared
             landingpage/.cache
             landingpage/.python-wheels
-          key: prepared-${{ hashFiles('landingpage/package-lock.json', 'landingpage/scripts/prepare.mjs', 'landingpage/scripts/build_examples.py', 'landingpage/web/**', 'landingpage/examples/*.py', 'landingpage/notebooks/**', 'landingpage/assets/waterpark-datasets.json') }}
+          key: prepared-${{ hashFiles('landingpage/package-lock.json', 'landingpage/scripts/prepare.mjs', 'landingpage/scripts/build_examples.py', 'landingpage/web/**', 'landingpage/examples/*.py', 'landingpage/notebooks/**', 'landingpage/buckets.toml', 'landingpage/scripts/buckets.mjs') }}
 
       - name: Prepare the Freva parts
         env:

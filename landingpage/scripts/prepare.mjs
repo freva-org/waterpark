@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { TREE_RECIPES } from "../web/recipes.js";
+import { parseBuckets } from "./buckets.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, ".prepared");
@@ -63,16 +64,14 @@ function remToWpRem(text) {
     .join("");
 }
 
-function rootsFrom(listing) {
-  const meta = listing.datasets ?? {};
-  return listing.buckets.map((bucket) => {
-    const entry = meta[bucket] ?? {};
-    const root = { name: entry.title || bucket, bucket };
-    if (entry.label) root.description = entry.label;
-    if (/^https:\/\//.test(entry.href ?? "")) root.link = { href: entry.href };
-    if (entry.locked) root.planned = typeof entry.locked === "string" ? entry.locked : "coming soon";
-    return root;
-  });
+function rootsFrom(buckets) {
+  return buckets.map(({ name, title, label, href, locked }) => ({
+    name: title,
+    bucket: name,
+    description: label,
+    ...(href && { link: { href } }),
+    ...(locked && { planned: locked }),
+  }));
 }
 
 async function prepareWeb() {
@@ -218,7 +217,7 @@ async function prepareNotebook(addonBase, wheels, roots) {
 }
 
 async function main() {
-  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/recipes.js", "web/ui.css", "assets/waterpark-datasets.json", "assets/icons/tree.svg", "assets/favicon.ico"]
+  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/recipes.js", "web/ui.css", "buckets.toml", "scripts/buckets.mjs", "assets/icons/tree.svg", "assets/favicon.ico"]
     .concat(readdirSync(join(ROOT, "examples")).filter((f) => f.endsWith(".py")).map((f) => `examples/${f}`))
     .concat(readdirSync(join(ROOT, "notebooks")).map((f) => `notebooks/${f}`));
   const key = sha256(inputs.map((path) => `${path}:${existsSync(join(ROOT, path)) ? sha256(read(path)) : "-"}`).join("\n"));
@@ -228,7 +227,7 @@ async function main() {
   }
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const roots = rootsFrom(JSON.parse(read("assets/waterpark-datasets.json")));
+  const roots = rootsFrom(parseBuckets(read("buckets.toml").toString()));
   log("web");
   const web = await prepareWeb();
   log("python add-ons");

@@ -1,16 +1,15 @@
 ---
 /**
  * The collections on the hub, rendered at build time from the same
- * assets/waterpark-datasets.json that the live tree reads. web/site.js mounts the live dataset tree (@freva-org/dataset-tree)
+ * buckets.toml that the live tree reads. web/site.js mounts the live dataset tree (@freva-org/dataset-tree)
  * into [data-wp-dataset-tree]; once it has, the static list steps aside.
  * Without JavaScript, or without the Freva parts, the list is what shows,
  * and it is what search engines read either way.
  */
-import catalogue from "../../assets/waterpark-datasets.json";
+import source from "../../buckets.toml?raw";
+import { parseBuckets } from "../../scripts/buckets.mjs";
 
-type Entry = { title: string; label: string; href?: string; locked?: string };
-const datasets = catalogue.datasets as Record<string, Entry>;
-const rows = catalogue.buckets.map((bucket) => ({ bucket, ...datasets[bucket] }));
+const rows = parseBuckets(source);
 ---
 
 <div class="wp-datasets not-content" data-portal-tree-panel>
@@ -24,7 +23,7 @@ const rows = catalogue.buckets.map((bucket) => ({ bucket, ...datasets[bucket] })
             {row.locked && <span class="soon">{row.locked}</span>}
           </span>
           <span class="label">{row.label}</span>
-          <code class="path">s3://{row.bucket}/</code>
+          <code class="path">s3://{row.name}/</code>
         </li>
       ))
     }
