@@ -1,8 +1,7 @@
 ---
 /**
  * The collections on the hub, rendered at build time from the same
- * assets/waterpark-datasets.json that scripts/refresh_buckets.py keeps
- * current. web/site.js mounts the live dataset tree (@freva-org/dataset-tree)
+ * assets/waterpark-datasets.json that the live tree reads. web/site.js mounts the live dataset tree (@freva-org/dataset-tree)
  * into [data-wp-dataset-tree]; once it has, the static list steps aside.
  * Without JavaScript, or without the Freva parts, the list is what shows,
  * and it is what search engines read either way.
@@ -25,7 +24,7 @@ const rows = catalogue.buckets.map((bucket) => ({ bucket, ...datasets[bucket] })
             {row.locked && <span class="soon">{row.locked}</span>}
           </span>
           <span class="label">{row.label}</span>
-          <code class="path">s3://{row.bucket}/healpix/</code>
+          <code class="path">s3://{row.bucket}/</code>
         </li>
       ))
     }

@@ -102,15 +102,10 @@ shared-update:
 logo: install
     node scripts/make-logo.mjs
 
-# Refresh the dataset listing from the live S3 endpoint
+# Crawl the buckets for the dataset tree's search index (needs s3fs)
 [group('content')]
-buckets:
-    python3 scripts/refresh_buckets.py
-
-# Report whether the dataset listing is stale
-[group('content')]
-buckets-check:
-    python3 scripts/refresh_buckets.py --check
+search-index:
+    python3 scripts/dataset_tree_search_index.py
 
 # The examples go to the network; the docs build does not. Refreshing the
 # figures is therefore its own step, run when an example changes rather than

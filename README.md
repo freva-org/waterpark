@@ -220,10 +220,15 @@ Browser, STAC Browser, runnable code, notebook links) are wired in by
 
 ### Dataset listing
 
-`landingpage/scripts/refresh_buckets.py` regenerates
-`assets/waterpark-datasets.json` from the live S3 endpoint, keeping any
-hand-written descriptions. Needs `WATERPARK_S3_KEY` and
-`WATERPARK_S3_SECRET`.
+`landingpage/assets/waterpark-datasets.json` lists the public buckets
+(`observations`, `reanalysis`, `global`, `regional`) with their titles. Edit it
+by hand. Which real bucket a store is in does not matter here: nginx on
+s3.waterpark.dkrz.de looks that up (role `s3_table` in dkrz-deployments,
+which also decides what is hidden from the tree).
+
+`just site::search-index` crawls them into
+`assets/dataset-tree-search-index.json`, which the tree's search uses. The
+`waterpark_sync` workflow does that every night.
 
 ## Continuous integration
 

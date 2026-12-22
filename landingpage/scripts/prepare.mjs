@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { TREE_RECIPES } from "../web/recipes.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, ".prepared");
@@ -181,7 +182,7 @@ async function prepareNotebook(addonBase, wheels, roots) {
   const { buildPanelData, dataPanelSite } = await import(esm("@freva-org/jupyterlite-freva-data/site"));
   const { prepareNotebookSite } = await import(esm("@freva-org/jupyterlite-freva-kernel/prepare"));
   const panel = dataPanelSite({
-    data: buildPanelData({ instanceId: "home", s3: { endpoint: ENDPOINT, origin: ENDPOINT, style: "path", roots }, packages: PYTHON.packages }),
+    data: buildPanelData({ instanceId: "home", s3: { endpoint: ENDPOINT, origin: ENDPOINT, style: "path", roots }, packages: PYTHON.packages, recipes: TREE_RECIPES }),
     siteName: "Waterpark",
     title: "Waterpark data",
     iconSvg: read("assets/icons/tree.svg").toString(),
@@ -217,7 +218,7 @@ async function prepareNotebook(addonBase, wheels, roots) {
 }
 
 async function main() {
-  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/ui.css", "assets/waterpark-datasets.json", "assets/icons/tree.svg", "assets/favicon.ico"]
+  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/recipes.js", "web/ui.css", "assets/waterpark-datasets.json", "assets/icons/tree.svg", "assets/favicon.ico"]
     .concat(readdirSync(join(ROOT, "examples")).filter((f) => f.endsWith(".py")).map((f) => `examples/${f}`))
     .concat(readdirSync(join(ROOT, "notebooks")).map((f) => `notebooks/${f}`));
   const key = sha256(inputs.map((path) => `${path}:${existsSync(join(ROOT, path)) ? sha256(read(path)) : "-"}`).join("\n"));
