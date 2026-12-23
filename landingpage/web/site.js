@@ -1,4 +1,5 @@
 // Connects the Freva packages to the site's pages; configured by #wp-site (src/components/Head.astro).
+import { TREE_RECIPES } from "./recipes.js";
 import { initCodeCopy } from "@freva-org/browser-python/ui/copy";
 
 const config = JSON.parse(document.getElementById("wp-site")?.textContent || "null");
@@ -157,22 +158,22 @@ async function mountTree(host) {
       import("@freva-org/browser-python/ui/notebook"),
     ]);
   const store = config.tree;
-  const digests = Object.fromEntries(await Promise.all(recipes.TREE_RECIPES.map(async (r) => [r.id, await sha256Hex(r.template)])));
-  const runnable = recipes.runnableRecipes(config.playground.packages);
+  const digests = Object.fromEntries(await Promise.all(TREE_RECIPES.map(async (r) => [r.id, await sha256Hex(r.template)])));
+  const runnable = recipes.runnableRecipes(config.playground.packages, TREE_RECIPES);
   const block = bridge.registerPythonBlock({
     host,
     config: playgroundConfig({
       ...config.playground,
-      examples: recipes.TREE_RECIPES.filter((r) => runnable.includes(r.id)).map((r) => ({ id: recipes.recipeExampleId(r.id), sha256: digests[r.id], title: r.label })),
+      examples: TREE_RECIPES.filter((r) => runnable.includes(r.id)).map((r) => ({ id: recipes.recipeExampleId(r.id), sha256: digests[r.id], title: r.label })),
       recipes: runnable,
       recipeDigests: digests,
       store,
     }),
-    sources: new Map(recipes.TREE_RECIPES.map((r) => [recipes.recipeExampleId(r.id), { title: r.label, source: r.template }])),
+    sources: new Map(TREE_RECIPES.map((r) => [recipes.recipeExampleId(r.id), { title: r.label, source: r.template }])),
     bind: (request, example) => {
       if (!example.source.includes(recipes.STORE_PLACEHOLDER)) return example;
       const binding = request.datasetId ? recipes.bindStore(request.datasetId, store) : null;
-      const recipe = recipes.TREE_RECIPES.find((r) => recipes.recipeExampleId(r.id) === request.exampleId);
+      const recipe = TREE_RECIPES.find((r) => recipes.recipeExampleId(r.id) === request.exampleId);
       if (!binding || !recipe) return null;
       return {
         title: `${binding.s3Path.replace(/\/+$/, "").split("/").pop()} · ${recipe.label}`,
@@ -199,7 +200,7 @@ async function mountTree(host) {
   const handle = mountDatasetTree(host, {
     source: createS3Source(store),
     toolbarExtras: [notebookButton, expand].filter(Boolean),
-    accessExamples: (node) => recipes.recipeAccessExamples(node, { store, digests, runnable }),
+    accessExamples: (node) => recipes.recipeAccessExamples(node, { store, digests, runnable, recipes: TREE_RECIPES }),
     python: { enabled: true, onTry: (event) => void block.tryPython(event).catch(() => undefined) },
     onOpenNotebook: (node) => openNotebook({ dataset: node.id }),
     onInspect: (node) => openInspector(node.inspect),

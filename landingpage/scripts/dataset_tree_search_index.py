@@ -6,13 +6,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 import s3fs
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
+SITE = Path(__file__).resolve().parent.parent
 MAX_DEPTH = 12
 
 
@@ -68,11 +69,11 @@ def crawl(fs, bucket: str, title: str, workers: int) -> tuple[list, bool]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--endpoint", default="https://s3.waterpark.dkrz.de")
+    ap.add_argument("--buckets", type=Path, default=SITE / "buckets.toml")
     ap.add_argument(
-        "--buckets", type=Path, default=ASSETS / "waterpark-datasets.json"
-    )
-    ap.add_argument(
-        "--out", type=Path, default=ASSETS / "dataset-tree-search-index.json"
+        "--out",
+        type=Path,
+        default=SITE / "assets" / "dataset-tree-search-index.json",
     )
     ap.add_argument("--workers", type=int, default=16)
     args = ap.parse_args()
@@ -82,15 +83,14 @@ def main() -> None:
         use_listings_cache=False,
         client_kwargs={"endpoint_url": args.endpoint},
     )
-    meta = json.loads(args.buckets.read_text())
+    buckets = tomllib.loads(args.buckets.read_text())["bucket"]
     entries, complete = [], True
-    for bucket in meta["buckets"]:
-        info = meta.get("datasets", {}).get(bucket) or {}
-        if info.get("locked"):
+    for bucket in buckets:
+        if bucket.get("locked"):
             continue
-        title = info.get("title") or bucket
-        found, ok = crawl(fs, bucket, title, args.workers)
-        print(f"{bucket}: {len(found)} entries", file=sys.stderr)
+        name = bucket["name"]
+        found, ok = crawl(fs, name, bucket["title"], args.workers)
+        print(f"{name}: {len(found)} entries", file=sys.stderr)
         entries += found
         complete &= ok
     entries.sort(key=lambda entry: entry["id"])

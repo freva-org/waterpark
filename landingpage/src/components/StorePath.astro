@@ -1,18 +1,22 @@
 ---
 /**
- * The store URL, taken apart. Every store on the hub has this shape, so
- * showing it once with its parts named answers most "where is X" questions.
+ * A store URL plus the group inside it, taken apart. Every store on the hub
+ * has this shape, so showing it once with its parts named answers most
+ * "where is X" questions. The highlighted parts are inside the store.
  */
 const parts = [
-  { text: "reanalysis", name: "project" },
-  { text: "healpix", name: "grid" },
-  { text: "era5", name: "dataset" },
-  { text: "P1M", name: "frequency" },
-  { text: "level_5.zarr", name: "level" },
+  { text: "reanalysis", name: "kind" },
+  { text: "atmos", name: "realm" },
+  { text: "dwd", name: "institute" },
+  { text: "icon-dream", name: "product" },
+  { text: "icon-dream-global-v1.zarr", name: "store" },
+  { text: "mon", name: "frequency" },
+  { text: "mean", name: "method" },
+  { text: "level_5", name: "level" },
 ];
 ---
 
-<figure class="wp-path" aria-label="The parts of a store URL">
+<figure class="wp-path" aria-label="The parts of a store URL and the group inside the store">
   <span class="scheme">s3://</span>
   {
     parts.map((part, i) => (
@@ -55,7 +59,7 @@ const parts = [
     background: var(--sl-color-gray-6);
     color: var(--sl-color-white);
   }
-  .part:nth-child(n + 8) code {
+  .part:nth-child(n + 12) code {
     border-color: color-mix(in srgb, var(--wp-amber) 60%, transparent);
   }
   .name {
