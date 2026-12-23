@@ -1,0 +1,153 @@
+---
+title: "Add a dataset"
+description: How to get a climate or observation dataset onto Waterpark. You write a short recipe, we convert and publish the data.
+---
+
+import { LinkButton, LinkCard, CardGrid, Steps } from "@astrojs/starlight/components";
+
+Is a dataset missing that you and others would use? You can add it. You write a
+**recipe**: a short description of the dataset and a bit of Python that opens
+the source files. We review it, run the conversion and publish the result.
+
+You do not need access to our storage, and you do not need to know how HEALPix
+remapping works. That part is the same for every gridded dataset.
+
+<LinkButton href="https://github.com/freva-org/waterpark-recipes/issues/new?template=dataset.yaml" icon="external">Suggest a dataset</LinkButton>
+<LinkButton href="https://github.com/freva-org/waterpark-recipes" variant="secondary" icon="github">Recipe repository</LinkButton>
+
+## Before you start
+
+- **The licence must allow sharing.** Everything on the hub is public, so the
+  provider's terms have to allow us to publish a converted copy.
+- **Others should want it too.** Space is limited. Tell us who would use the
+  data.
+- **It can be gridded or not.** Satellite products, reanalyses and model output
+  become HEALPix pyramids. For data from stations, ships or balloons we are
+  still working out the format, so please talk to us first.
+
+## Step by step
+
+<Steps>
+
+1. **Suggest the dataset**
+
+   [Open an issue](https://github.com/freva-org/waterpark-recipes/issues/new?template=dataset.yaml)
+   with a link to the data, its licence and a rough size. Please wait for our
+   answer before you write code: we may not have the space, or someone may
+   already be working on it.
+
+2. **Write the recipe**
+
+   Fork the [recipe repository](https://github.com/freva-org/waterpark-recipes),
+   clone your fork and copy the template. You need
+   [uv](https://docs.astral.sh/uv/) and [just](https://just.systems).
+
+   ```sh
+   just new my-dataset
+   ```
+
+   Then fill in the four files in `recipes/my-dataset/`:
+
+   | File | What goes in |
+   |---|---|
+   | `recipe.toml` | source, licence, name of the result |
+   | `recipe.py` | which files to read, and how to open them |
+   | `README.md` | known problems, and what you checked |
+   | `LICENSE-DATA.md` | where the provider allows sharing |
+
+3. **Check it**
+
+   Open a few time steps and compare them with the source: units, time stamps,
+   missing values. Then run
+
+   ```sh
+   just check
+   ```
+
+   It finds missing fields and wrong names. It cannot tell whether the values
+   are right.
+
+4. **Open a pull request**
+
+   We look at the licence, the name, the units and the code, and may ask you to
+   change something.
+
+5. **We convert and publish**
+
+   We run a short test first and ask you to look at the result. Then we convert
+   the whole dataset, publish it and add it to the
+   [Data Browser](/databrowser/) and the [STAC Browser](/stac-browser/).
+
+</Steps>
+
+Can only you or your institute reach the source files? Say so in the issue, and
+we will find a way together.
+
+## What a recipe looks like
+
+`recipe.py` has two functions. This sketch is for daily files of precipitation
+sums in millimetres:
+
+```python title="recipes/my-dataset/recipe.py"
+from datetime import timedelta
+
+import xarray as xr
+
+
+def files(group, start, end):
+    """Source files for a time range; the end is not included."""
+    days = [start + timedelta(days=n) for n in range((end - start).days)]
+    return [f"/data/precip_{day:%Y%m%d}.nc" for day in days]
+
+
+def open_files(paths, group):
+    """Open the files, still on their own grid."""
+    ds = xr.open_mfdataset(paths)
+    # mm per day -> kg m-2 s-1
+    pr = (ds["precip"] / 86400).astype("float32")
+    pr.attrs = {
+        "units": "kg m-2 s-1",
+        "standard_name": "precipitation_flux",
+        "long_name": "Precipitation",
+        "cell_methods": "time: mean",
+        "original_name": "precip",
+    }
+    return pr.to_dataset(name="pr")
+```
+
+Remapping, the pyramid levels, chunking and uploading are not part of a recipe.
+
+## Published data does not change
+
+People cite the data and expect the same numbers next year. So a published
+dataset only ever grows by **new time steps**. If a value has to be corrected,
+we publish a new version next to the old one: `-wp1`, then `-wp2`. The
+[store rules](https://github.com/freva-org/waterpark-recipes/blob/main/docs/store-rules.md)
+have the details.
+
+## Read more
+
+<CardGrid>
+  <LinkCard
+    title="Contributor guide"
+    description="Every step in detail, and how to change a recipe later."
+    href="https://github.com/freva-org/waterpark-recipes/blob/main/CONTRIBUTING.md"
+  />
+  <LinkCard
+    title="Recipe format"
+    description="Every field of recipe.toml and what the two functions return."
+    href="https://github.com/freva-org/waterpark-recipes/blob/main/docs/recipe-format.md"
+  />
+  <LinkCard
+    title="Template"
+    description="The files you start from."
+    href="https://github.com/freva-org/waterpark-recipes/tree/main/template"
+  />
+  <LinkCard
+    title="Instructions for coding agents"
+    description="Working with an AI assistant? Let it read this first."
+    href="https://github.com/freva-org/waterpark-recipes/blob/main/AGENTS.md"
+  />
+</CardGrid>
+
+Questions? Write to [waterpark@support.dkrz.de](mailto:waterpark@support.dkrz.de).
