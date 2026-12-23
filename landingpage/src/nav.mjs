@@ -40,6 +40,10 @@ export const nav = [
     ],
   },
   {
+    label: "Contribute",
+    items: ["add-a-dataset"],
+  },
+  {
     label: "Operation",
     items: ["tools"],
   },
