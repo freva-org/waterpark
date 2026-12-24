@@ -72,18 +72,10 @@ dataset the changed files define, against the real object store.
   names a dataset in the same file
 - `fs_type`, `root_path`, `drs_format`, `glob_pattern` all present
 - `root_path` is `s3://…` and `endpoint_url` is `https://s3.waterpark.dkrz.de`
-  or `https://s3.dkrz.cloud`
 - every `defaults` key is a known facet or declared in `schema.toml` - a typo is
   not an error, the field is silently dropped, so this is the only thing that
   will tell you
-- `fs_type = "s3"`, no `inherits_from`
-- `https://s3.waterpark.dkrz.de` is read with `anon = true` and nothing else.
-  `https://s3.dkrz.cloud` takes either `anon = true` or `key` and `secret`,
-  both as `"{{ env('WATERPARK_S3_KEY') }}"` and
-  `"{{ env('WATERPARK_S3_SECRET') }}"`: the crawler fills them in from the
-  environment. A literal value under any credential name (`key`, `secret`,
-  `token`, `password`, `aws_*`, ...) anywhere in a `storage_options` fails,
-  and so does an `env()` with a default
+- `fs_type = "s3"`, `anon = true`, no `inherits_from`
 - the `uri` and `file` rules stay in `schema.toml`: they decide what the unique
   key is, and the whole delivery model is built on it
 - a file defining several datasets keeps its `special` rules inside
@@ -108,20 +100,26 @@ whenever it discovers zero files, whatever threshold you set, so a config must
 wait until its bucket has something in it.
 
 
-## The HEALPix stores on s3.dkrz.cloud
+## The HEALPix stores (`<name>-wpN.zarr`)
 
 The stores written since December 2026 (`<product folder>/<name>-wpN.zarr`,
 one Zarr group per `<freq>/<method>/level_NN`) are crawled by the `crawl`
 workflow (`.github/workflows/crawl.yml`), twice a day and on demand, not by
-the `catalogue` workflow above:
+the `catalogue` workflow above. It needs no secrets or variables: like
+everything else it reads anonymously through `https://s3.waterpark.dkrz.de`,
+whose routing table maps the public buckets (`observations`, `reanalysis`,
+`global`, `regional`) to where the stores really are. That endpoint refuses
+recursive listings above the stores, so the crawler walks the folders with
+`delimiter=/` listings. On a pull request the workflow crawls as a dry run
+and publishes nothing.
 
 ```
 freva-org/waterpark-recipes  recipe.toml --(recipes crawler-config)--> crawler.toml
 crawl workflow, crawl job    metadata-crawler add (jsonlines)  -> YAML + *.json.gz
-  (contents: read, keys)     waterpark-normalise               -> intake/
+  (contents: read)           waterpark-normalise               -> intake/
                              waterpark-stac                    -> stac/
 crawl workflow, publish job  git commit, only if changed       -> branch `catalogues`
-  (contents: write, no keys)
+  (contents: write)
 freva-org/chores (private)   metadata-crawler solr index       -> Solr (nextgems:8983)
 readers                      STAC Browser on the site    <- stac/catalog.json on `catalogues`
                              Data Browser (freva)        <- Solr, one entry per group
@@ -130,21 +128,12 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 
 | step | runs where | what |
 |---|---|---|
-| crawler config | crawl job | `uv run recipes crawler-config` from freva-org/waterpark-recipes at `RECIPES_REF`: one dataset per product folder, version from `-(?P<version>wp\d+)\.zarr$` |
-| keys | crawl job | every dataset gets `key`/`secret` as `"{{ env('WATERPARK_S3_KEY') }}"`/`"{{ env('WATERPARK_S3_SECRET') }}"`; the crawler renders them in the crawl step only |
-| crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF`, `--shadow key secret`; the step fails if either key appears in the output |
+| crawler config | crawl job | `uv run recipes crawler-config` from freva-org/waterpark-recipes at `RECIPES_REF`: one dataset per product folder, `root_path = "s3://<public path>"`, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$` |
+| crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` |
 | normalise, STAC | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests |
 | index | freva-org/chores | from the `catalogues` branch: `gzip -kn intake/*.jsonl` renamed to `.json.gz`, then `metadata-crawler solr index intake/waterpark.yaml` |
 | browse | the site | `landingpage/assets/stac-browser.config.js` reads the static catalogue from `raw.githubusercontent.com` |
-
-The workflow needs, in the repository settings:
-
-| name | kind | what |
-|---|---|---|
-| `WATERPARK_S3_KEY` | secret | S3 access key with read access, for `https://s3.dkrz.cloud` |
-| `WATERPARK_S3_SECRET` | secret | its secret |
-| `WATERPARK_BUCKET` | variable | the bucket the stores are in; passed to `recipes crawler-config` |
 
 The `catalogues` branch holds:
 

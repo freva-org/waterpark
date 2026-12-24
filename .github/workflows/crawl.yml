@@ -1,15 +1,21 @@
 name: Crawl
 
-# Crawls the HEALPix stores on s3.dkrz.cloud and publishes the result to the
+# Crawls the HEALPix stores and publishes the result to the
 # `catalogues` branch: an intake catalogue (intake/) and a static STAC
 # catalogue (stac/) that the site's STAC Browser reads. Solr is fed from that
 # branch elsewhere. The older datasets in catalogue/datasets/ stay with the
 # `catalogue` workflow.
 #
-# Needs: secrets WATERPARK_S3_KEY, WATERPARK_S3_SECRET (read access) and the
-# variable WATERPARK_BUCKET (the bucket the stores are in).
+# No secrets: the crawl reads anonymously through https://s3.waterpark.dkrz.de,
+# whose routing table maps the public buckets to where the stores really are.
+# On a pull request it crawls as a dry run and publishes nothing.
 
 on:
+  pull_request:
+    paths:
+      - "catalogue/bin/waterpark-normalise"
+      - "catalogue/bin/waterpark-stac"
+      - ".github/workflows/crawl.yml"
   schedule:
     - cron: "23 5,17 * * *"
   workflow_dispatch:
@@ -22,11 +28,10 @@ env:
   # metadata-crawler main with the Zarr tree descent and version_pattern,
   # until a release has both
   CRAWLER_REF: 6a77e66a1e9a4e25f3547aeaa09e56cc76ed1078
-  ENDPOINT: https://s3.dkrz.cloud
 
 concurrency:
-  group: crawl
-  cancel-in-progress: false
+  group: crawl-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   crawl:
@@ -59,70 +64,28 @@ jobs:
             pyyaml
 
       - name: Crawler config from the recipes
-        env:
-          WATERPARK_BUCKET: ${{ vars.WATERPARK_BUCKET }}
         run: |
           set -euo pipefail
-          if [ -z "$WATERPARK_BUCKET" ]; then
-            echo "::error::repository variable WATERPARK_BUCKET is not set"
-            exit 1
-          fi
           # `recipes crawler-config` writes one metadata-crawler dataset per
-          # product folder (root_path = the folder holding <name>-wpN.zarr,
-          # version from -(?P<version>wp\d+)\.zarr$). Adjust this call if its
-          # options change in freva-org/waterpark-recipes.
-          (cd recipes && uv run recipes crawler-config \
-             --bucket "$WATERPARK_BUCKET" -o "$GITHUB_WORKSPACE/crawler.toml")
+          # product folder: root_path = s3://<public path of the folder holding
+          # <name>-wpN.zarr>, storage_options = {anon = true, endpoint_url =
+          # "https://s3.waterpark.dkrz.de"}, version from -(?P<version>wp\d+)\.zarr$.
+          # Adjust this call if its options change in freva-org/waterpark-recipes.
+          (cd recipes && uv run recipes crawler-config -o "$GITHUB_WORKSPACE/crawler.toml")
 
-      # The keys go into each dataset's storage_options as env() templates,
-      # which the crawler renders from the environment of the crawl step.
-      # A drs_settings-wide storage_options would not be rendered.
-      - name: Credentials as env() templates
-        shell: python
-        run: |
-          import os
-          import tomllib
-          from pathlib import Path
-
-          config = tomllib.loads(Path("crawler.toml").read_text())
-          names = sorted(k for k in config if k != "drs_settings")
-          if not names:
-              raise SystemExit("the crawler config defines no dataset")
-          lines = []
-          for name in names:
-              lines += [f'["{name}".storage_options]',
-                        f'endpoint_url = "{os.environ['ENDPOINT']}"',
-                        "key = \"{{ env('WATERPARK_S3_KEY') }}\"",
-                        "secret = \"{{ env('WATERPARK_S3_SECRET') }}\"",
-                        "anon = false", ""]
-          Path("credentials.toml").write_text("\n".join(lines))
-          print(f"{len(names)} dataset(s): {', '.join(names)}")
-
+      # The endpoint refuses recursive listings above the stores, so the
+      # crawler walks the folders with delimiter listings.
       - name: Crawl
-        env:
-          WATERPARK_S3_KEY: ${{ secrets.WATERPARK_S3_KEY }}
-          WATERPARK_S3_SECRET: ${{ secrets.WATERPARK_S3_SECRET }}
         run: |
           set -euo pipefail
           mkdir -p out
           metadata-crawler add out/waterpark.yml \
             --config-file crawler.toml \
-            --config-file credentials.toml \
             --data-store-prefix "$PWD/out/waterpark" \
-            --shadow key secret \
             --batch-size 500 \
             --scan-concurrency 64 \
             --n-procs 2 \
             --fail-under 1
-          # Nothing that is published may hold a key.
-          for value in "$WATERPARK_S3_KEY" "$WATERPARK_S3_SECRET"; do
-            [ -n "$value" ] || continue
-            if grep -rqF -- "$value" out \
-               || gzip -dc out/*.json.gz | grep -qF -- "$value"; then
-              echo "::error::a credential ended up in the crawl output"
-              exit 1
-            fi
-          done
 
       - name: Normalise and build the STAC catalogue
         run: |
@@ -137,8 +100,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # Separate from the crawl, so the token that can push never shares a job
-  # with the S3 keys.
+  # The only job that can write, and never for a pull request.
   publish:
     needs: crawl
     if: github.event_name != 'pull_request'
