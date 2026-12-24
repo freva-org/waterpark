@@ -45,6 +45,9 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `schema.toml` | shared index schema and the `uri`/`file` rules |
 | `bin/waterpark-catalogue` | the service |
 | `bin/waterpark-validate` | the config rules, run by CI only |
+| `bin/waterpark-normalise` | crawler output to git-friendly files, for the `catalogues` branch |
+| `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
+| `tests/` | unit tests of the three tools above (`catalogue-tools` workflow) |
 | `deploy/` | systemd units and the server config template |
 
 Settings, credentials, state and the downloaded catalogues all live under
@@ -69,10 +72,18 @@ dataset the changed files define, against the real object store.
   names a dataset in the same file
 - `fs_type`, `root_path`, `drs_format`, `glob_pattern` all present
 - `root_path` is `s3://…` and `endpoint_url` is `https://s3.waterpark.dkrz.de`
+  or `https://s3.dkrz.cloud`
 - every `defaults` key is a known facet or declared in `schema.toml` - a typo is
   not an error, the field is silently dropped, so this is the only thing that
   will tell you
-- `fs_type = "s3"`, `anon = true`, no `inherits_from`
+- `fs_type = "s3"`, no `inherits_from`
+- `https://s3.waterpark.dkrz.de` is read with `anon = true` and nothing else.
+  `https://s3.dkrz.cloud` takes either `anon = true` or `key` and `secret`,
+  both as `"{{ env('WATERPARK_S3_KEY') }}"` and
+  `"{{ env('WATERPARK_S3_SECRET') }}"`: the crawler fills them in from the
+  environment. A literal value under any credential name (`key`, `secret`,
+  `token`, `password`, `aws_*`, ...) anywhere in a `storage_options` fails,
+  and so does an `env()` with a default
 - the `uri` and `file` rules stay in `schema.toml`: they decide what the unique
   key is, and the whole delivery model is built on it
 - a file defining several datasets keeps its `special` rules inside
@@ -83,10 +94,92 @@ dataset the changed files define, against the real object store.
 `call` expressions are executed by the crawler in CI, so a config file here is
 code and reviewed as such - it runs with the workflow's own permissions.
 
+**The daily crawl fails since 23 December 2026** for every dataset, with
+`Could not fulfill discovery threshold!` after finding 0 files. The object
+store behind `https://s3.waterpark.dkrz.de` now serves the four buckets in
+`landingpage/buckets.toml` (`observations`, `reanalysis`, `global`,
+`regional`): the buckets the configs name (`icdc`, `nextgems`, `cmip6`, ...)
+answer `NoSuchBucket`, and a listing above the stores is refused unless it
+uses `delimiter=/`. Every `root_path` needs to move to the new layout; until
+then the host keeps serving the last snapshot that passed.
+
 **A dataset with no data yet cannot be added.** The crawler raises `EmptyCrawl`
 whenever it discovers zero files, whatever threshold you set, so a config must
 wait until its bucket has something in it.
 
+
+## The HEALPix stores on s3.dkrz.cloud
+
+The stores written since December 2026 (`<product folder>/<name>-wpN.zarr`,
+one Zarr group per `<freq>/<method>/level_NN`) are not crawled by the
+workflow above: they are crawled in freva-org/chores on self-hosted runners
+at DKRZ, and only the result comes back here. (A config in `datasets/` may
+point at `https://s3.dkrz.cloud` with keys from `env()`, see above, but the
+crawl step of the `catalogue` workflow does not pass `WATERPARK_S3_KEY` and
+`WATERPARK_S3_SECRET` to the crawler yet.)
+
+```
+waterpark-recipes   recipe.toml --(recipes crawler-config)--> crawler config
+freva-org/chores    metadata-crawler add (jsonlines)  -> YAML + *.json.gz
+  (private, runner    waterpark-normalise              -> intake/
+   at DKRZ)           waterpark-stac                   -> stac/
+                      git push                         -> branch `catalogues` here
+                      metadata-crawler solr index      -> Solr (nextgems:8983)
+readers             STAC Browser on the site      <- stac/catalog.json on `catalogues`
+                    Data Browser (freva)          <- Solr, one entry per group
+                    intake                        <- intake/<name>.yaml on `catalogues`
+```
+
+| step | runs where | what |
+|---|---|---|
+| crawler config | freva-org/waterpark-recipes | `recipes crawler-config` writes one metadata-crawler section per product folder; the dialect takes the version from `-(?P<version>wp\d+)\.zarr$` |
+| crawl | freva-org/chores, self-hosted runner at DKRZ | `metadata-crawler add <name>.yml` with the jsonlines backend; keys from the runner's environment |
+| normalise | chores, with this repository checked out | `catalogue/bin/waterpark-normalise` |
+| STAC | chores | `catalogue/bin/waterpark-stac` |
+| publish | chores | plain git commit to `catalogues` (no LFS, no history rewrite) |
+| index | chores | `metadata-crawler solr index <name>.yml` against the crawler's own output |
+| browse | the site | `landingpage/assets/stac-browser.config.js` reads the static catalogue from `raw.githubusercontent.com` |
+
+The `catalogues` branch holds:
+
+```
+intake/<name>.yaml            intake catalogue, sources next to it
+intake/<name>-latest.jsonl    one record per Zarr group, sorted by `file`
+intake/<name>-files.jsonl     every version
+stac/catalog.json             root -> one collection per product folder
+stac/<folder>/collection.json      -> one item per <store>.zarr
+stac/<folder>/<store>/<store>.json    one asset per group, plus the whole tree
+```
+
+Both tools give the same bytes for the same records, so a crawl that found
+nothing new is an empty commit chores can skip, and a change shows up as a
+diff of the lines that changed.
+
+```
+pip install pyyaml                     # all the tools need
+catalogue/bin/waterpark-normalise out/*.yml --out catalogues/intake
+catalogue/bin/waterpark-stac catalogues/intake/*.yaml --out catalogues/stac
+python -m pip install -r catalogue/tests/requirements.txt
+python -m pytest catalogue/tests      # what the catalogue-tools workflow runs
+```
+
+`waterpark-normalise` drops what changes on every run (the timestamp, the
+dated description, the absolute `prefix`), rewrites each `urlpath` to
+`{{ CATALOG_DIR }}/<name>-<source>.jsonl` and writes the records
+uncompressed with sorted keys. It refuses a catalogue with a credential in
+any `storage_options`, before writing anything. Index Solr from the
+crawler's own YAML, not the normalised one: the crawler reads its records
+gzipped from `<prefix>-<index>.json.gz`, which the normalised copy no longer
+has.
+
+`waterpark-stac` reads every source of the catalogues it is given, one
+record per `uri`. Items are `<store>` without `.zarr`; an older `-wpN` has
+`deprecated: true` and `latest-version`/`successor-version` links, the newer
+one a `predecessor-version` link. Asset hrefs are the `s3://` URLs, with the
+`https://` URL as an alternate. Bounding boxes come from the crawler's
+`bbox` facet (0..360 longitudes are turned into -180..180), times from
+`time`; a record without a time range stops the build. JSON files in the
+output directory that the run did not write are removed.
 
 ## When something breaks
 
