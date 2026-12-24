@@ -1,7 +1,7 @@
 name: Catalogue tools
 
 # Unit tests of catalogue/bin: the config rules, and the normaliser and STAC
-# builder the private crawl runs with. Separate from `catalogue` on purpose:
+# builder the `crawl` workflow runs. Separate from `catalogue` on purpose:
 # a change to that workflow re-crawls every dataset.
 
 on:
