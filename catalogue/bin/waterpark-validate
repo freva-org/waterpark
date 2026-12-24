@@ -39,6 +39,30 @@ FACETS = {
 }
 
 
+BUCKET = re.compile(r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
+
+
+def excluded_buckets(path: Path) -> tuple[list[str], list[str]]:
+    """The buckets in an exclude list, and what is wrong with it."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        return [], [f"{path.name}: unreadable ({exc})"]
+    buckets: list[str] = []
+    problems: list[str] = []
+    for number, line in enumerate(lines, 1):
+        name = line.strip()
+        if not name or name.startswith("#"):
+            continue
+        if not BUCKET.match(name):
+            problems.append(f"{path.name}:{number}: '{name}' is not a bucket name")
+        elif name in buckets:
+            problems.append(f"{path.name}:{number}: '{name}' is listed twice")
+        else:
+            buckets.append(name)
+    return buckets, problems
+
+
 def datasets_in(doc: dict) -> list[str]:
     return [key for key in doc if key != "drs_settings"]
 
@@ -172,6 +196,7 @@ def main() -> int:
                         sorted((root / "catalogue/datasets").glob("*.toml")),
                         root / "landingpage/assets/stac-browser.config.js",
                         minimum=15)
+    problems += excluded_buckets(root / "catalogue/excluded-buckets.txt")[1]
     for problem in problems:
         print(problem, file=sys.stderr)
     print(f"{len(problems)} problem(s)")

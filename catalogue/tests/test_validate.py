@@ -46,3 +46,20 @@ def test_public_endpoint(validate, tmp_path):
 ])
 def test_rejected(validate, tmp_path, options):
     assert check(validate, tmp_path, options)
+
+
+def test_excluded_buckets_of_the_repository_parse(validate):
+    buckets, problems = validate.excluded_buckets(CATALOGUE / "excluded-buckets.txt")
+    assert problems == []
+    assert isinstance(buckets, list)
+
+
+def test_excluded_buckets(validate, tmp_path):
+    path = tmp_path / "excluded-buckets.txt"
+    path.write_text("# header\n\nalpha\n  beta-2  \n# gamma\n")
+    assert validate.excluded_buckets(path) == (["alpha", "beta-2"], [])
+    path.write_text("alpha\nalpha\nNot_A_Bucket\n")
+    buckets, problems = validate.excluded_buckets(path)
+    assert buckets == ["alpha"]
+    assert len(problems) == 2
+    assert validate.excluded_buckets(tmp_path / "missing.txt")[1]
