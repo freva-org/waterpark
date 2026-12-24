@@ -22,7 +22,21 @@ import tomllib
 from pathlib import Path
 
 DENY = {"xspies": "Waterpark is not permitted to index this bucket"}
+# The public endpoint is read anonymously. The new one may also be read with
+# a key, but only one the crawler takes from the environment at run time
+# (CI secrets WATERPARK_S3_KEY and WATERPARK_S3_SECRET): these files are public.
 ENDPOINT = "https://s3.waterpark.dkrz.de"
+ENDPOINT_KEYED = "https://s3.dkrz.cloud"
+ENDPOINTS = (ENDPOINT, ENDPOINT_KEYED)
+FROM_ENV = re.compile(r"""^\{\{\s*env\(\s*(['"])[A-Z][A-Z0-9_]*\1\s*\)\s*\}\}$""")
+# The names the crawler treats as secrets (metadata_crawler.api.stores.base).
+CREDENTIALS = {
+    "key", "secret", "token", "username", "user", "password", "passwd",
+    "secret_file", "secretfile", "os_password", "os_auth_token",
+    "aws_access_key_id", "aws_secret_access_key", "aws_session_token",
+    "aws_security_token", "access_key", "access_key_id", "secret_key",
+    "secret_access_key", "session_token", "security_token",
+}
 NAME = re.compile(r"^waterpark-[a-z0-9-]{1,40}$")
 REQUIRED = ("fs_type", "root_path", "drs_format", "glob_pattern")
 # Rendered for every record by schema.toml; a dataset file redefining them
@@ -37,6 +51,50 @@ FACETS = {
     "driving_model", "time", "time_aggregation", "data_type", "bbox",
     "format", "fs_type", "user",
 }
+
+
+def literal_credentials(node, path: str = "", inside: bool = False) -> list[str]:
+    """Credential keys in any storage_options below *node* not taken from env()."""
+    found: list[str] = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            here = f"{path}.{key}" if path else str(key)
+            if inside and str(key).lower() in CREDENTIALS:
+                if not (isinstance(value, str) and FROM_ENV.match(value)):
+                    found.append(here)
+            else:
+                found += literal_credentials(
+                    value, here, inside or key == "storage_options")
+    elif isinstance(node, list):
+        for number, value in enumerate(node):
+            found += literal_credentials(value, f"{path}[{number}]", inside)
+    return found
+
+
+def check_storage(options) -> list[str]:
+    """What is wrong with one dataset's storage_options."""
+    if not isinstance(options, dict):
+        return ["storage_options is missing"]
+    endpoint = options.get("endpoint_url")
+    if endpoint not in ENDPOINTS:
+        return [f"storage_options.endpoint_url must be one of {', '.join(ENDPOINTS)}"]
+    keyed = "key" in options or "secret" in options
+    if endpoint == ENDPOINT or not keyed:
+        if options.get("anon") is not True:
+            return ["storage_options.anon must be true"
+                    + ("" if endpoint == ENDPOINT
+                       else f", or key and secret from env() for {ENDPOINT_KEYED}")]
+        if keyed or set(options) & CREDENTIALS:
+            return [f"{endpoint} is read anonymously; no credentials"]
+        return []
+    problems = []
+    if options.get("anon") not in (None, False):
+        problems.append("storage_options.anon must not be true together with a key")
+    # Whether they come from env() is checked for the whole file, in
+    # literal_credentials.
+    if not ("key" in options and "secret" in options):
+        problems.append("storage_options needs both key and secret")
+    return problems
 
 
 def datasets_in(doc: dict) -> list[str]:
@@ -68,6 +126,9 @@ def validate(schema: Path, files: list[Path], collections: Path | None,
         except tomllib.TOMLDecodeError as exc:
             say(f"does not parse: {exc}")
             continue
+
+        for leak in literal_credentials(doc):
+            say(f"{leak}: credentials must come from \"{{{{ env('NAME') }}}}\"")
 
         names = datasets_in(doc)
         if not names:
@@ -127,14 +188,8 @@ def validate(schema: Path, files: list[Path], collections: Path | None,
             if bucket in DENY:
                 say(f"{name}: bucket '{bucket}': {DENY[bucket]}")
 
-            options = body.get("storage_options")
-            if not isinstance(options, dict):
-                say(f"{name}: storage_options is missing")
-            else:
-                if options.get("endpoint_url") != ENDPOINT:
-                    say(f"{name}: storage_options.endpoint_url must be {ENDPOINT}")
-                if options.get("anon") is not True:
-                    say(f"{name}: storage_options.anon must be true")
+            for problem in check_storage(body.get("storage_options")):
+                say(f"{name}: {problem}")
 
             defaults = body.get("defaults") or {}
             if not isinstance(defaults, dict):
