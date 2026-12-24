@@ -28,7 +28,8 @@ permissions: {}
 
 env:
   # waterpark-recipes ref the crawler config is generated from
-  RECIPES_REF: main
+  # back to main once freva-org/waterpark-recipes#3 (crawler-config) is merged
+  RECIPES_REF: add-waterpark-recipes
   # metadata-crawler main with the Zarr tree descent and version_pattern,
   # until a release has both
   CRAWLER_REF: 6a77e66a1e9a4e25f3547aeaa09e56cc76ed1078
