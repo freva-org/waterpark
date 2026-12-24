@@ -80,7 +80,7 @@ jobs:
           EXCLUDED: ${{ github.workspace }}/catalogue/excluded-buckets.txt
         run: |
           set -euo pipefail
-          (cd recipes && uv run recipes crawler-config --discover \
+          (cd recipes && uv run --extra stores recipes crawler-config --discover \
              --exclude-buckets "$EXCLUDED" -o "$GITHUB_WORKSPACE/crawler.toml")
           for value in "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY"; do
             if [ -n "$value" ] && grep -qF -- "$value" crawler.toml; then
