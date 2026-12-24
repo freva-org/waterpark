@@ -47,8 +47,9 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `bin/waterpark-validate` | the config rules, run by CI only |
 | `bin/waterpark-normalise` | crawler output to git-friendly files, for the `catalogues` branch |
 | `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
+| `bin/waterpark-search-index` | the dataset tree's search index, from the normalised files |
 | `excluded-buckets.txt` | buckets the `crawl` workflow leaves out |
-| `tests/` | unit tests of the three tools above (`catalogue-tools` workflow) |
+| `tests/` | unit tests of the four tools above (`catalogue-tools` workflow) |
 | `deploy/` | systemd units and the server config template |
 
 Settings, credentials, state and the downloaded catalogues all live under
@@ -128,19 +129,21 @@ freva-org/waterpark-recipes  bucket list --(recipes crawler-config --discover)--
 crawl workflow, crawl job    metadata-crawler add (jsonlines)  -> YAML + *.json.gz
   (contents: read)           waterpark-normalise               -> intake/
                              waterpark-stac                    -> stac/
+                             waterpark-search-index            -> search/
 crawl workflow, publish job  git commit, only if changed       -> branch `catalogues`
   (contents: write)
 freva-org/chores (private)   metadata-crawler solr index       -> Solr (nextgems:8983)
 readers                      STAC Browser on the site    <- stac/catalog.json on `catalogues`
                              Data Browser (freva)        <- Solr, one entry per group
                              intake                      <- intake/waterpark.yaml on `catalogues`
+                             dataset tree search (site)  <- search/dataset-tree-search-index.json
 ```
 
 | step | runs where | what |
 |---|---|---|
 | crawler config | crawl job, the only step with the secrets | `uv run --extra stores recipes crawler-config --discover --exclude-buckets catalogue/excluded-buckets.txt` from freva-org/waterpark-recipes at `RECIPES_REF`: every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
 | crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` |
-| normalise, STAC | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac` |
+| normalise, STAC, search index | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac`, `catalogue/bin/waterpark-search-index --buckets landingpage/buckets.toml` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |
 | index | freva-org/chores | from the `catalogues` branch: `gzip -kn intake/*.jsonl` renamed to `.json.gz`, then `metadata-crawler solr index intake/waterpark.yaml` |
 | browse | the site | `landingpage/assets/stac-browser.config.js` reads the static catalogue from `raw.githubusercontent.com` |
@@ -157,6 +160,7 @@ intake/waterpark-files.jsonl        every version
 stac/catalog.json                   root -> one collection per product folder
 stac/<folder>/collection.json            -> one item per <store>.zarr
 stac/<folder>/<store>/<store>.json          one asset per group, plus the whole tree
+search/dataset-tree-search-index.json   one entry per store and per folder above it
 ```
 
 `settings/` is overwritten from main on every run, so edit the exclude
@@ -190,6 +194,13 @@ one a `predecessor-version` link. Asset hrefs are the `s3://` URLs, with the
 `bbox` facet (0..360 longitudes are turned into -180..180), times from
 `time`; a record without a time range stops the build. JSON files in the
 output directory that the run did not write are removed.
+
+`waterpark-search-index` writes the dataset-tree-search-index-v1 file the
+site's dataset tree searches with: one entry per `.zarr` store and per
+folder above it, for the open buckets of `landingpage/buckets.toml`, whose
+titles name the roots. It replaces the separate nightly walk of the buckets
+(`waterpark_sync`). Folders without a store the crawl found are not in it;
+`complete` is true when every listed bucket has a store.
 
 ## When something breaks
 

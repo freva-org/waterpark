@@ -18,7 +18,9 @@ on:
     paths:
       - "catalogue/bin/waterpark-normalise"
       - "catalogue/bin/waterpark-stac"
+      - "catalogue/bin/waterpark-search-index"
       - "catalogue/excluded-buckets.txt"
+      - "landingpage/buckets.toml"
       - ".github/workflows/crawl.yml"
   schedule:
     - cron: "23 5,17 * * *"
@@ -137,11 +139,14 @@ jobs:
             --n-procs 2 \
             --fail-under 1
 
-      - name: Normalise and build the STAC catalogue
+      - name: Normalise, build the STAC catalogue and the search index
         run: |
           set -euo pipefail
           catalogue/bin/waterpark-normalise out/waterpark.yml --out result/intake
           catalogue/bin/waterpark-stac result/intake/waterpark.yaml --out result/stac
+          catalogue/bin/waterpark-search-index result/intake/waterpark.yaml \
+            --buckets landingpage/buckets.toml \
+            --out result/search/dataset-tree-search-index.json
           mkdir -p result/settings
           cp crawler.toml catalogue/excluded-buckets.txt result/settings/
 
@@ -181,8 +186,8 @@ jobs:
             git checkout -q --orphan catalogues
             git rm -rfq .
           fi
-          rm -rf intake stac settings
-          cp -r "$RESULT/intake" "$RESULT/stac" "$RESULT/settings" .
+          rm -rf intake stac search settings
+          cp -r "$RESULT/intake" "$RESULT/stac" "$RESULT/search" "$RESULT/settings" .
           cat > README.md <<'EOF'
           # Waterpark catalogues
 
@@ -190,12 +195,14 @@ jobs:
 
           - `intake/waterpark.yaml`: intake catalogue, one record per Zarr group
           - `stac/catalog.json`: static STAC catalogue (read by the site's STAC Browser)
+          - `search/dataset-tree-search-index.json`: the dataset tree's search index
+            (read by the site)
           - `settings/`: copies of what the run used, overwritten on every run;
             `excluded-buckets.txt` from `catalogue/` on main, `crawler.toml` as
             generated. Do not edit them here: change `catalogue/excluded-buckets.txt`
             on main.
           EOF
-          git add -A README.md intake stac settings
+          git add -A README.md intake stac search settings
           if git diff --cached --quiet; then
             echo "no change since the last crawl"
             exit 0

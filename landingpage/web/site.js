@@ -2,6 +2,8 @@
 import { TREE_RECIPES } from "./recipes.js";
 import { initCodeCopy } from "@freva-org/browser-python/ui/copy";
 
+const SEARCH_INDEX = "https://raw.githubusercontent.com/freva-org/waterpark/catalogues/search/dataset-tree-search-index.json";
+
 const config = JSON.parse(document.getElementById("wp-site")?.textContent || "null");
 const root = new URL(`${config?.base ?? "."}/`, document.baseURI);
 const siteUrl = (path) => new URL(String(path).replace(/^\/+/, ""), root).href;
@@ -207,7 +209,8 @@ async function mountTree(host) {
     labels: { emptyBadge: "no data yet", inspect: "View metadata" },
     status: { tone: "live", label: "LIVE", code: store.endpoint },
   });
-  Promise.all([import("@freva-org/dataset-tree/search-index"), fetch(siteUrl("assets/dataset-tree-search-index.json"))])
+  // Built by the crawl workflow (catalogue/bin/waterpark-search-index) on the catalogues branch.
+  Promise.all([import("@freva-org/dataset-tree/search-index"), fetch(SEARCH_INDEX)])
     .then(async ([{ parseDatasetTreeSearchIndexV1 }, response]) => response.ok && handle.setSearchIndex(parseDatasetTreeSearchIndexV1(await response.json())))
     .catch(report("search index"));
   host.querySelector('[data-dt-action="collapse-all"]')?.before(notebookButton);
