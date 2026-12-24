@@ -54,3 +54,8 @@ def crawl(tmp_path):
     catalogue = out / "obs.yml"
     catalogue.write_text(template.replace("__PREFIX__", str(prefix)))
     return catalogue
+
+
+@pytest.fixture(scope="session")
+def search_index():
+    return load("waterpark-search-index")
