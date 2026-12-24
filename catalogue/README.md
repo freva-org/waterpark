@@ -47,6 +47,7 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `bin/waterpark-validate` | the config rules, run by CI only |
 | `bin/waterpark-normalise` | crawler output to git-friendly files, for the `catalogues` branch |
 | `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
+| `excluded-buckets.txt` | buckets the `crawl` workflow leaves out |
 | `tests/` | unit tests of the three tools above (`catalogue-tools` workflow) |
 | `deploy/` | systemd units and the server config template |
 
@@ -82,6 +83,7 @@ dataset the changed files define, against the real object store.
   `drs_settings.dialect.<dataset>` - one outside applies to all of them, and
   nothing in the file says so
 - the `xspies` bucket must not be indexed
+- `excluded-buckets.txt` holds valid bucket names, each once
 
 `call` expressions are executed by the crawler in CI, so a config file here is
 code and reviewed as such - it runs with the workflow's own permissions.
@@ -105,16 +107,24 @@ wait until its bucket has something in it.
 The stores written since December 2026 (`<product folder>/<name>-wpN.zarr`,
 one Zarr group per `<freq>/<method>/level_NN`) are crawled by the `crawl`
 workflow (`.github/workflows/crawl.yml`), twice a day and on demand, not by
-the `catalogue` workflow above. It needs no secrets or variables: like
-everything else it reads anonymously through `https://s3.waterpark.dkrz.de`,
-whose routing table maps the public buckets (`observations`, `reanalysis`,
-`global`, `regional`) to where the stores really are. That endpoint refuses
-recursive listings above the stores, so the crawler walks the folders with
-`delimiter=/` listings. On a pull request the workflow crawls as a dry run
-and publishes nothing.
+the `catalogue` workflow above. It covers every bucket of
+`https://s3.waterpark.dkrz.de` except those in `catalogue/excluded-buckets.txt`
+(one name per line, `#` comments; `waterpark-validate` checks it parses).
+
+The secrets `WATERPARK_S3_KEY` and `WATERPARK_S3_SECRET` are used for one
+thing only: listing the buckets, which the endpoint does not allow
+anonymously. Only the step that writes the crawler config gets them (as
+`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, region `eu-dkrz-0`), and it fails
+if either value ends up in `crawler.toml`. The crawl itself reads
+anonymously, through the endpoint's routing table, which maps the public
+buckets to where the stores really are. The endpoint refuses recursive
+listings above the stores, so the crawler walks the folders with
+`delimiter=/` listings. On a pull request there are no secrets: the config
+comes from the recipes alone (`recipes crawler-config` without
+`--discover`), the crawl is a dry run and nothing is published.
 
 ```
-freva-org/waterpark-recipes  recipe.toml --(recipes crawler-config)--> crawler.toml
+freva-org/waterpark-recipes  bucket list --(recipes crawler-config --discover)--> crawler.toml
 crawl workflow, crawl job    metadata-crawler add (jsonlines)  -> YAML + *.json.gz
   (contents: read)           waterpark-normalise               -> intake/
                              waterpark-stac                    -> stac/
@@ -128,10 +138,10 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 
 | step | runs where | what |
 |---|---|---|
-| crawler config | crawl job | `uv run recipes crawler-config` from freva-org/waterpark-recipes at `RECIPES_REF`: one dataset per product folder, `root_path = "s3://<public path>"`, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$` |
+| crawler config | crawl job, the only step with the secrets | `uv run recipes crawler-config --discover --exclude-buckets catalogue/excluded-buckets.txt` from freva-org/waterpark-recipes at `RECIPES_REF`: every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
 | crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` |
 | normalise, STAC | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac` |
-| publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests |
+| publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |
 | index | freva-org/chores | from the `catalogues` branch: `gzip -kn intake/*.jsonl` renamed to `.json.gz`, then `metadata-crawler solr index intake/waterpark.yaml` |
 | browse | the site | `landingpage/assets/stac-browser.config.js` reads the static catalogue from `raw.githubusercontent.com` |
 
@@ -139,6 +149,8 @@ The `catalogues` branch holds:
 
 ```
 README.md
+settings/excluded-buckets.txt       copy of catalogue/excluded-buckets.txt on main
+settings/crawler.toml               the crawler config the run generated
 intake/waterpark.yaml               intake catalogue, sources next to it
 intake/waterpark-latest.jsonl       one record per Zarr group, sorted by `file`
 intake/waterpark-files.jsonl        every version
@@ -146,6 +158,9 @@ stac/catalog.json                   root -> one collection per product folder
 stac/<folder>/collection.json            -> one item per <store>.zarr
 stac/<folder>/<store>/<store>.json          one asset per group, plus the whole tree
 ```
+
+`settings/` is overwritten from main on every run, so edit the exclude
+list on main, never on the branch.
 
 Both tools give the same bytes for the same records, so a crawl that found
 nothing new makes no commit, and a change shows up as a diff of the lines

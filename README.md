@@ -239,7 +239,7 @@ from the Actions tab.
 | `docs` | changes under `landingpage/` | `just check` (build, links, spelling, shared pin); publishes to `gh-pages` from `main` |
 | `smoke` | changes to either, or to `dev/` | brings up the compose stack and runs the `stack`-marked tests |
 | `catalogue` | changed dataset configs, and daily | validates them, crawls S3, publishes a complete snapshot, and files one issue per broken dataset |
-| `crawl` | twice a day; dry run on changes to it | crawls the `-wpN.zarr` HEALPix stores and commits intake and STAC catalogues to the `catalogues` branch |
+| `crawl` | twice a day; dry run on changes to it | crawls every bucket of s3.waterpark.dkrz.de but those in `catalogue/excluded-buckets.txt` and commits intake and STAC catalogues, plus copies of the settings, to the `catalogues` branch. Uses the secrets `WATERPARK_S3_KEY`/`WATERPARK_S3_SECRET` only to list the buckets |
 | `catalogue-tools` | changes to `catalogue/bin/`, `catalogue/tests/` or the configs | unit tests of the config rules, the normaliser and the STAC builder |
 | `sync-shared` | weekly, or on demand | re-pins the shared pages and opens a pull request |
 | `gallery` | changes under `landingpage/examples/`, weekly | runs the examples against S3 and opens a pull request with the refreshed figures |

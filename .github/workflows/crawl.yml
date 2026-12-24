@@ -6,15 +6,19 @@ name: Crawl
 # branch elsewhere. The older datasets in catalogue/datasets/ stay with the
 # `catalogue` workflow.
 #
-# No secrets: the crawl reads anonymously through https://s3.waterpark.dkrz.de,
-# whose routing table maps the public buckets to where the stores really are.
-# On a pull request it crawls as a dry run and publishes nothing.
+# Covers every bucket of https://s3.waterpark.dkrz.de except those in
+# catalogue/excluded-buckets.txt. Listing the buckets needs the secrets
+# WATERPARK_S3_KEY and WATERPARK_S3_SECRET, and only that step gets them;
+# the crawl itself reads anonymously through the endpoint's routing table.
+# On a pull request there are no secrets: the config then comes from the
+# recipes alone, the crawl is a dry run and nothing is published.
 
 on:
   pull_request:
     paths:
       - "catalogue/bin/waterpark-normalise"
       - "catalogue/bin/waterpark-stac"
+      - "catalogue/excluded-buckets.txt"
       - ".github/workflows/crawl.yml"
   schedule:
     - cron: "23 5,17 * * *"
@@ -63,15 +67,60 @@ jobs:
             "metadata-crawler @ git+https://github.com/freva-org/metadata-crawler@$CRAWLER_REF" \
             pyyaml
 
-      - name: Crawler config from the recipes
+      # The only step with keys: listing buckets is not anonymous. The config
+      # it writes reads every bucket anonymously (root_path s3://<bucket>/,
+      # anon = true, endpoint https://s3.waterpark.dkrz.de). Adjust the call
+      # if its options change in freva-org/waterpark-recipes.
+      - name: Crawler config, every bucket but the excluded ones
+        if: github.event_name != 'pull_request'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.WATERPARK_S3_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.WATERPARK_S3_SECRET }}
+          AWS_DEFAULT_REGION: eu-dkrz-0
+          EXCLUDED: ${{ github.workspace }}/catalogue/excluded-buckets.txt
         run: |
           set -euo pipefail
-          # `recipes crawler-config` writes one metadata-crawler dataset per
-          # product folder: root_path = s3://<public path of the folder holding
-          # <name>-wpN.zarr>, storage_options = {anon = true, endpoint_url =
-          # "https://s3.waterpark.dkrz.de"}, version from -(?P<version>wp\d+)\.zarr$.
-          # Adjust this call if its options change in freva-org/waterpark-recipes.
+          (cd recipes && uv run recipes crawler-config --discover \
+             --exclude-buckets "$EXCLUDED" -o "$GITHUB_WORKSPACE/crawler.toml")
+          for value in "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY"; do
+            if [ -n "$value" ] && grep -qF -- "$value" crawler.toml; then
+              echo "::error::a credential ended up in crawler.toml"
+              exit 1
+            fi
+          done
+
+      # Pull requests get no secrets: the recipe-based config tests the rest.
+      - name: Crawler config from the recipes (dry run)
+        if: github.event_name == 'pull_request'
+        run: |
           (cd recipes && uv run recipes crawler-config -o "$GITHUB_WORKSPACE/crawler.toml")
+
+      # crawler.toml is published to the catalogues branch: anonymous only.
+      - name: The crawler config holds no credentials
+        shell: python
+        run: |
+          import tomllib
+          from pathlib import Path
+
+          CREDENTIALS = {"key", "secret", "token", "password", "username",
+                         "aws_access_key_id", "aws_secret_access_key",
+                         "aws_session_token", "access_key", "secret_key"}
+          found = []
+
+          def walk(node, path="", inside=False):
+              if isinstance(node, dict):
+                  for key, value in node.items():
+                      here = f"{path}.{key}" if path else key
+                      if inside and key.lower() in CREDENTIALS:
+                          found.append(here)
+                      walk(value, here, inside or key == "storage_options")
+              elif isinstance(node, list):
+                  for value in node:
+                      walk(value, path, inside)
+
+          walk(tomllib.loads(Path("crawler.toml").read_text()))
+          if found:
+              raise SystemExit(f"credentials in crawler.toml: {', '.join(found)}")
 
       # The endpoint refuses recursive listings above the stores, so the
       # crawler walks the folders with delimiter listings.
@@ -92,6 +141,8 @@ jobs:
           set -euo pipefail
           catalogue/bin/waterpark-normalise out/waterpark.yml --out result/intake
           catalogue/bin/waterpark-stac result/intake/waterpark.yaml --out result/stac
+          mkdir -p result/settings
+          cp crawler.toml catalogue/excluded-buckets.txt result/settings/
 
       - uses: actions/upload-artifact@v7
         with:
@@ -129,8 +180,8 @@ jobs:
             git checkout -q --orphan catalogues
             git rm -rfq .
           fi
-          rm -rf intake stac
-          cp -r "$RESULT/intake" "$RESULT/stac" .
+          rm -rf intake stac settings
+          cp -r "$RESULT/intake" "$RESULT/stac" "$RESULT/settings" .
           cat > README.md <<'EOF'
           # Waterpark catalogues
 
@@ -138,8 +189,12 @@ jobs:
 
           - `intake/waterpark.yaml`: intake catalogue, one record per Zarr group
           - `stac/catalog.json`: static STAC catalogue (read by the site's STAC Browser)
+          - `settings/`: copies of what the run used, overwritten on every run;
+            `excluded-buckets.txt` from `catalogue/` on main, `crawler.toml` as
+            generated. Do not edit them here: change `catalogue/excluded-buckets.txt`
+            on main.
           EOF
-          git add -A README.md intake stac
+          git add -A README.md intake stac settings
           if git diff --cached --quiet; then
             echo "no change since the last crawl"
             exit 0
