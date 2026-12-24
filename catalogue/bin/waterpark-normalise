@@ -16,7 +16,9 @@ catalogue). The YAML loses the volatile keys the bundle job in
 .github/workflows/catalogue.yml also ignores when it hashes a catalogue
 (timestamp, the dated description, absolute urlpath and prefix); each
 urlpath becomes `{{ CATALOG_DIR }}/<name>-<source>.jsonl`, which intake
-resolves next to the YAML wherever the checkout is.
+resolves next to the YAML wherever the checkout is, and the prefix becomes
+<name>, which the crawler resolves the same way (it reads gzipped records:
+`gzip -kn` the .jsonl files to <name>-<index>.json.gz first).
 
 Running it again, on the crawler output or on its own output, gives the
 same bytes. A catalogue whose storage options carry a credential is refused
@@ -142,6 +144,11 @@ def normalise(catalogue: Path, out: Path, name: str | None = None) -> list[Path]
     doc = strip(doc)
     # "metadata_crawler (v...) at <time>": the version is in metadata.crawler.
     doc.pop("description", None)
+    # Relative, so the crawler resolves it next to the YAML: gzip the JSON
+    # lines to <name>-<index>.json.gz and `metadata-crawler solr index` reads
+    # this catalogue as it is.
+    if isinstance(doc.get("metadata"), dict):
+        doc["metadata"]["prefix"] = name
 
     written: dict[Path, str] = {}
     for source, entry in sorted(doc["sources"].items()):

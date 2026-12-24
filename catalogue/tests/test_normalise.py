@@ -31,7 +31,7 @@ def test_yaml_has_no_volatile_keys(normalise, crawl, tmp_path):
     doc = yaml.safe_load(text)
     assert "description" not in doc
     assert "timestamp" not in doc["metadata"]
-    assert "prefix" not in doc["metadata"]
+    assert doc["metadata"]["prefix"] == "obs"
     assert str(tmp_path) not in text
     for source in ("latest", "files"):
         args = doc["sources"][source]["args"]
@@ -94,3 +94,29 @@ def test_intake_reads_the_result(normalise, crawl, tmp_path):
     normalise.normalise(crawl, tmp_path / "out")
     catalogue = intake.open_catalog(str(tmp_path / "out" / "obs.yaml"))
     assert len(catalogue.latest.read()) == 11
+
+
+def test_crawler_reads_the_result_gzipped(normalise, crawl, tmp_path):
+    pytest.importorskip("metadata_crawler")
+    import asyncio
+    import gzip
+    import shutil
+
+    from metadata_crawler.api.metadata_stores import CatalogueReader
+
+    out = tmp_path / "out"
+    normalise.normalise(crawl, out)
+    for index in ("latest", "files"):
+        with (out / f"obs-{index}.jsonl").open("rb") as src, \
+                gzip.open(out / f"obs-{index}.json.gz", "wb") as dst:
+            shutil.copyfileobj(src, dst)
+    reader = CatalogueReader(str(out / "obs.yaml"))
+    assert reader.store.get_path("latest").endswith(str(out / "obs-latest.json.gz"))
+
+    async def count():
+        found = 0
+        async for batch in reader.store.read("latest"):
+            found += len(batch)
+        return found
+
+    assert asyncio.run(count()) == 11
