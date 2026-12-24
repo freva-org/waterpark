@@ -20,9 +20,6 @@ project = "waterpark"
 product = "obs"
 """
 PUBLIC = 'endpoint_url = "https://s3.waterpark.dkrz.de"\nanon = true'
-KEYED = ('endpoint_url = "https://s3.dkrz.cloud"\n'
-         "key = \"{{ env('WATERPARK_S3_KEY') }}\"\n"
-         "secret = \"{{ env('WATERPARK_S3_SECRET') }}\"")
 
 
 def check(validate, tmp_path, options):
@@ -42,44 +39,10 @@ def test_public_endpoint(validate, tmp_path):
     assert check(validate, tmp_path, PUBLIC) == []
 
 
-def test_new_endpoint_with_keys_from_env(validate, tmp_path):
-    assert check(validate, tmp_path, KEYED) == []
-
-
-def test_new_endpoint_anonymous(validate, tmp_path):
-    assert check(validate, tmp_path,
-                 'endpoint_url = "https://s3.dkrz.cloud"\nanon = true') == []
-
-
 @pytest.mark.parametrize("options", [
-    # a literal key, in either field
-    KEYED.replace("{{ env('WATERPARK_S3_KEY') }}", "AKIAEXAMPLEEXAMPLE"),
-    KEYED.replace("{{ env('WATERPARK_S3_SECRET') }}", "c2VjcmV0"),
-    # a default is a literal too
-    KEYED.replace("env('WATERPARK_S3_KEY')", "env('WATERPARK_S3_KEY', 'x')"),
-    # only half of the pair
-    'endpoint_url = "https://s3.dkrz.cloud"\n'
-    "key = \"{{ env('WATERPARK_S3_KEY') }}\"",
-    # anonymous and keyed at once
-    KEYED + "\nanon = true",
-    # keys on the public endpoint
-    PUBLIC + "\nkey = \"{{ env('WATERPARK_S3_KEY') }}\"\n"
-             "secret = \"{{ env('WATERPARK_S3_SECRET') }}\"",
-    # neither anonymous nor keyed
-    'endpoint_url = "https://s3.dkrz.cloud"',
-    # an endpoint we do not know
+    'endpoint_url = "https://s3.waterpark.dkrz.de"',
+    'endpoint_url = "https://s3.dkrz.cloud"\nanon = true',
     'endpoint_url = "https://example.org"\nanon = true',
-    # a literal credential under another name, nested
-    KEYED + '\n[waterpark-example.storage_options.client_kwargs]\n'
-            'aws_secret_access_key = "c2VjcmV0"',
 ])
 def test_rejected(validate, tmp_path, options):
     assert check(validate, tmp_path, options)
-
-
-def test_literal_key_is_named(validate, tmp_path):
-    problems = check(validate, tmp_path, KEYED.replace(
-        "{{ env('WATERPARK_S3_SECRET') }}", "c2VjcmV0"))
-    assert len(problems) == 1
-    assert "storage_options.secret" in problems[0]
-    assert not any("c2VjcmV0" in p for p in problems)
