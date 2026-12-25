@@ -29,35 +29,75 @@ export default {
   // user. Always a user's own choice wins on every later visit.
   defaultLayout: "overview",
 
-  // How the overview is laid out before a visitor rearranges it.
+  // How the overview is laid out before a visitor rearranges it. The names
+  // are those of the waterpark flavour (catalogue/bin/waterpark-flavour):
+  // collection = data_type (the bucket), resolution = grid_id (HEALPix level),
+  // frequency = time_frequency, statistic = time_aggregation.
   overview: {
     order: [
+      "collection",
       "product",
       "variable",
-      "time_frequency",
-      "healpix_level",
+      "frequency",
+      "statistic",
+      "resolution",
       "experiment",
       "model",
       "realm",
       "ensemble",
-      "time_aggregation",
       "__time",
       "__bbox",
     ],
     // Everything not listed here moves under "Show additional facets".
     mainFacets: [
+      "collection",
       "product",
       "variable",
-      "time_frequency",
-      "healpix_level",
+      "frequency",
+      "statistic",
+      "resolution",
       "experiment",
       "model",
       "realm",
       "ensemble",
-      "time_aggregation",
       "__time",
       "__bbox",
     ],
+  },
+
+  // Descriptions shown when hovering a facet value. Keyed by the freva facet
+  // name, so they hold whatever the flavour calls the facet.
+  metadata: {
+    data_type: {
+      observations: "Satellite and station based observations",
+      reanalysis: "Reanalyses: models constrained by observations",
+      global: "Global simulations",
+      regional: "Regional simulations (downscaling)",
+    },
+    product: {
+      cmorph: "NOAA CPC CMORPH precipitation, 60S-60N, 30 min",
+      "gpm-imerg": "NASA GPM IMERG precipitation, 30 min",
+      ceres: "NASA CERES radiative fluxes, hourly",
+      "icon-dream": "DWD ICON-DREAM global reanalysis",
+      era5: "ECMWF ERA5 reanalysis",
+      "era5-land": "ECMWF ERA5-Land reanalysis (land only)",
+      nukleus: "NUKLEUS regional climate simulations for Central Europe (CEU-3, 3 km)",
+    },
+    grid_id: {
+      level_00: "HEALPix level 0, about 6500 km",
+      level_01: "HEALPix level 1, about 3300 km",
+      level_02: "HEALPix level 2, about 1600 km",
+      level_03: "HEALPix level 3, about 800 km",
+      level_04: "HEALPix level 4, about 400 km",
+      level_05: "HEALPix level 5, about 200 km",
+      level_06: "HEALPix level 6, about 100 km",
+      level_07: "HEALPix level 7, about 50 km",
+      level_08: "HEALPix level 8, about 25 km",
+      level_09: "HEALPix level 9, about 13 km",
+      level_10: "HEALPix level 10, about 6 km",
+      level_11: "HEALPix level 11, about 3 km",
+      level_12: "HEALPix level 12, about 1.6 km",
+    },
   },
 
   // Brand

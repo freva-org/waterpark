@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Set the facet names of the global ``waterpark`` search flavour.
+
+The flavour renames freva facets to words a user would search by, in the
+databrowser web page, in freva-client and in the REST API:
+
+    freva-client databrowser data-search --host freva.dkrz.de \\
+        --flavour waterpark collection=observations product=cmorph \\
+        variable=pr frequency=30min resolution=level_10
+
+Updating a global flavour needs a freva admin login. Get a token first with
+``freva-client auth --host freva.dkrz.de`` (writes ~/.freva-login-token.json)
+or pass one in FREVA_TOKEN.
+
+Without --apply the script only shows the current and the new mapping.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+FLAVOUR = "waterpark"
+
+# freva facet -> name in the waterpark flavour. A flavour update merges this
+# into the stored mapping, so a facet that should get its freva name back is
+# mapped onto itself (level_type: the old mapping showed it as healpix_level).
+MAPPING = {
+    "data_type": "collection",  # the bucket: global, observations, ...
+    "grid_id": "resolution",  # the HEALPix level: level_00 ... level_12
+    "time_frequency": "frequency",
+    "time_aggregation": "statistic",  # mean, max, min, inst
+    "institute": "provider",
+    "level_type": "level_type",
+}
+
+
+def request(method: str, url: str, token: str | None = None, body: dict | None = None) -> tuple[int, dict]:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Accept", "application/json")
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.status, json.loads(resp.read() or b"{}")
+    except urllib.error.HTTPError as err:
+        try:
+            detail = json.loads(err.read() or b"{}")
+        except ValueError:
+            detail = {}
+        return err.code, detail
+
+
+def read_token(token_file: Path) -> str:
+    if os.environ.get("FREVA_TOKEN"):
+        return os.environ["FREVA_TOKEN"]
+    try:
+        token = json.loads(token_file.expanduser().read_text())["access_token"]
+    except (OSError, ValueError, KeyError):
+        sys.exit(f"No token: run 'freva-client auth --host <host>' or set FREVA_TOKEN ({token_file}).")
+    return token
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--host", default="https://freva.dkrz.de", help="freva host (default: %(default)s)")
+    parser.add_argument("--token-file", type=Path, default=Path("~/.freva-login-token.json"))
+    parser.add_argument("--apply", action="store_true", help="write the mapping (else only show it)")
+    args = parser.parse_args()
+
+    api = f"{args.host.rstrip('/')}/api/freva-nextgen/databrowser/flavours"
+    status, listing = request("GET", api)
+    if status != 200:
+        sys.exit(f"GET {api}: HTTP {status} {listing}")
+    current = next(
+        (f for f in listing.get("flavours", []) if f.get("flavour_name") == FLAVOUR and f.get("owner") == "global"),
+        None,
+    )
+    old = current["mapping"] if current else {}
+    new = {**old, **MAPPING}
+    print(f"{FLAVOUR} on {args.host}: {'exists' if current else 'does not exist'}")
+    for key in sorted(set(old) | set(new)):
+        mark = " " if old.get(key) == new.get(key) else "*"
+        print(f" {mark} {key:18} {old.get(key, '-'):18} -> {new.get(key, '-')}")
+    if not args.apply:
+        print("Dry run; write it with --apply.")
+        return
+
+    token = read_token(args.token_file)
+    if current:
+        status, answer = request("PUT", f"{api}/{FLAVOUR}", token, {"mapping": MAPPING, "is_global": True})
+    else:
+        status, answer = request(
+            "POST", api, token, {"flavour_name": FLAVOUR, "mapping": MAPPING, "is_global": True}
+        )
+    print(f"HTTP {status}: {answer}")
+    if status not in (200, 201):
+        sys.exit(1)
+    status, listing = request("GET", api)
+    stored = next(f for f in listing["flavours"] if f["flavour_name"] == FLAVOUR and f["owner"] == "global")
+    print("stored mapping:", json.dumps(stored["mapping"], sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
