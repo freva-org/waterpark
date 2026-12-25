@@ -59,3 +59,8 @@ def crawl(tmp_path):
 @pytest.fixture(scope="session")
 def search_index():
     return load("waterpark-search-index")
+
+
+@pytest.fixture(scope="session")
+def crawler_config():
+    return load("waterpark-crawler-config")

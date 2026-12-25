@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Write the metadata-crawler config of the Waterpark stores.
+
+    waterpark-crawler-config [--exclude-buckets FILE] [--products FILE] -o FILE
+    waterpark-crawler-config --buckets landingpage/buckets.toml ... -o FILE
+
+One merged file: dataset sections, then the shared dialect (drs-dialect.toml).
+The section name becomes the ``dataset`` facet of every entry crawled from it.
+Nobody edits a crawler config by hand.
+
+It finds the stores itself: it walks every bucket folder by folder down to the
+``*.zarr`` entries. Listing the buckets needs keys, from the AWS environment
+or ``--profile``. With ``--buckets`` the names come from that file and
+everything is read anonymously (pull requests have no keys).
+
+A product (kind) is a store name without its version ``-wpN``; a name without
+a version is a kind of its own. The section name is the kind; where two
+folders hold the same kind (NUKLEUS: one per experiment) the folder parts that
+tell them apart are added.
+
+``root_path``: the crawler marks as latest the highest wpN of each kind among
+the direct children of the root. A folder that holds only the versions of one
+kind is therefore the root of its section, and "all" gets every version. A
+folder with several kinds (or other entries) would merge them into one
+dataset, and ``glob_pattern`` cannot split them (it is not applied to a store
+that is a direct child of the root), so there each kind gets its own section
+rooted at its highest version. Older versions of such kinds are then only
+"latest" in no index and not in "all"; a new wpN needs no change by hand,
+because this runs before every crawl.
+
+The crawler reads anonymously through the routed public endpoint: its routing
+table maps the first part of the path (the bucket name, which is the store
+``kind``: observations, reanalysis, regional, global) to the real location.
+
+Each section gets ``defaults``: the facets that follow from the path
+(``path_facets``: ``data_type``, ``product`` and ``realm``; the dialect does
+not read these from the stores, so they always win), and the
+``[products.<product>.facets]`` of products.toml. The crawler uses a default
+only where the store says nothing, so products.toml fills gaps and never
+overrules a store.
+
+Needs s3fs, which comes with metadata-crawler.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import tomllib
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+CATALOGUE = Path(__file__).resolve().parents[1]
+DIALECT = CATALOGUE / "drs-dialect.toml"
+DRS_FORMAT = "waterpark"
+ENDPOINT = "https://s3.waterpark.dkrz.de"  # routed, anonymous read
+VERSION = re.compile(r"-(?P<version>wp\d+)\.zarr$")  # = the dialect's version_pattern
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One store as the crawler sees it."""
+
+    path: str  # public path with -wpN.zarr
+
+    @property
+    def folder(self) -> str:
+        """Return the product folder of the store."""
+        return self.path.rsplit("/", 1)[0]
+
+    @property
+    def name(self) -> str:
+        """Return the kind: the store name without ``-wpN`` and ``.zarr``."""
+        base = self.path.rsplit("/", 1)[1]
+        return VERSION.sub("", base).removesuffix(".zarr")
+
+    @property
+    def version(self) -> int:
+        """Return N of ``-wpN``, 0 without a version."""
+        match = VERSION.search(self.path)
+        return int(match["version"][2:]) if match else 0
+
+
+def _section_names(stores: list[Entry]) -> dict[Entry, str]:
+    by_name: dict[str, list[Entry]] = defaultdict(list)
+    for entry in stores:
+        by_name[entry.name].append(entry)
+    out = {}
+    for name, same in by_name.items():
+        if len(same) == 1:
+            out[same[0]] = name
+            continue
+        parts = [e.folder.split("/") for e in same]
+        if len({len(p) for p in parts}) == 1:
+            differ = [i for i in range(len(parts[0])) if len({p[i] for p in parts}) > 1]
+        else:  # different depths: the whole folder
+            differ = list(range(max(len(p) for p in parts)))
+        for entry, part in zip(same, parts, strict=True):
+            out[entry] = "-".join([name, *(part[i] for i in differ if i < len(part))])
+    if len(set(out.values())) != len(out):
+        raise ValueError("two stores get the same crawler dataset name")
+    return out
+
+
+def path_facets(path: str) -> dict[str, str]:
+    """Return the catalogue facets that follow from the public path of a store.
+
+    - ``data_type``: the kind, the first part of the path (observations,
+      reanalysis, regional, global). The databrowser shows it as "collection".
+    - ``realm``: the second part of the path (atmos, ocean, land, ...).
+    - ``product``: the dataset family people search for.
+      Observations and reanalysis: the ``<product>`` folder that holds the store
+      (``.../noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr`` -> ``cmorph``).
+      Global runs: the ``<project>`` folder (``global/atmos/nextgems/...``).
+      Regional runs: the first word of the store name, because ``<project>`` is
+      the umbrella (``cordex``): ``nukleus-gerics-era5-wp1.zarr`` -> ``nukleus``.
+    """
+    parts = path.strip("/").split("/")
+    kind, store = parts[0], parts[-1]
+    if kind == "regional":
+        product = store.split("-", 1)[0]
+    elif kind == "global" and len(parts) > 3:
+        product = parts[2]
+    else:
+        product = parts[-2] if len(parts) > 1 else kind
+    realm = parts[1] if len(parts) > 2 else ""
+    out = {"data_type": kind, "product": product}
+    if realm:
+        out["realm"] = realm
+    return out
+
+
+def product_facets(texts: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Return {product: facets} of a parsed products.toml.
+
+    What follows from the path cannot be set: it would be lost without a word.
+    """
+    out = {}
+    for name, product in texts.get("products", {}).items():
+        facets = product.get("facets", {})
+        fixed = sorted({"project", "product", "data_type", "realm"} & set(facets))
+        if fixed:
+            raise ValueError(f"products.{name}.facets: {', '.join(fixed)} cannot be set")
+        out[name] = facets
+    return out
+
+
+def _section(
+    root: str, endpoint: str, store: str, facets: dict[str, dict[str, str]]
+) -> dict[str, Any]:
+    fixed = path_facets(store)
+    return {
+        "root_path": f"s3://{root}",
+        "drs_format": DRS_FORMAT,
+        "fs_type": "s3",
+        "storage_options": {"anon": True, "endpoint_url": endpoint},
+        "defaults": {**facets.get(fixed["product"], {}), **fixed},
+    }
+
+
+def sections(
+    stores: list[Entry],
+    endpoint: str = ENDPOINT,
+    others: dict[str, bool] | None = None,
+    facets: dict[str, dict[str, str]] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Return the dataset sections for *stores* (see the module doc).
+
+    *others*: folders that hold entries besides the stores (discovery); their
+    kinds are rooted at the store, never at the folder. *facets*: see
+    ``product_facets``.
+    """
+    others = others or {}
+    kinds: dict[str, dict[str, list[Entry]]] = defaultdict(lambda: defaultdict(list))
+    for entry in stores:
+        kinds[entry.folder][entry.name].append(entry)
+    newest: dict[Entry, bool] = {}  # highest version of each kind -> folder root?
+    for folder, by_kind in kinds.items():
+        clean = len(by_kind) == 1 and not others.get(folder, False)
+        for versions in by_kind.values():
+            newest[max(versions, key=lambda e: (e.version, e.path))] = clean
+    out = {}
+    for entry, section in _section_names(list(newest)).items():
+        root = entry.folder if newest[entry] else entry.path
+        out[section] = _section(root, endpoint, entry.path, facets or {})
+    return dict(sorted(out.items()))
+
+
+def excluded_buckets(path: Path) -> set[str]:
+    """Return the bucket names in *path*: one per line, ``#`` starts a comment.
+
+    Blank lines are ignored. A missing file is an error.
+    """
+    if not path.is_file():
+        raise ValueError(f"no bucket list at {path}")
+    names = (line.split("#", 1)[0].strip() for line in path.read_text().splitlines())
+    return {name for name in names if name}
+
+
+def discover(
+    fs: Any, exclude: set[str], names: list[str] | None = None
+) -> tuple[list[Entry], dict[str, bool]]:
+    """Return the stores in all buckets of *fs* but *exclude*, and other folders.
+
+    *names*: these buckets instead of a list from the endpoint.
+
+    Walks with one listing per folder (the endpoint refuses recursive
+    listings) and never lists inside a ``*.zarr`` entry. The second value says
+    for each folder with stores whether it holds anything else.
+    """
+    stores: list[Entry] = []
+    others: dict[str, bool] = {}
+    if names is None:
+        names = [str(b["name"]).strip("/") for b in fs.ls("", detail=True)]
+    stack = [b for b in sorted(names) if b not in exclude]
+    while stack:
+        folder = stack.pop()
+        found, extra = [], False
+        for item in fs.ls(folder, detail=True, refresh=True):
+            name = str(item["name"]).rstrip("/")
+            if name == folder:
+                continue
+            if name.endswith(".zarr"):
+                found.append(Entry(name))
+            else:
+                extra = True
+                if item.get("type") == "directory":
+                    stack.append(name)
+        if found:
+            stores += found
+            others[folder] = extra
+    return sorted(stores, key=lambda e: e.path), others
+
+
+def _key(name: str) -> str:
+    bare = name.isascii() and name.replace("-", "").replace("_", "").isalnum()
+    return name if bare else json.dumps(name)
+
+
+def render(table: dict[str, dict[str, Any]], dialect: str) -> str:
+    """Return the config file: the dataset sections, then the dialect."""
+    lines = [
+        "# metadata-crawler config of the Waterpark stores, written by",
+        "# catalogue/bin/waterpark-crawler-config. Do not edit; run it again.",
+        "# Anonymous read through the routed public endpoint: the first part of",
+        "# each root_path is the store kind, not a real bucket.",
+    ]
+    for name, section in table.items():
+        key = _key(name)
+        lines += ["", f"[{key}]"]
+        for field, value in section.items():
+            if not isinstance(value, dict):
+                lines.append(f"{field} = {json.dumps(value)}")
+        for field, value in section.items():
+            if isinstance(value, dict):
+                lines.append(f"[{key}.{field}]")
+                lines += [f"{k} = {json.dumps(v)}" for k, v in value.items()]
+    return "\n".join(lines) + "\n\n" + dialect
+
+
+def config(
+    fs: Any,
+    exclude: set[str],
+    endpoint: str = ENDPOINT,
+    names: list[str] | None = None,
+    facets: dict[str, dict[str, str]] | None = None,
+) -> str:
+    """Return the whole crawler config for the stores found in *fs*."""
+    stores, others = discover(fs, exclude, names)
+    if not stores:
+        raise ValueError("no stores found: are the keys set?")
+    dialect = DIALECT.read_text("utf-8")
+    return render(sections(stores, endpoint, others, facets), dialect)
+
+
+def open_buckets(path: Path) -> list[str]:
+    """Return the names in the site's buckets.toml, without the locked ones."""
+    table = tomllib.loads(path.read_text("utf-8"))
+    return [b["name"] for b in table["bucket"] if "locked" not in b]
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command line."""
+    parser = argparse.ArgumentParser(
+        description="Write the metadata-crawler config of the Waterpark stores."
+    )
+    parser.add_argument("--exclude-buckets", type=Path,
+                        help="buckets to leave out, one per line, '#' comments")
+    parser.add_argument("--buckets", type=Path,
+                        help="buckets.toml: take the names from it, needs no keys")
+    parser.add_argument("--products", type=Path,
+                        help="products.toml: facets the stores of a product lack")
+    parser.add_argument("--profile", help="AWS profile for listing the buckets")
+    parser.add_argument(
+        "--endpoint", default=os.environ.get("WATERPARK_CRAWL_ENDPOINT", ENDPOINT),
+        help="S3 endpoint (default: $WATERPARK_CRAWL_ENDPOINT or %(default)s)")
+    parser.add_argument("-o", "--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        exclude = excluded_buckets(args.exclude_buckets) if args.exclude_buckets else set()
+        names = open_buckets(args.buckets) if args.buckets else None
+        facets = (product_facets(tomllib.loads(args.products.read_text("utf-8")))
+                  if args.products else {})
+        import s3fs
+
+        options: dict[str, Any] = {"endpoint_url": args.endpoint, "anon": names is not None}
+        if args.profile and names is None:
+            options["profile"] = args.profile
+        text = config(s3fs.S3FileSystem(**options), exclude, args.endpoint, names, facets)
+    except (ValueError, OSError) as error:
+        print(f"waterpark-crawler-config: {error}", file=sys.stderr)
+        return 2
+    args.output.write_text(text, "utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

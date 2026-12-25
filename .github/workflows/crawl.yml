@@ -10,12 +10,14 @@ name: Crawl
 # catalogue/excluded-buckets.txt. Listing the buckets needs the secrets
 # WATERPARK_S3_KEY and WATERPARK_S3_SECRET, and only that step gets them;
 # the crawl itself reads anonymously through the endpoint's routing table.
-# On a pull request there are no secrets: the config then comes from the
-# recipes alone, the crawl is a dry run and nothing is published.
+# On a pull request there are no secrets: the bucket names then come from
+# landingpage/buckets.toml, the crawl is a dry run and nothing is published.
 
 on:
   pull_request:
     paths:
+      - "catalogue/bin/waterpark-crawler-config"
+      - "catalogue/drs-dialect.toml"
       - "catalogue/bin/waterpark-normalise"
       - "catalogue/bin/waterpark-stac"
       - "catalogue/bin/waterpark-search-index"
@@ -30,13 +32,11 @@ on:
 permissions: {}
 
 env:
-  # Refs of waterpark-recipes (the crawler config) and metadata-crawler.
-  # Default main. To pin one without a PR (e.g. when main is broken), set the
-  # repository variable RECIPES_REF or CRAWLER_REF (Settings > Secrets and
-  # variables > Actions > Variables) to a branch, tag or commit.
+  # Ref of metadata-crawler. Default main. To pin one without a PR (e.g. when
+  # main is broken), set the repository variable CRAWLER_REF (Settings >
+  # Secrets and variables > Actions > Variables) to a branch, tag or commit.
   # A broken main shows up as a failed crawl; publish does not run then, so
   # the catalogues branch keeps the last good state.
-  RECIPES_REF: ${{ vars.RECIPES_REF || 'main' }}
   CRAWLER_REF: ${{ vars.CRAWLER_REF || 'main' }}
 
 concurrency:
@@ -54,18 +54,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/checkout@v7
-        with:
-          repository: freva-org/waterpark-recipes
-          ref: ${{ env.RECIPES_REF }}
-          path: recipes
-          persist-credentials: false
-
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
-      - uses: astral-sh/setup-uv@v7
 
       - name: Install metadata-crawler
         run: |
@@ -75,19 +66,18 @@ jobs:
 
       # The only step with keys: listing buckets is not anonymous. The config
       # it writes reads every bucket anonymously (root_path s3://<bucket>/,
-      # anon = true, endpoint https://s3.waterpark.dkrz.de). Adjust the call
-      # if its options change in freva-org/waterpark-recipes.
+      # anon = true, endpoint https://s3.waterpark.dkrz.de).
       - name: Crawler config, every bucket but the excluded ones
         if: github.event_name != 'pull_request'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.WATERPARK_S3_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.WATERPARK_S3_SECRET }}
           AWS_DEFAULT_REGION: eu-dkrz-0
-          EXCLUDED: ${{ github.workspace }}/catalogue/excluded-buckets.txt
         run: |
           set -euo pipefail
-          (cd recipes && uv run --extra stores recipes crawler-config --discover \
-             --exclude-buckets "$EXCLUDED" -o "$GITHUB_WORKSPACE/crawler.toml")
+          catalogue/bin/waterpark-crawler-config \
+            --exclude-buckets catalogue/excluded-buckets.txt \
+            --products catalogue/products.toml -o crawler.toml
           for value in "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY"; do
             if [ -n "$value" ] && grep -qF -- "$value" crawler.toml; then
               echo "::error::a credential ended up in crawler.toml"
@@ -95,11 +85,14 @@ jobs:
             fi
           done
 
-      # Pull requests get no secrets: the recipe-based config tests the rest.
-      - name: Crawler config from the recipes (dry run)
+      # Pull requests get no secrets: the site's own buckets test the rest.
+      - name: Crawler config, the buckets of the site (dry run)
         if: github.event_name == 'pull_request'
         run: |
-          (cd recipes && uv run recipes crawler-config -o "$GITHUB_WORKSPACE/crawler.toml")
+          catalogue/bin/waterpark-crawler-config \
+            --buckets landingpage/buckets.toml \
+            --exclude-buckets catalogue/excluded-buckets.txt \
+            --products catalogue/products.toml -o crawler.toml
 
       # crawler.toml is published to the catalogues branch: anonymous only.
       - name: The crawler config holds no credentials

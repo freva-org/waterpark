@@ -49,6 +49,8 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
 | `bin/waterpark-search-index` | the dataset tree's search index, from the normalised files |
 | `bin/waterpark-flavour` | the facet names of the `waterpark` search flavour (run by hand, needs a freva admin token) |
+| `drs-dialect.toml` | which facet comes from where, the same for every store |
+| `bin/waterpark-crawler-config` | finds the stores and writes the crawler config |
 | `products.toml` | titles and descriptions of the products, and facets their stores lack |
 | `excluded-buckets.txt` | buckets the `crawl` workflow leaves out |
 | `tests/` | unit tests of the four tools above (`catalogue-tools` workflow) |
@@ -123,11 +125,11 @@ anonymously, through the endpoint's routing table, which maps the public
 buckets to where the stores really are. The endpoint refuses recursive
 listings above the stores, so the crawler walks the folders with
 `delimiter=/` listings. On a pull request there are no secrets: the config
-comes from the recipes alone (`recipes crawler-config` without
-`--discover`), the crawl is a dry run and nothing is published.
+covers the buckets in `landingpage/buckets.toml`, read anonymously,
+the crawl is a dry run and nothing is published.
 
 ```
-freva-org/waterpark-recipes  bucket list --(recipes crawler-config --discover)--> crawler.toml
+crawl workflow, crawl job    bucket list --(waterpark-crawler-config)--> crawler.toml
 crawl workflow, crawl job    metadata-crawler add (jsonlines)  -> YAML + *.json.gz
   (contents: read)           waterpark-normalise               -> intake/
                              waterpark-stac                    -> stac/
@@ -143,7 +145,7 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 
 | step | runs where | what |
 |---|---|---|
-| crawler config | crawl job, the only step with the secrets | `uv run --extra stores recipes crawler-config --discover --exclude-buckets catalogue/excluded-buckets.txt` from freva-org/waterpark-recipes at `RECIPES_REF` (default `main`; the repository variable `RECIPES_REF` pins it without a PR): every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
+| crawler config | crawl job, the only step with the secrets | `catalogue/bin/waterpark-crawler-config`: every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
 | crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` (default `main`; the repository variable `CRAWLER_REF` pins it without a PR) |
 | normalise, STAC, search index | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac`, `catalogue/bin/waterpark-search-index --buckets landingpage/buckets.toml` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |

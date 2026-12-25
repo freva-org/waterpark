@@ -13,6 +13,8 @@ on:
       - "catalogue/schema.toml"
       - "catalogue/excluded-buckets.txt"
       - "catalogue/products.toml"
+      - "catalogue/drs-dialect.toml"
+      - "landingpage/buckets.toml"
       - "catalogue/datasets/**"
       - ".github/workflows/catalogue-tools.yml"
   pull_request:
@@ -22,6 +24,8 @@ on:
       - "catalogue/schema.toml"
       - "catalogue/excluded-buckets.txt"
       - "catalogue/products.toml"
+      - "catalogue/drs-dialect.toml"
+      - "landingpage/buckets.toml"
       - "catalogue/datasets/**"
       - ".github/workflows/catalogue-tools.yml"
   workflow_dispatch:
