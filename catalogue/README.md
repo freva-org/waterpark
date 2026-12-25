@@ -141,8 +141,8 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 
 | step | runs where | what |
 |---|---|---|
-| crawler config | crawl job, the only step with the secrets | `uv run --extra stores recipes crawler-config --discover --exclude-buckets catalogue/excluded-buckets.txt` from freva-org/waterpark-recipes at `RECIPES_REF`: every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
-| crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` |
+| crawler config | crawl job, the only step with the secrets | `uv run --extra stores recipes crawler-config --discover --exclude-buckets catalogue/excluded-buckets.txt` from freva-org/waterpark-recipes at `RECIPES_REF` (default `main`; the repository variable `RECIPES_REF` pins it without a PR): every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
+| crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` (default `main`; the repository variable `CRAWLER_REF` pins it without a PR) |
 | normalise, STAC, search index | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac`, `catalogue/bin/waterpark-search-index --buckets landingpage/buckets.toml` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |
 | index | freva-org/chores | from the `catalogues` branch: `gzip -kn intake/*.jsonl` renamed to `.json.gz`, then `metadata-crawler solr index intake/waterpark.yaml` |

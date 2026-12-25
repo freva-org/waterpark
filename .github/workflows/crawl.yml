@@ -29,11 +29,14 @@ on:
 permissions: {}
 
 env:
-  # waterpark-recipes ref the crawler config is generated from
-  RECIPES_REF: main
-  # metadata-crawler from main: a broken main shows up as a failed crawl,
-  # and the catalogues branch keeps the last good state
-  CRAWLER_REF: main
+  # Refs of waterpark-recipes (the crawler config) and metadata-crawler.
+  # Default main. To pin one without a PR (e.g. when main is broken), set the
+  # repository variable RECIPES_REF or CRAWLER_REF (Settings > Secrets and
+  # variables > Actions > Variables) to a branch, tag or commit.
+  # A broken main shows up as a failed crawl; publish does not run then, so
+  # the catalogues branch keeps the last good state.
+  RECIPES_REF: ${{ vars.RECIPES_REF || 'main' }}
+  CRAWLER_REF: ${{ vars.CRAWLER_REF || 'main' }}
 
 concurrency:
   group: crawl-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
