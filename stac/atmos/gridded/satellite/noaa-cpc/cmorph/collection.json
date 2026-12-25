@@ -1,0 +1,92 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "atmos-gridded-satellite-noaa-cpc-cmorph",
+  "title": "cmorph",
+  "description": "HEALPix Zarr stores in `atmos/gridded/satellite/noaa-cpc/cmorph`.",
+  "license": "other",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "atmos",
+    "gridded",
+    "observations"
+  ],
+  "providers": [
+    {
+      "name": "NOAA-CPC",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -60.0,
+          180.0,
+          60.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1998-01-01T00:00:00Z",
+          "2025-12-31T23:30:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "variables": [
+      "pr"
+    ],
+    "time_frequency": [
+      "30min",
+      "day"
+    ],
+    "time_aggregation": [
+      "mean"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../../../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "item",
+      "href": "./cmorph-cdr-v1-0-wp1/cmorph-cdr-v1-0-wp1.json",
+      "type": "application/geo+json",
+      "title": "cmorph-cdr-v1-0-wp1"
+    }
+  ]
+}

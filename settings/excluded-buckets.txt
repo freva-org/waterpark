@@ -1,0 +1,6 @@
+# Buckets on https://s3.waterpark.dkrz.de the `crawl` workflow leaves out.
+#
+# One bucket name per line. Lines starting with # and blank lines are
+# ignored. The workflow lists every bucket of the endpoint (that needs the
+# keys) and crawls all but these. A copy of this file, as used for a run,
+# lands in settings/ on the `catalogues` branch; edit it here, on main.

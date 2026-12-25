@@ -1,0 +1,325 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "atmos-cordex-ceu-3-historical",
+  "title": "historical",
+  "description": "HEALPix Zarr stores in `atmos/cordex/ceu-3/historical`.",
+  "license": "other",
+  "keywords": [
+    "CEU-3",
+    "HEALPix",
+    "NUKLEUS",
+    "Zarr",
+    "atmos"
+  ],
+  "providers": [
+    {
+      "name": "CLMcom-BTU",
+      "roles": [
+        "producer"
+      ]
+    },
+    {
+      "name": "CLMcom-Hereon",
+      "roles": [
+        "producer"
+      ]
+    },
+    {
+      "name": "CLMcom-KIT",
+      "roles": [
+        "producer"
+      ]
+    },
+    {
+      "name": "GERICS",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          1.6,
+          44.8,
+          18.3,
+          56.3
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "0001-01-01T00:00:00Z",
+          "9999-12-31T23:59:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "variables": [
+      "CAPEmax",
+      "CINmax",
+      "Wind100m",
+      "Wind250m",
+      "Wind500m",
+      "Wind50m",
+      "Winddir100m",
+      "Winddir250m",
+      "Winddir500m",
+      "Winddir50m",
+      "cape",
+      "capemax",
+      "cin",
+      "cinmax",
+      "clh",
+      "clivi",
+      "cll",
+      "clm",
+      "clt",
+      "clwvi",
+      "evspsbl",
+      "evspsblpot",
+      "hfls",
+      "hfss",
+      "hur300",
+      "hur500",
+      "hur700",
+      "hur950",
+      "hurs",
+      "hus1000",
+      "hus200",
+      "hus250",
+      "hus300",
+      "hus400",
+      "hus500",
+      "hus600",
+      "hus700",
+      "hus850",
+      "hus925",
+      "hus950",
+      "huss",
+      "lai",
+      "mrfso",
+      "mrfsol",
+      "mrfsos",
+      "mrro",
+      "mrros",
+      "mrsfl",
+      "mrso",
+      "mrsol",
+      "mrsos",
+      "od550aer",
+      "orog",
+      "plantFrac",
+      "pr",
+      "prc",
+      "prhmax",
+      "prsn",
+      "prw",
+      "ps",
+      "psl",
+      "pvap",
+      "rlds",
+      "rlus",
+      "rlut",
+      "rootd",
+      "rsds",
+      "rsdsdir",
+      "rsdt",
+      "rsus",
+      "rsut",
+      "sfcWind",
+      "sfcWinddir",
+      "sfcWindmax",
+      "sftlf",
+      "siconca",
+      "sit",
+      "snc",
+      "snd",
+      "snm",
+      "snw",
+      "sund",
+      "ta1000",
+      "ta200",
+      "ta250",
+      "ta300",
+      "ta400",
+      "ta500",
+      "ta600",
+      "ta700",
+      "ta850",
+      "ta925",
+      "ta950",
+      "tas",
+      "tasmax",
+      "tasmin",
+      "tauu",
+      "tauv",
+      "tdps",
+      "ts",
+      "tsi",
+      "tskin",
+      "tsl",
+      "tsns",
+      "ua1000",
+      "ua100m",
+      "ua200",
+      "ua250",
+      "ua250m",
+      "ua300",
+      "ua400",
+      "ua500",
+      "ua500m",
+      "ua50m",
+      "ua600",
+      "ua700",
+      "ua850",
+      "ua925",
+      "ua950",
+      "uas",
+      "va1000",
+      "va100m",
+      "va200",
+      "va250",
+      "va250m",
+      "va300",
+      "va400",
+      "va500",
+      "va500m",
+      "va50m",
+      "va600",
+      "va700",
+      "va850",
+      "va925",
+      "va950",
+      "vas",
+      "wa1000",
+      "wa200",
+      "wa250",
+      "wa300",
+      "wa400",
+      "wa500",
+      "wa600",
+      "wa700",
+      "wa850",
+      "wa925",
+      "wa950",
+      "wsgsmax",
+      "z0",
+      "zg1000",
+      "zg200",
+      "zg250",
+      "zg300",
+      "zg400",
+      "zg500",
+      "zg600",
+      "zg700",
+      "zg850",
+      "zg925",
+      "zg950",
+      "zmla"
+    ],
+    "time_frequency": [
+      "1hr",
+      "1hrPt",
+      "3hrPt",
+      "6hr",
+      "6hrPt",
+      "day",
+      "fx",
+      "mon"
+    ],
+    "time_aggregation": [
+      "acc",
+      "inst",
+      "max",
+      "mean",
+      "min"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-clmcom-btu-ec-earth3-veg-wp1/nukleus-clmcom-btu-ec-earth3-veg-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-clmcom-btu-ec-earth3-veg-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-clmcom-btu-miroc6-wp1/nukleus-clmcom-btu-miroc6-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-clmcom-btu-miroc6-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-clmcom-btu-mpi-esm1-2-hr-wp1/nukleus-clmcom-btu-mpi-esm1-2-hr-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-clmcom-btu-mpi-esm1-2-hr-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-clmcom-hereon-mpi-esm1-2-hr-wp1/nukleus-clmcom-hereon-mpi-esm1-2-hr-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-clmcom-hereon-mpi-esm1-2-hr-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-clmcom-kit-ec-earth3-veg-wp1/nukleus-clmcom-kit-ec-earth3-veg-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-clmcom-kit-ec-earth3-veg-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-clmcom-kit-miroc6-wp1/nukleus-clmcom-kit-miroc6-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-clmcom-kit-miroc6-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-gerics-ec-earth3-veg-wp1/nukleus-gerics-ec-earth3-veg-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-gerics-ec-earth3-veg-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-gerics-miroc6-wp1/nukleus-gerics-miroc6-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-gerics-miroc6-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./nukleus-gerics-mpi-esm1-2-hr-wp1/nukleus-gerics-mpi-esm1-2-hr-wp1.json",
+      "type": "application/geo+json",
+      "title": "nukleus-gerics-mpi-esm1-2-hr-wp1"
+    }
+  ]
+}

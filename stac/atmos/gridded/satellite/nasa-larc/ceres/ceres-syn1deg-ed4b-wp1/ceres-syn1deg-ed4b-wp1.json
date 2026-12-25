@@ -1,0 +1,371 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "ceres-syn1deg-ed4b-wp1",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          -90.0
+        ],
+        [
+          180.0,
+          -90.0
+        ],
+        [
+          180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          -90.0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -180.0,
+    -90.0,
+    180.0,
+    90.0
+  ],
+  "properties": {
+    "title": "ceres-syn1deg-ed4b-wp1",
+    "datetime": null,
+    "start_datetime": "2000-03-01T00:00:00Z",
+    "end_datetime": "2026-09-30T23:00:00Z",
+    "project": "observations",
+    "product": "gridded",
+    "institute": "NASA-LaRC",
+    "model": "CERES-SYN1deg",
+    "experiment": "ed4b",
+    "realm": "atmos",
+    "variables": [
+      "clt",
+      "rlds",
+      "rldscs",
+      "rlus",
+      "rlut",
+      "rlutcs",
+      "rsds",
+      "rsdscs",
+      "rsdt",
+      "rsus",
+      "rsut",
+      "rsutcs"
+    ],
+    "time_frequency": "1hr",
+    "time_aggregation": "mean",
+    "grid_label": "healpix",
+    "level_type": "2d",
+    "data_category": "observations",
+    "processing_level": "remapped",
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "version": "wp1"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "ceres"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "ceres"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "ceres-syn1deg-ed4b-wp1.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-00": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_00",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-01": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_01",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-02": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_02",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-03": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_03",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-04": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_04",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-05": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_05",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-06": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_06",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-07": {
+      "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_07",
+      "start_datetime": "2000-03-01T00:00:00Z",
+      "end_datetime": "2026-09-30T23:00:00Z",
+      "variables": [
+        "clt",
+        "rlds",
+        "rldscs",
+        "rlus",
+        "rlut",
+        "rlutcs",
+        "rsds",
+        "rsdscs",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "rsutcs"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "atmos-gridded-satellite-nasa-larc-ceres"
+}

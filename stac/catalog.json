@@ -1,0 +1,100 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "waterpark",
+  "title": "Waterpark",
+  "description": "HEALPix Zarr stores on the Waterpark object store.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/evaluation/collection.json",
+      "type": "application/json",
+      "title": "evaluation"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/historical/collection.json",
+      "type": "application/json",
+      "title": "historical"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/ssp245-gwl2k/collection.json",
+      "type": "application/json",
+      "title": "ssp245-gwl2k"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/ssp245-gwl3k/collection.json",
+      "type": "application/json",
+      "title": "ssp245-gwl3k"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/ssp370-gwl2k/collection.json",
+      "type": "application/json",
+      "title": "ssp370-gwl2k"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/ssp370-gwl3k/collection.json",
+      "type": "application/json",
+      "title": "ssp370-gwl3k"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/ssp585-gwl2k/collection.json",
+      "type": "application/json",
+      "title": "ssp585-gwl2k"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/cordex/ceu-3/ssp585-gwl3k/collection.json",
+      "type": "application/json",
+      "title": "ssp585-gwl3k"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/dwd/icon-dream/collection.json",
+      "type": "application/json",
+      "title": "icon-dream"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/ecmwf/era5/collection.json",
+      "type": "application/json",
+      "title": "era5"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/gridded/satellite/nasa-gsfc/gpm-imerg/collection.json",
+      "type": "application/json",
+      "title": "gpm-imerg"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/gridded/satellite/nasa-larc/ceres/collection.json",
+      "type": "application/json",
+      "title": "ceres"
+    },
+    {
+      "rel": "child",
+      "href": "./atmos/gridded/satellite/noaa-cpc/cmorph/collection.json",
+      "type": "application/json",
+      "title": "cmorph"
+    },
+    {
+      "rel": "child",
+      "href": "./land/ecmwf/era5-land/collection.json",
+      "type": "application/json",
+      "title": "era5-land"
+    }
+  ]
+}

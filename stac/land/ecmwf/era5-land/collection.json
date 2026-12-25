@@ -1,0 +1,82 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "land-ecmwf-era5-land",
+  "title": "era5-land",
+  "description": "HEALPix Zarr stores in `land/ecmwf/era5-land`.",
+  "license": "other",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "atmos land landIce landIce land",
+    "reanalysis"
+  ],
+  "providers": [],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1950-01-01T01:00:00Z",
+          "2026-09-23T23:00:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "variables": [
+      "lat_vertices",
+      "lon_vertices",
+      "pr",
+      "tas"
+    ],
+    "time_aggregation": [
+      "mean"
+    ],
+    "version": [
+      "wp0"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "item",
+      "href": "./era5-land-wp0/era5-land-wp0.json",
+      "type": "application/geo+json",
+      "title": "era5-land-wp0"
+    }
+  ]
+}

@@ -1,0 +1,4159 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "nukleus-gerics-mpi-esm1-2-hr-wp1",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          1.6,
+          44.8
+        ],
+        [
+          18.3,
+          44.8
+        ],
+        [
+          18.3,
+          56.3
+        ],
+        [
+          1.6,
+          56.3
+        ],
+        [
+          1.6,
+          44.8
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    1.6,
+    44.8,
+    18.3,
+    56.3
+  ],
+  "properties": {
+    "title": "nukleus-gerics-mpi-esm1-2-hr-wp1",
+    "datetime": null,
+    "start_datetime": "0001-01-01T00:00:00Z",
+    "end_datetime": "9999-12-31T23:59:00Z",
+    "project": "NUKLEUS",
+    "product": "CEU-3",
+    "institute": "GERICS",
+    "model": "GERICS-REMO2020",
+    "experiment": "historical",
+    "realm": "atmos",
+    "variables": [
+      "clivi",
+      "clt",
+      "clwvi",
+      "evspsbl",
+      "hfls",
+      "hfss",
+      "hur300",
+      "hur500",
+      "hur700",
+      "hur950",
+      "hurs",
+      "hus1000",
+      "hus200",
+      "hus250",
+      "hus300",
+      "hus400",
+      "hus500",
+      "hus600",
+      "hus700",
+      "hus850",
+      "hus925",
+      "hus950",
+      "huss",
+      "mrro",
+      "mrros",
+      "mrso",
+      "od550aer",
+      "orog",
+      "pr",
+      "prc",
+      "prhmax",
+      "prsn",
+      "prw",
+      "ps",
+      "psl",
+      "rlds",
+      "rlus",
+      "rlut",
+      "rsds",
+      "rsdt",
+      "rsus",
+      "rsut",
+      "sfcWind",
+      "sfcWindmax",
+      "sftlf",
+      "siconca",
+      "snd",
+      "snm",
+      "snw",
+      "sund",
+      "ta1000",
+      "ta200",
+      "ta250",
+      "ta300",
+      "ta400",
+      "ta500",
+      "ta600",
+      "ta700",
+      "ta850",
+      "ta925",
+      "ta950",
+      "tas",
+      "tasmax",
+      "tasmin",
+      "tauu",
+      "tauv",
+      "ts",
+      "tsl",
+      "ua1000",
+      "ua200",
+      "ua250",
+      "ua300",
+      "ua400",
+      "ua500",
+      "ua600",
+      "ua700",
+      "ua850",
+      "ua925",
+      "ua950",
+      "uas",
+      "va1000",
+      "va200",
+      "va250",
+      "va300",
+      "va400",
+      "va500",
+      "va600",
+      "va700",
+      "va850",
+      "va925",
+      "va950",
+      "vas",
+      "wsgsmax",
+      "z0",
+      "zg1000",
+      "zg200",
+      "zg250",
+      "zg300",
+      "zg400",
+      "zg500",
+      "zg600",
+      "zg700",
+      "zg850",
+      "zg925",
+      "zg950",
+      "zmla"
+    ],
+    "time_frequency": [
+      "1hr",
+      "1hrPt",
+      "6hr",
+      "6hrPt",
+      "day",
+      "fx",
+      "mon"
+    ],
+    "time_aggregation": [
+      "acc",
+      "inst",
+      "max",
+      "mean",
+      "min"
+    ],
+    "grid_label": "healpix",
+    "level_type": "2d",
+    "data_category": "model",
+    "processing_level": "remapped",
+    "healpix_levels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "version": "wp1"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "historical"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "historical"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "nukleus-gerics-mpi-esm1-2-hr-wp1.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T23:00:00Z",
+      "variables": [
+        "clt",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "pr",
+        "prc",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "tauu",
+        "tauv"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/mean/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_04",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_05",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_06",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_07",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_08",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_09",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_10",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_11",
+      "start_datetime": "1961-01-01T01:00:00Z",
+      "end_datetime": "1991-01-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hur300",
+        "hur500",
+        "hur700",
+        "hur950",
+        "hurs",
+        "hus300",
+        "hus500",
+        "hus700",
+        "hus950",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta300",
+        "ta500",
+        "ta700",
+        "ta950",
+        "tas",
+        "ts",
+        "ua300",
+        "ua500",
+        "ua700",
+        "ua950",
+        "uas",
+        "va300",
+        "va500",
+        "va700",
+        "va950",
+        "vas",
+        "zg300",
+        "zg500",
+        "zg700",
+        "zg950",
+        "zmla"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/1hr/point/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-mean-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/mean/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "mrro",
+        "mrros",
+        "snm"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/mean/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "6hr-point-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "6hr/point/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T18:00:00Z",
+      "variables": [
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "mrso",
+        "snd",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/6hr/point/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/max/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "pr",
+        "prc",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/mean/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/min/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-sum-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/sum/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-31T00:00:00Z",
+      "variables": [
+        "sund"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/day/sum/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_04",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_05",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_06",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_07",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_08",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_09",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_10",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_11",
+      "start_datetime": "0001-01-01T00:00:00Z",
+      "end_datetime": "9999-12-31T23:59:00Z",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/fx/point/level_11",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-04": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_04",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-05": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_05",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-06": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_06",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-07": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_07",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-08": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_08",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-09": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_09",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-10": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_10",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-11": {
+      "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_11",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_11",
+      "start_datetime": "1961-01-01T00:00:00Z",
+      "end_datetime": "1990-12-01T00:00:00Z",
+      "variables": [
+        "clivi",
+        "clt",
+        "clwvi",
+        "evspsbl",
+        "hfls",
+        "hfss",
+        "hurs",
+        "hus1000",
+        "hus200",
+        "hus250",
+        "hus300",
+        "hus400",
+        "hus500",
+        "hus600",
+        "hus700",
+        "hus850",
+        "hus925",
+        "huss",
+        "mrro",
+        "mrros",
+        "mrso",
+        "od550aer",
+        "pr",
+        "prc",
+        "prhmax",
+        "prsn",
+        "prw",
+        "ps",
+        "psl",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdt",
+        "rsus",
+        "rsut",
+        "sfcWind",
+        "sfcWindmax",
+        "siconca",
+        "snd",
+        "snm",
+        "snw",
+        "sund",
+        "ta1000",
+        "ta200",
+        "ta250",
+        "ta300",
+        "ta400",
+        "ta500",
+        "ta600",
+        "ta700",
+        "ta850",
+        "ta925",
+        "tas",
+        "tasmax",
+        "tasmin",
+        "tauu",
+        "tauv",
+        "ts",
+        "tsl",
+        "ua1000",
+        "ua200",
+        "ua250",
+        "ua300",
+        "ua400",
+        "ua500",
+        "ua600",
+        "ua700",
+        "ua850",
+        "ua925",
+        "uas",
+        "va1000",
+        "va200",
+        "va250",
+        "va300",
+        "va400",
+        "va500",
+        "va600",
+        "va700",
+        "va850",
+        "va925",
+        "vas",
+        "wsgsmax",
+        "z0",
+        "zg1000",
+        "zg200",
+        "zg250",
+        "zg300",
+        "zg400",
+        "zg500",
+        "zg600",
+        "zg700",
+        "zg850",
+        "zg925",
+        "zmla"
+      ],
+      "healpix_level": 11,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr/mon/mean/level_11",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "atmos-cordex-ceu-3-historical"
+}
