@@ -32,6 +32,7 @@ export default {
   // How the overview is laid out before a visitor rearranges it. The names
   // are those of the waterpark flavour (catalogue/bin/waterpark-flavour):
   // collection = data_type (the bucket), resolution = grid_id (HEALPix level),
+  // driving_model = the global model a regional run is driven by,
   // frequency = time_frequency, statistic = time_aggregation.
   overview: {
     order: [
@@ -44,7 +45,7 @@ export default {
       "experiment",
       "model",
       "realm",
-      "ensemble",
+      "driving_model",
       "__time",
       "__bbox",
     ],
@@ -59,7 +60,7 @@ export default {
       "experiment",
       "model",
       "realm",
-      "ensemble",
+      "driving_model",
       "__time",
       "__bbox",
     ],
@@ -82,6 +83,12 @@ export default {
       era5: "ECMWF ERA5 reanalysis",
       "era5-land": "ECMWF ERA5-Land reanalysis (land only)",
       nukleus: "NUKLEUS regional climate simulations for Central Europe (CEU-3, 3 km)",
+    },
+    driving_model: {
+      "ec-earth-consortium-ec-earth3-veg": "Global model EC-Earth3-Veg (EC-Earth consortium)",
+      "ecmwf-era5": "ERA5 reanalysis (evaluation runs)",
+      "miroc-miroc6": "Global model MIROC6 (MIROC)",
+      "mpi-m-mpi-esm1-2-hr": "Global model MPI-ESM1-2-HR (MPI-M)",
     },
     grid_id: {
       level_00: "HEALPix level 0, about 6500 km",
