@@ -26,8 +26,7 @@ def check(validate, tmp_path, options):
     path = tmp_path / "waterpark-example.toml"
     path.write_text(DATASET.format(options=options))
     return validate.validate(
-        CATALOGUE / "schema.toml", [path],
-        REPO / "landingpage/assets/stac-browser.config.js", minimum=1)
+        CATALOGUE / "schema.toml", [path], minimum=1)
 
 
 def test_the_repository_passes(validate, monkeypatch):

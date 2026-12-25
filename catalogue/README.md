@@ -49,6 +49,9 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
 | `bin/waterpark-search-index` | the dataset tree's search index, from the normalised files |
 | `bin/waterpark-flavour` | the facet names of the `waterpark` search flavour (run by hand, needs a freva admin token) |
+| `drs-dialect.toml` | which facet comes from where, the same for every store |
+| `bin/waterpark-crawler-config` | finds the stores and writes the crawler config |
+| `products.toml` | titles and descriptions of the products, and facets their stores lack |
 | `excluded-buckets.txt` | buckets the `crawl` workflow leaves out |
 | `tests/` | unit tests of the four tools above (`catalogue-tools` workflow) |
 | `deploy/` | systemd units and the server config template |
@@ -122,18 +125,18 @@ anonymously, through the endpoint's routing table, which maps the public
 buckets to where the stores really are. The endpoint refuses recursive
 listings above the stores, so the crawler walks the folders with
 `delimiter=/` listings. On a pull request there are no secrets: the config
-comes from the recipes alone (`recipes crawler-config` without
-`--discover`), the crawl is a dry run and nothing is published.
+covers the buckets in `landingpage/buckets.toml`, read anonymously,
+the crawl is a dry run and nothing is published.
 
 ```
-freva-org/waterpark-recipes  bucket list --(recipes crawler-config --discover)--> crawler.toml
+crawl workflow, crawl job    bucket list --(waterpark-crawler-config)--> crawler.toml
 crawl workflow, crawl job    metadata-crawler add (jsonlines)  -> YAML + *.json.gz
   (contents: read)           waterpark-normalise               -> intake/
                              waterpark-stac                    -> stac/
                              waterpark-search-index            -> search/
 crawl workflow, publish job  git commit, only if changed       -> branch `catalogues`
   (contents: write)
-freva-org/chores (private)   metadata-crawler solr index       -> Solr (nextgems:8983)
+freva-sandbox                waterpark-solr sync               -> Solr (nextgems, regiklim-dev)
 readers                      STAC Browser on the site    <- stac/catalog.json on `catalogues`
                              Data Browser (freva)        <- Solr, one entry per group
                              intake                      <- intake/waterpark.yaml on `catalogues`
@@ -142,11 +145,11 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 
 | step | runs where | what |
 |---|---|---|
-| crawler config | crawl job, the only step with the secrets | `uv run --extra stores recipes crawler-config --discover --exclude-buckets catalogue/excluded-buckets.txt` from freva-org/waterpark-recipes at `RECIPES_REF` (default `main`; the repository variable `RECIPES_REF` pins it without a PR): every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
+| crawler config | crawl job, the only step with the secrets | `catalogue/bin/waterpark-crawler-config`: every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
 | crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` (default `main`; the repository variable `CRAWLER_REF` pins it without a PR) |
 | normalise, STAC, search index | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac`, `catalogue/bin/waterpark-search-index --buckets landingpage/buckets.toml` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |
-| index | freva-org/chores | from the `catalogues` branch: `gzip -kn intake/*.jsonl` renamed to `.json.gz`, then `metadata-crawler solr index intake/waterpark.yaml` |
+| index | `freva-sandbox`: every 5 minutes, and after every blue/green rotation | `waterpark-solr sync` compares `intake/` with what Solr holds and brings it up to date. Script, timer and role are in `waterpark-solr/` of freva-org/dkrz-deployments |
 | browse | the site | `landingpage/assets/stac-browser.config.js` reads the static catalogue from `raw.githubusercontent.com` |
 
 The `catalogues` branch holds:
@@ -158,9 +161,10 @@ settings/crawler.toml               the crawler config the run generated
 intake/waterpark.yaml               intake catalogue, sources next to it
 intake/waterpark-latest.jsonl       one record per Zarr group, sorted by `file`
 intake/waterpark-files.jsonl        every version
-stac/catalog.json                   root -> one collection per product folder
-stac/<folder>/collection.json            -> one item per <store>.zarr
-stac/<folder>/<store>/<store>.json          one asset per group, plus the whole tree
+stac/catalog.json                       root -> the buckets
+stac/<bucket>/catalog.json                   -> one collection per product
+stac/<bucket>/<product>/collection.json      -> one item per <store>.zarr
+stac/<bucket>/<product>/<item>/<item>.json      one asset per group, plus the whole tree
 search/dataset-tree-search-index.json   one entry per store and per folder above it
 ```
 
@@ -188,12 +192,20 @@ writing anything. The crawler reads records only gzipped, as
 `<prefix>-<index>.json.gz`, hence the `gzip -kn` before indexing.
 
 `waterpark-stac` reads every source of the catalogues it is given, one
-record per `uri`. Items are `<store>` without `.zarr`; an older `-wpN` has
+record per `uri`. It groups them as people look for data: bucket, product,
+store. Bucket titles come from `landingpage/buckets.toml`, product titles and
+descriptions from `products.toml` (optional: a product that is not in it shows
+up with its plain name). Items are `<store>` without `.zarr`; for model runs
+the experiment is added, because the same store name exists in several
+experiments. A store without a time range is left out and reported as a
+warning on the workflow run, the others are published; missing facets are
+reported, too. If more than a fifth of the stores would be left out, the build
+fails and the branch keeps the last good state. An older `-wpN` has
 `deprecated: true` and `latest-version`/`successor-version` links, the newer
 one a `predecessor-version` link. Asset hrefs are the `s3://` URLs, with the
 `https://` URL as an alternate. Bounding boxes come from the crawler's
 `bbox` facet (0..360 longitudes are turned into -180..180), times from
-`time`; a record without a time range stops the build. JSON files in the
+`time`, where fixed fields (years 1 to 9999) do not count. JSON files in the
 output directory that the run did not write are removed.
 
 `waterpark-search-index` writes the dataset-tree-search-index-v1 file the

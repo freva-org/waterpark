@@ -6,12 +6,37 @@ from pathlib import Path
 import pytest
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
-CMORPH = "observations/atmos/gridded/satellite/noaa-cpc/cmorph"
+REPO = Path(__file__).resolve().parents[2]
+CMORPH = "observations/cmorph"
+FOLDER = "observations/atmos/gridded/satellite/noaa-cpc/cmorph"
+RUN = "regional/atmos/cordex/ceu-3"
 
 
 def fixture_records():
-    return [json.loads(line) for line in
-            (FIXTURES / "crawler-records.jsonl").read_text().splitlines()]
+    """The fixture as the crawl sees it now: the bucket is the kind of data."""
+    text = (FIXTURES / "crawler-records.jsonl").read_text()
+    records = [json.loads(line) for line in
+               text.replace("example-bucket/", "").splitlines()]
+    for record in records:
+        record["product"] = [record["uri"].split(".zarr")[0].split("/")[-2]]
+    return records
+
+
+def run_records():
+    """Two experiments of a regional run with the same store name, and fixed fields."""
+    out = []
+    for experiment in ("historical", "ssp370-gwl2k"):
+        for group, time in (("day/mean", ["1981-01-01T00:00:00", "2010-12-31T00:00:00"]),
+                            ("fx/point", ["0001-01-01T00:00:00", "9999-12-31T23:59:00"])):
+            path = f"{RUN}/{experiment}/nukleus-x-miroc6-wp1.zarr/{group}/level_05"
+            out.append({
+                "uri": f"s3://{path}", "file": f"https://s3.waterpark.dkrz.de/{path}",
+                "product": ["nukleus"], "institute": ["X"], "model": ["X-RCM"],
+                "driving_model": ["MIROC-MIROC6"], "realm": ["atmos"],
+                "experiment": [experiment.replace("gwl", "GWL")],
+                "variable": ["tas", "lat_vertices"], "time": time,
+                "bbox": [1.6, 18.3, 44.8, 56.3]})
+    return out
 
 
 def with_second_version(records):
@@ -42,33 +67,113 @@ def test_layout(built):
     files = sorted(str(p.relative_to(built)) for p in built.rglob("*.json"))
     assert files == sorted([
         "catalog.json",
+        "observations/catalog.json",
         f"{CMORPH}/collection.json",
         f"{CMORPH}/cmorph-cdr-v1-0-wp1/cmorph-cdr-v1-0-wp1.json",
         f"{CMORPH}/cmorph-cdr-v1-0-wp2/cmorph-cdr-v1-0-wp2.json",
-        "observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg/collection.json",
-        "observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg/"
+        "observations/gpm-imerg/collection.json",
+        "observations/gpm-imerg/"
         "gpm-imerg-final-v07b-wp1/gpm-imerg-final-v07b-wp1.json",
-        "observations/atmos/gridded/satellite/nasa-larc/ceres/collection.json",
-        "observations/atmos/gridded/satellite/nasa-larc/ceres/"
-        "ceres-syn1deg-ed4b-wp1/ceres-syn1deg-ed4b-wp1.json",
-        "reanalysis/atmos/dwd/icon-dream/collection.json",
-        "reanalysis/atmos/dwd/icon-dream/"
+        "observations/ceres/collection.json",
+        "observations/ceres/ceres-syn1deg-ed4b-wp1/ceres-syn1deg-ed4b-wp1.json",
+        "reanalysis/catalog.json",
+        "reanalysis/icon-dream/collection.json",
+        "reanalysis/icon-dream/"
         "icon-dream-global-v1-wp1/icon-dream-global-v1-wp1.json",
     ])
+
+
+def test_buckets_have_the_titles_and_order_of_the_site(stac):
+    buckets = [{"name": "reanalysis", "title": "Reanalysis", "label": "Models"},
+               {"name": "global", "title": "Global", "label": "Nothing there yet"}]
+    documents = stac.build(fixture_records(), "Waterpark", "test", buckets)
+    children = [link["title"] for link in documents["catalog.json"]["links"]
+                if link["rel"] == "child"]
+    assert children == ["Reanalysis", "observations"]
+    assert documents["reanalysis/catalog.json"]["description"] == "Models"
+
+
+def test_a_run_is_one_item_per_experiment(stac):
+    texts = {"products": {"nukleus": {"title": "NUKLEUS", "docs": "https://example.org"}},
+             "labels": {"experiment": {"ssp370-gwl2k": "SSP3-7.0 at 2 K warming"},
+                        "driving_model": {"miroc-miroc6": "MIROC6"}}}
+    documents = stac.build(run_records(), "Waterpark", "test", None, texts)
+    collection = documents["regional/nukleus/collection.json"]
+    assert collection["id"] == "regional-nukleus"
+    assert collection["title"] == "NUKLEUS"
+    assert [link["title"] for link in collection["links"] if link["rel"] == "item"] == [
+        "X-RCM driven by MIROC6, SSP3-7.0 at 2 K warming",
+        "X-RCM driven by MIROC6, historical"]
+    item = documents["regional/nukleus/nukleus-x-miroc6-historical-wp1/"
+                     "nukleus-x-miroc6-historical-wp1.json"]
+    # no link between two experiments as if they were versions of each other
+    assert not [link for link in item["links"] if "version" in link["rel"]]
+    # fixed fields have no time, and coordinates are not variables
+    assert collection["extent"]["temporal"]["interval"] == [
+        ["1981-01-01T00:00:00Z", "2010-12-31T00:00:00Z"]]
+    assert item["properties"]["variables"] == ["tas"]
+    assert "start_datetime" not in item["assets"]["fx-point-level-05"]
+
+
+def without_time(record, name):
+    copy = json.loads(json.dumps(record).replace("ceres-syn1deg-ed4b", name))
+    copy["time"] = None
+    return copy
+
+
+def test_a_broken_store_does_not_stop_the_others(stac, tmp_path, capsys):
+    ceres = next(r for r in fixture_records() if "ceres" in r["uri"])
+    records = fixture_records() + run_records() + [without_time(ceres, "broken-v1")]
+    path = tmp_path / "records.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in records))
+    assert stac.main(["--records", str(path), "--out", str(tmp_path / "out")]) == 0
+    assert "broken-v1-wp1.zarr: no time range" in capsys.readouterr().err
+    assert not list((tmp_path / "out").rglob("broken*"))
+    assert (tmp_path / "out" / CMORPH / "collection.json").is_file()
+
+
+def test_many_broken_stores_write_nothing(stac, tmp_path):
+    ceres = next(r for r in fixture_records() if "ceres" in r["uri"])
+    records = fixture_records() + [without_time(ceres, f"broken-v{n}") for n in range(3)]
+    with pytest.raises(stac.Unusable, match="3 of 7 stores"):
+        stac.build(records, "Waterpark", "test")
+
+
+def test_missing_facets_are_reported(stac):
+    records = fixture_records()
+    for record in records:
+        if "ceres" in record["uri"]:
+            record["institute"] = None
+    problems = []
+    stac.build(records, "Waterpark", "test", problems=problems)
+    assert problems == [
+        "observations/atmos/gridded/satellite/nasa-larc/ceres/"
+        "ceres-syn1deg-ed4b-wp1.zarr: no institute"]
+
+
+def test_products_file():
+    import tomllib
+
+    texts = tomllib.loads((REPO / "catalogue/products.toml").read_text())
+    assert set(texts) == {"products", "labels"}
+    for name, product in texts["products"].items():
+        assert set(product) <= {"title", "description", "docs", "license", "facets"}, name
+        assert product["title"] and product["description"], name
+        assert product.get("docs", "https://").startswith("https://"), name
+    for facet, labels in texts["labels"].items():
+        assert all(key == key.lower() for key in labels), facet
 
 
 def test_item(built):
     item = load(built / CMORPH / "cmorph-cdr-v1-0-wp1/cmorph-cdr-v1-0-wp1.json")
     assert item["stac_version"] == "1.1.0"
-    assert item["collection"] == "observations-atmos-gridded-satellite-noaa-cpc-cmorph"
-    root = ("s3://example-bucket/observations/atmos/gridded/satellite/"
-            "noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr")
+    assert item["collection"] == "observations-cmorph"
+    root = f"s3://{FOLDER}/cmorph-cdr-v1-0-wp1.zarr"
     assets = item["assets"]
     assert list(assets)[0] == "zarr"
     assert assets["zarr"]["href"] == root
     assert assets["zarr"]["alternate"]["https"]["href"] == (
-        "https://s3.dkrz.cloud/example-bucket/observations/atmos/gridded/"
-        "satellite/noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr")
+        f"https://s3.dkrz.cloud/{FOLDER}/cmorph-cdr-v1-0-wp1.zarr")
     groups = {k: v for k, v in assets.items() if k != "zarr"}
     assert sorted(a["title"] for a in groups.values()) == [
         "30min/mean/level_00", "30min/mean/level_01",
@@ -124,6 +229,8 @@ def test_bbox(stac):
 def test_links_are_relative(built):
     for path in built.rglob("*.json"):
         for link in load(path)["links"]:
+            if link["rel"] == "about":
+                continue
             assert "://" not in link["href"], (path, link)
             assert (path.parent / link["href"]).resolve().is_file(), (path, link)
 
@@ -141,7 +248,7 @@ def test_removes_what_went_away(stac, built):
     records = [r for r in fixture_records() if "imerg" not in r["uri"]]
     written, removed = stac.write(stac.build(records, "Waterpark", "test"), built)
     assert removed == 3      # wp2 item, imerg item and its collection
-    assert not (built / "observations/atmos/gridded/satellite/nasa-gsfc").exists()
+    assert not (built / "observations/gpm-imerg").exists()
 
 
 def test_refuses_a_foreign_directory(stac, tmp_path):
