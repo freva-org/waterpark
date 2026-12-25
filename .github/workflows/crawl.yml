@@ -30,11 +30,10 @@ permissions: {}
 
 env:
   # waterpark-recipes ref the crawler config is generated from
-  # back to main once freva-org/waterpark-recipes#3 (crawler-config) is merged
-  RECIPES_REF: add-waterpark-recipes
-  # metadata-crawler main with the Zarr tree descent and version_pattern,
-  # until a release has both
-  CRAWLER_REF: 6a77e66a1e9a4e25f3547aeaa09e56cc76ed1078
+  RECIPES_REF: main
+  # metadata-crawler main with the Zarr tree descent, version_pattern and the
+  # fast path for consolidated Zarr stores (#87), until a release has them
+  CRAWLER_REF: 4e7703fee2581507562d091bf671d7e03861584a
 
 concurrency:
   group: crawl-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
