@@ -44,6 +44,7 @@
     "datetime": null,
     "start_datetime": "1940-01-01T00:00:00Z",
     "end_datetime": "2026-09-29T23:00:00Z",
+    "project": "waterpark",
     "product": "reanalysis",
     "realm": [
       "atmos atmos atmosChem land landIce landIce land ocean seaIce seaIce ocean",

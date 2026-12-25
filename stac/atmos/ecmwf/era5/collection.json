@@ -11,7 +11,8 @@
     "Zarr",
     "atmos atmos atmosChem land landIce landIce land ocean seaIce seaIce ocean",
     "atmos land landIce landIce land ocean seaIce seaIce ocean",
-    "reanalysis"
+    "reanalysis",
+    "waterpark"
   ],
   "providers": [],
   "extent": {

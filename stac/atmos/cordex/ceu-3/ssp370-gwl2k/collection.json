@@ -9,9 +9,9 @@
   "keywords": [
     "CEU-3",
     "HEALPix",
-    "NUKLEUS",
     "Zarr",
-    "atmos"
+    "atmos",
+    "waterpark"
   ],
   "providers": [
     {

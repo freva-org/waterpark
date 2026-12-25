@@ -44,7 +44,7 @@
     "datetime": null,
     "start_datetime": "0001-01-01T00:00:00Z",
     "end_datetime": "9999-12-31T23:59:00Z",
-    "project": "NUKLEUS",
+    "project": "waterpark",
     "product": "CEU-3",
     "institute": "CLMcom-BTU",
     "model": "CLMcom-BTU-ICON-2-6-5-rc",

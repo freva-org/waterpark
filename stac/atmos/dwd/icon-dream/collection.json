@@ -11,7 +11,7 @@
     "Zarr",
     "atmos",
     "gridded",
-    "reanalysis"
+    "waterpark"
   ],
   "providers": [
     {

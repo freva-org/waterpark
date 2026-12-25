@@ -10,7 +10,8 @@
     "HEALPix",
     "Zarr",
     "atmos land landIce landIce land",
-    "reanalysis"
+    "reanalysis",
+    "waterpark"
   ],
   "providers": [],
   "extent": {
