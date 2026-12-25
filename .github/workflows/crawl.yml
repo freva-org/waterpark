@@ -31,9 +31,9 @@ permissions: {}
 env:
   # waterpark-recipes ref the crawler config is generated from
   RECIPES_REF: main
-  # metadata-crawler main with the Zarr tree descent, version_pattern and the
-  # fast path for consolidated Zarr stores (#87), until a release has them
-  CRAWLER_REF: 4e7703fee2581507562d091bf671d7e03861584a
+  # metadata-crawler from main: a broken main shows up as a failed crawl,
+  # and the catalogues branch keeps the last good state
+  CRAWLER_REF: main
 
 concurrency:
   group: crawl-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
