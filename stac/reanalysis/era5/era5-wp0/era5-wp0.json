@@ -1,0 +1,723 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "era5-wp0",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          -90.0
+        ],
+        [
+          180.0,
+          -90.0
+        ],
+        [
+          180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          -90.0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -180.0,
+    -90.0,
+    180.0,
+    90.0
+  ],
+  "properties": {
+    "title": "era5-wp0",
+    "datetime": null,
+    "start_datetime": "1940-01-01T00:00:00Z",
+    "end_datetime": "2026-09-29T23:00:00Z",
+    "project": "waterpark",
+    "product": "era5",
+    "institute": "ECMWF",
+    "model": "ERA5",
+    "realm": "atmos",
+    "variables": [
+      "pr",
+      "psl",
+      "tas",
+      "uas",
+      "vas",
+      "zg"
+    ],
+    "time_frequency": [
+      "1hr",
+      "day",
+      "mon"
+    ],
+    "time_aggregation": [
+      "mean",
+      "point"
+    ],
+    "grid_label": "healpix",
+    "level_type": "2d",
+    "data_category": "reanalysis",
+    "processing_level": "remapped",
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "version": "wp0"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "ERA5"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "ERA5"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "era5-wp0.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-00": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_00",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-01": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_01",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-02": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_02",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-03": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_03",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-04": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_04",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-05": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_05",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-06": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_06",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-23T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-07": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_07",
+      "start_datetime": "1940-01-01T00:00:00Z",
+      "end_datetime": "2026-09-29T23:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/1hr/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-00": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_00",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-01": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_01",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-02": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_02",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-03": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_03",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-04": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_04",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-05": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_05",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-06": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_06",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-mean-level-07": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/mean/level_07",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-30T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/day/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-00": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_00",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-01": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_01",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-02": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_02",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-03": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_03",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-04": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_04",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-05": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_05",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-06": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_06",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-07": {
+      "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_07",
+      "start_datetime": "1940-01-01T12:00:00Z",
+      "end_datetime": "2026-06-01T12:00:00Z",
+      "variables": [
+        "pr",
+        "psl",
+        "tas",
+        "uas",
+        "vas",
+        "zg"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "reanalysis-era5"
+}

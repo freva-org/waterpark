@@ -1,0 +1,105 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "observations-gpm-imerg",
+  "title": "GPM IMERG",
+  "description": "NASA GPM IMERG Final precipitation from satellites. Every 30 minutes and monthly, from 0.1 degree data, V07B.",
+  "license": "CC0-1.0",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "atmos",
+    "gpm-imerg"
+  ],
+  "providers": [
+    {
+      "name": "NASA-GSFC",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1998-01-01T00:00:00Z",
+          "2025-09-30T23:30:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "experiment": [
+      "final-v07b"
+    ],
+    "model": [
+      "GPM-IMERG"
+    ],
+    "variables": [
+      "pr",
+      "pr_liquid_probability",
+      "pr_quality_index",
+      "pr_random_error"
+    ],
+    "time_frequency": [
+      "30min",
+      "mon"
+    ],
+    "time_aggregation": [
+      "mean"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Observations"
+    },
+    {
+      "rel": "about",
+      "href": "https://doi.org/10.5067/GPM/IMERG/3B-HH/07",
+      "type": "text/html",
+      "title": "About this dataset"
+    },
+    {
+      "rel": "item",
+      "href": "./gpm-imerg-final-v07b-wp1/gpm-imerg-final-v07b-wp1.json",
+      "type": "application/geo+json",
+      "title": "gpm-imerg-final-v07b-wp1"
+    }
+  ]
+}

@@ -1,0 +1,778 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "icon-dream-global-v1-wp1",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          -90.0
+        ],
+        [
+          180.0,
+          -90.0
+        ],
+        [
+          180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          -90.0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -180.0,
+    -90.0,
+    180.0,
+    90.0
+  ],
+  "properties": {
+    "title": "icon-dream-global-v1-wp1",
+    "datetime": null,
+    "start_datetime": "2010-01-01T00:00:00Z",
+    "end_datetime": "2026-11-30T23:00:00Z",
+    "project": "waterpark",
+    "product": "icon-dream",
+    "institute": "DWD",
+    "model": "ICON-DREAM-Global",
+    "experiment": "v1",
+    "realm": "atmos",
+    "variables": [
+      "evspsbl",
+      "pr",
+      "rsds",
+      "rsdsdif",
+      "rsdsdir",
+      "tasmax",
+      "tasmin",
+      "wsgsmax"
+    ],
+    "time_frequency": [
+      "1hr",
+      "day"
+    ],
+    "time_aggregation": [
+      "max",
+      "mean",
+      "min"
+    ],
+    "grid_label": "healpix",
+    "level_type": "2d",
+    "data_category": "reanalysis",
+    "processing_level": "remapped",
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "version": "wp1"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "ICON-DREAM"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "ICON-DREAM"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "icon-dream-global-v1-wp1.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-00": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_00",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-01": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_01",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-02": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_02",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-03": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_03",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-04": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_04",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-05": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_05",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-06": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_06",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-07": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_07",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-08": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_08",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-09": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_09",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T23:00:00Z",
+      "variables": [
+        "evspsbl",
+        "pr",
+        "rsds",
+        "rsdsdif",
+        "rsdsdir"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/1hr/mean/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-00": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_00",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-01": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_01",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-02": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_02",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-03": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_03",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-04": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_04",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-05": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_05",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-06": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_06",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-07": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_07",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-08": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_08",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-09": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_09",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-00": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_00",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-01": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_01",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-02": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_02",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-03": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_03",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-04": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_04",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-05": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_05",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-06": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_06",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-07": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_07",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-08": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_08",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-09": {
+      "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_09",
+      "start_datetime": "2010-01-01T00:00:00Z",
+      "end_datetime": "2026-11-30T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/min/level_09",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "reanalysis-icon-dream"
+}

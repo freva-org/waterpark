@@ -1,0 +1,103 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "observations-cmorph",
+  "title": "CMORPH",
+  "description": "NOAA CMORPH precipitation from satellites, bias-adjusted, 60S to 60N. Every 30 minutes (from 8 km data) and daily, Version 1.0.",
+  "license": "other",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "atmos",
+    "cmorph"
+  ],
+  "providers": [
+    {
+      "name": "NOAA-CPC",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -60.0,
+          180.0,
+          60.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1998-01-01T00:00:00Z",
+          "2025-12-31T23:30:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "experiment": [
+      "cdr-v1.0"
+    ],
+    "model": [
+      "CMORPH"
+    ],
+    "variables": [
+      "pr"
+    ],
+    "time_frequency": [
+      "30min",
+      "day"
+    ],
+    "time_aggregation": [
+      "mean"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Observations"
+    },
+    {
+      "rel": "about",
+      "href": "https://doi.org/10.25921/w9va-q159",
+      "type": "text/html",
+      "title": "About this dataset"
+    },
+    {
+      "rel": "item",
+      "href": "./cmorph-cdr-v1-0-wp1/cmorph-cdr-v1-0-wp1.json",
+      "type": "application/geo+json",
+      "title": "cmorph-cdr-v1-0-wp1"
+    }
+  ]
+}

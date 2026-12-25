@@ -1,0 +1,111 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "reanalysis-icon-dream",
+  "title": "ICON-DREAM",
+  "description": "Global reanalysis of the German weather service (DWD) with the ICON model. Hourly and daily.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "atmos",
+    "icon-dream"
+  ],
+  "providers": [
+    {
+      "name": "DWD",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2010-01-01T00:00:00Z",
+          "2026-11-30T23:00:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "experiment": [
+      "v1"
+    ],
+    "model": [
+      "ICON-DREAM-Global"
+    ],
+    "variables": [
+      "evspsbl",
+      "pr",
+      "rsds",
+      "rsdsdif",
+      "rsdsdir",
+      "tasmax",
+      "tasmin",
+      "wsgsmax"
+    ],
+    "time_frequency": [
+      "1hr",
+      "day"
+    ],
+    "time_aggregation": [
+      "max",
+      "mean",
+      "min"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Reanalysis"
+    },
+    {
+      "rel": "about",
+      "href": "https://doi.org/10.5676/dwd/icon-dream_v1",
+      "type": "text/html",
+      "title": "About this dataset"
+    },
+    {
+      "rel": "item",
+      "href": "./icon-dream-global-v1-wp1/icon-dream-global-v1-wp1.json",
+      "type": "application/geo+json",
+      "title": "icon-dream-global-v1-wp1"
+    }
+  ]
+}

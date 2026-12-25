@@ -14,87 +14,21 @@
     },
     {
       "rel": "child",
-      "href": "./atmos/cordex/ceu-3/evaluation/collection.json",
+      "href": "./observations/catalog.json",
       "type": "application/json",
-      "title": "evaluation"
+      "title": "Observations"
     },
     {
       "rel": "child",
-      "href": "./atmos/cordex/ceu-3/historical/collection.json",
+      "href": "./reanalysis/catalog.json",
       "type": "application/json",
-      "title": "historical"
+      "title": "Reanalysis"
     },
     {
       "rel": "child",
-      "href": "./atmos/cordex/ceu-3/ssp245-gwl2k/collection.json",
+      "href": "./regional/catalog.json",
       "type": "application/json",
-      "title": "ssp245-gwl2k"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/cordex/ceu-3/ssp245-gwl3k/collection.json",
-      "type": "application/json",
-      "title": "ssp245-gwl3k"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/cordex/ceu-3/ssp370-gwl2k/collection.json",
-      "type": "application/json",
-      "title": "ssp370-gwl2k"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/cordex/ceu-3/ssp370-gwl3k/collection.json",
-      "type": "application/json",
-      "title": "ssp370-gwl3k"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/cordex/ceu-3/ssp585-gwl2k/collection.json",
-      "type": "application/json",
-      "title": "ssp585-gwl2k"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/cordex/ceu-3/ssp585-gwl3k/collection.json",
-      "type": "application/json",
-      "title": "ssp585-gwl3k"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/dwd/icon-dream/collection.json",
-      "type": "application/json",
-      "title": "icon-dream"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/ecmwf/era5/collection.json",
-      "type": "application/json",
-      "title": "era5"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/gridded/satellite/nasa-gsfc/gpm-imerg/collection.json",
-      "type": "application/json",
-      "title": "gpm-imerg"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/gridded/satellite/nasa-larc/ceres/collection.json",
-      "type": "application/json",
-      "title": "ceres"
-    },
-    {
-      "rel": "child",
-      "href": "./atmos/gridded/satellite/noaa-cpc/cmorph/collection.json",
-      "type": "application/json",
-      "title": "cmorph"
-    },
-    {
-      "rel": "child",
-      "href": "./land/ecmwf/era5-land/collection.json",
-      "type": "application/json",
-      "title": "era5-land"
+      "title": "Regional models"
     }
   ]
 }

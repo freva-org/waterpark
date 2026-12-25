@@ -1,5 +1,5 @@
 # metadata-crawler config of the Waterpark stores, written by
-# `recipes crawler-config` from the recipes. Do not edit; run it again.
+# catalogue/bin/waterpark-crawler-config. Do not edit; run it again.
 # Anonymous read through the routed public endpoint: the first part of
 # each root_path is the store kind, not a real bucket.
 
@@ -35,6 +35,10 @@ fs_type = "s3"
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
 [era5.defaults]
+institute = "ECMWF"
+model = "ERA5"
+grid_label = "healpix"
+processing_level = "remapped"
 data_type = "reanalysis"
 product = "era5"
 realm = "atmos"
@@ -47,6 +51,10 @@ fs_type = "s3"
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
 [era5-land.defaults]
+institute = "ECMWF"
+model = "ERA5-Land"
+grid_label = "healpix"
+processing_level = "remapped"
 data_type = "reanalysis"
 product = "era5-land"
 realm = "land"
@@ -484,7 +492,8 @@ product = "nukleus"
 realm = "atmos"
 
 # The metadata-crawler dialect of the Waterpark stores, shared by all datasets.
-# `recipes crawler-config` writes the dataset sections and appends this file.
+# bin/waterpark-crawler-config writes the dataset sections and appends this
+# file.
 # Needs the tree descent of metadata-crawler (freva-org/metadata-crawler#86):
 # the crawler walks down to every group that holds arrays (one entry per
 # pyramid level) and takes the facets from the attributes of that group. The
@@ -556,8 +565,8 @@ bbox = "bbox"
 variable = "__variables__"
 
 # data_type ("collection"), product and realm come from the store path:
-# written as defaults into each dataset section by `recipes crawler-config`
-# (see src/recipe_tools/crawler.py, path_facets), so they are not in the globals.
+# written as defaults into each dataset section by waterpark-crawler-config
+# (path_facets), so they are not in the globals.
 
 # grid_id ("resolution"): the HEALPix level of the entry, the last part of
 # its path (level_00 ... level_12). A special rule only fills a facet the data

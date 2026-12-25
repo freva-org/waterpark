@@ -1,0 +1,40 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "observations",
+  "title": "Observations",
+  "description": "Gridded and swath products from satellites and stations",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "child",
+      "href": "./ceres/collection.json",
+      "type": "application/json",
+      "title": "CERES SYN1deg"
+    },
+    {
+      "rel": "child",
+      "href": "./cmorph/collection.json",
+      "type": "application/json",
+      "title": "CMORPH"
+    },
+    {
+      "rel": "child",
+      "href": "./gpm-imerg/collection.json",
+      "type": "application/json",
+      "title": "GPM IMERG"
+    }
+  ]
+}
