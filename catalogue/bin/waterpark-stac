@@ -2,27 +2,38 @@
 """Build a static STAC catalogue from normalised crawler catalogues.
 
     waterpark-stac CATALOGUE.yaml [CATALOGUE.yaml ...] --out DIR
+        [--buckets landingpage/buckets.toml] [--products catalogue/products.toml]
 
 Reads the records of every source of each catalogue (the JSON lines
 waterpark-normalise wrote; gzipped ones work too) and writes a
-self-contained STAC 1.1 catalogue with relative links only:
+self-contained STAC 1.1 catalogue with relative links only, in the order
+people look for data:
 
     DIR/catalog.json                              the root
-    DIR/<folder>/collection.json                  one per product folder
-    DIR/<folder>/<store>/<store>.json             one item per .zarr tree
+    DIR/<bucket>/catalog.json                     observations, reanalysis, ...
+    DIR/<bucket>/<product>/collection.json        cmorph, era5, nukleus, ...
+    DIR/<bucket>/<product>/<item>/<item>.json     one item per .zarr tree
 
-<folder> is the path inside the bucket of the folder holding the stores,
-for example observations/atmos/gridded/satellite/noaa-cpc/cmorph. Every
-`-wpN.zarr` store is an item of its own; versions of the same product link
-to each other and to the newest (version extension). Each record (one Zarr
-group, `<freq>/<method>/level_NN`) becomes an asset of its tree's item.
+<product> is the `product` facet of the records. <item> is the store name;
+for model runs (buckets regional and global) the experiment folder is put
+before its -wpN, because the same store name exists in several experiments.
+Titles of the buckets come from buckets.toml, texts of the products from
+products.toml; without an entry the plain name is used.
+
+Every `-wpN.zarr` store is an item of its own; versions of the same product
+link to each other and to the newest (version extension). Each record (one
+Zarr group, `<freq>/<method>/level_NN`) becomes an asset of its tree's item.
+
+A store that cannot be shown (no time range, a name that is taken) is left
+out and reported, and the others are written. If more than a fifth of the
+stores are left out, nothing is written: then the crawl is wrong, not a store.
 
 The output depends on the records alone: no build time, sorted everywhere,
 so a crawl that found nothing new changes no file. JSON files under DIR
 that this run did not write are removed, so a store that went away does
 not linger.
 
-Standard library only.
+Standard library only, but for PyYAML to read the catalogues.
 """
 
 from __future__ import annotations
@@ -30,8 +41,10 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import re
 import sys
+import tomllib
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable, Iterator
@@ -69,6 +82,13 @@ FACETS = {
 LICENSE = ("license", "licence")
 CITATION = ("citation",)
 DOI = ("doi", "source_doi")
+# Buckets of model runs: the folder of a store is its experiment.
+RUNS = {"regional", "global"}
+# Without these an entry is hard to find: reported, but shown.
+WANTED = ("product", "institute", "model", "realm", "variable")
+# Coordinates some stores keep next to the data.
+NOT_VARIABLES = re.compile(r"_(vertices|bnds|bounds)$")
+MAX_SKIPPED = 0.2
 
 
 class Unusable(Exception):
@@ -236,11 +256,12 @@ def healpix_level(record: dict[str, Any], group: str) -> int | None:
 
 
 def time_range(records: list[dict[str, Any]]) -> tuple[str | None, str | None]:
+    """First and last time. Fixed fields (0001 to 9999) have none."""
     starts, ends = [], []
     for record in records:
         span = [stamp(v) for v in values(record, "time")]
         span = [s for s in span if s]
-        if span:
+        if span and not (min(span) < "0002" and max(span) > "9999"):
             starts.append(min(span))
             ends.append(max(span))
     return (min(starts) if starts else None, max(ends) if ends else None)
@@ -255,8 +276,44 @@ def link(rel: str, href: str, kind: str = JSON, title: str | None = None) -> dic
     return entry
 
 
+def variables_of(records: Iterable[dict[str, Any]]) -> list[str]:
+    return sorted({str(v) for r in records for v in values(r, "variable")
+                   if not NOT_VARIABLES.search(str(v))})
+
+
+def item_id(bucket: str, folder: str, store: str) -> str:
+    """The store name; for model runs with the experiment before the -wpN."""
+    name = store.removesuffix(".zarr")
+    if bucket not in RUNS or not folder:
+        return name
+    experiment = PurePosixPath(folder).name
+    if match := VERSION.search(store):
+        return f"{name[:match.start()]}-{experiment}{name[match.start():]}"
+    return f"{name}-{experiment}"
+
+
+def item_title(properties: dict[str, Any], bucket: str, fallback: str,
+               labels: dict[str, dict[str, str]]) -> str:
+    """What people call a run: model, driving model, experiment."""
+    def label(facet: str) -> str:
+        value = properties.get(facet)
+        if not isinstance(value, str):
+            return ""
+        return labels.get(facet, {}).get(value.lower(), value)
+
+    if bucket not in RUNS or not label("model"):
+        return fallback
+    title = label("model")
+    if driver := label("driving_model"):
+        title += f" driven by {driver}"
+    if experiment := label("experiment"):
+        title += f", {experiment}"
+    return title
+
+
 def build_item(store: str, base: str, folder: str,
-               groups: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+               groups: list[tuple[str, dict[str, Any]]],
+               labels: dict[str, dict[str, str]] | None = None) -> dict[str, Any]:
     records = [record for _, record in groups]
     root = "/".join(p for p in (base, folder, store) if p)
     start, end = time_range(records)
@@ -265,7 +322,7 @@ def build_item(store: str, base: str, folder: str,
     box = union(b for b in (stac_bbox(r.get("bbox")) for r in records) if b)
 
     properties: dict[str, Any] = {
-        "title": store.removesuffix(".zarr"),
+        "title": "",
         "datetime": None,
         "start_datetime": start,
         "end_datetime": end,
@@ -274,8 +331,12 @@ def build_item(store: str, base: str, folder: str,
         found = one_or_many(v for r in records for v in values(r, facet))
         if found is not None:
             properties[name] = found
-    if isinstance(properties.get("variables"), str):
-        properties["variables"] = [properties["variables"]]
+    properties["variables"] = variables_of(records)
+    if (driver := first(records, ["driving_model"])) is not None:
+        properties["driving_model"] = driver
+    bucket = base.rsplit("/", 1)[1]
+    identifier = item_id(bucket, folder, store)
+    properties["title"] = item_title(properties, bucket, identifier, labels or {})
     levels = sorted({lv for g, r in groups
                      if (lv := healpix_level(r, g)) is not None})
     if levels:
@@ -320,7 +381,7 @@ def build_item(store: str, base: str, folder: str,
         }
         if g_start:
             asset["start_datetime"], asset["end_datetime"] = g_start, g_end
-        if variables := sorted({str(v) for v in values(record, "variable")}):
+        if variables := variables_of([record]):
             asset["variables"] = variables
         if (level := healpix_level(record, group)) is not None:
             asset["healpix_level"] = level
@@ -336,7 +397,7 @@ def build_item(store: str, base: str, folder: str,
         "type": "Feature",
         "stac_version": STAC_VERSION,
         "stac_extensions": sorted(extensions),
-        "id": store.removesuffix(".zarr"),
+        "id": identifier,
         "geometry": geometry(box),
         "bbox": box,
         "properties": properties,
@@ -370,85 +431,154 @@ def link_versions(items: list[dict[str, Any]]) -> None:
                 item["links"].append(link("predecessor-version", previous, GEOJSON))
 
 
-def build(records: list[dict[str, Any]], title: str, description: str
-          ) -> dict[str, Any]:
-    """{relative path: document} of the whole catalogue."""
-    trees: dict[tuple[str, str, str], list[tuple[str, dict]]] = defaultdict(list)
-    for record in records:
-        uri = str(record.get("uri") or record.get("file"))
-        base, folder, store, group = split(uri)
-        trees[(base, folder, store)].append((group, record))
+def build_collection(identifier: str, name: str, items: list[dict[str, Any]],
+                     text: dict[str, Any]) -> dict[str, Any]:
+    """The collection of one product, without its links."""
+    starts = [i["properties"]["start_datetime"] for i in items]
+    ends = [i["properties"]["end_datetime"] for i in items]
+    licences = {i["properties"].get("license") for i in items}
+    found = licences.pop() if len(licences) == 1 else None
+    keywords = {str(v) for i in items for f in ("realm", "product")
+                for v in values(i["properties"], f)}
+    producers = {str(v) for i in items for v in values(i["properties"], "institute")}
+    collection: dict[str, Any] = {
+        "type": "Collection",
+        "stac_version": STAC_VERSION,
+        "stac_extensions": [],
+        "id": identifier,
+        "title": text.get("title") or name,
+        "description": text.get("description") or f"HEALPix Zarr stores of {name}.",
+        "license": text.get("license") or found or "other",
+        "keywords": sorted(keywords | {"HEALPix", "Zarr"}),
+        "providers": [{"name": p, "roles": ["producer"]} for p in sorted(producers)],
+        "extent": {
+            "spatial": {"bbox": [union(i["bbox"] for i in items)]},
+            "temporal": {"interval": [[min(starts), max(ends)]]},
+        },
+        "summaries": {},
+        "links": [],
+    }
+    for facet in ("experiment", "model", "driving_model", "variables",
+                  "time_frequency", "time_aggregation", "version"):
+        summary = sorted({str(v) for i in items for v in values(i["properties"], facet)})
+        if summary:
+            collection["summaries"][facet] = summary
+    levels = sorted({lv for i in items
+                     for lv in i["properties"].get("healpix_levels", [])})
+    if levels:
+        collection["summaries"]["healpix_levels"] = levels
+    if text.get("docs"):
+        collection["links"].append(
+            link("about", text["docs"], "text/html", "About this dataset"))
+    return collection
 
-    items: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    origin: dict[str, str] = {}
+
+def build(records: list[dict[str, Any]], title: str, description: str,
+          buckets: list[dict[str, str]] | None = None,
+          texts: dict[str, Any] | None = None,
+          problems: list[str] | None = None) -> dict[str, Any]:
+    """{relative path: document} of the whole catalogue.
+
+    What is wrong with single stores is appended to *problems*.
+    """
+    problems = [] if problems is None else problems
+    products = (texts or {}).get("products", {})
+    labels = (texts or {}).get("labels", {})
+    known = {b["name"]: b for b in buckets or []}
+
+    trees: dict[tuple[str, str, str], list[tuple[str, dict]]] = defaultdict(list)
+    stores = set()
+    unreadable = 0
+    for record in records:
+        try:
+            base, folder, store, group = split(str(record.get("uri") or record.get("file")))
+        except Unusable as exc:
+            problems.append(f"left out: {exc}")
+            unreadable += 1
+            continue
+        trees[(base, folder, store)].append((group, record))
+        stores.add((base, folder, store))
+
+    # {bucket: {product: {item id: item}}}
+    tree: dict[str, dict[str, dict[str, dict]]] = defaultdict(lambda: defaultdict(dict))
+    skipped = 0
     for (base, folder, store), groups in sorted(trees.items()):
-        key = folder or "root"
-        if origin.setdefault(key, base) != base:
-            raise Unusable(f"folder '{key}' exists in {origin[key]} and {base}")
+        bucket = base.rsplit("/", 1)[1]
+        where = f"{bucket}/{folder}/{store}"
         groups.sort(key=lambda g: g[0])
-        items[key].append(build_item(store, base, folder, groups))
+        group_records = [record for _, record in groups]
+        try:
+            item = build_item(store, base, folder, groups, labels)
+            product = first(group_records, ["product"]) or PurePosixPath(folder).name
+            if isinstance(product, list):
+                raise Unusable(f"{where}: more than one product: {', '.join(product)}")
+            items = tree[bucket][slug(str(product))]
+            if item["id"] in items:
+                raise Unusable(f"{where}: the name {item['id']} is taken")
+            items[item["id"]] = item
+        except Unusable as exc:
+            problems.append(f"left out: {exc}")
+            skipped += 1
+            continue
+        missing = [f for f in WANTED if first(group_records, [f]) is None]
+        if missing:
+            problems.append(f"{where}: no {', '.join(missing)}")
+    if skipped > MAX_SKIPPED * len(stores) or unreadable > MAX_SKIPPED * len(records):
+        raise Unusable(f"{skipped} of {len(stores)} stores cannot be shown:\n  "
+                       + "\n  ".join(problems[:20]))
+
+    def up(levels: int, name: str = "catalog.json") -> str:
+        return "../" * levels + name if levels else f"./{name}"
 
     documents: dict[str, dict[str, Any]] = {}
-    root_links = [link("root", "./catalog.json", title=title)]
-    for key in sorted(items):
-        members = sorted(items[key], key=lambda i: i["id"])
-        link_versions(members)
-        collection_id = slug(key)
-        name = PurePosixPath(key).name
-        starts = [i["properties"]["start_datetime"] for i in members]
-        ends = [i["properties"]["end_datetime"] for i in members]
-        licences = {i["properties"].get("license") for i in members}
-        keywords = {str(v) for i in members for f in ("realm", "project", "product")
-                    for v in values(i["properties"], f)}
-        producers = {str(v) for i in members
-                     for v in values(i["properties"], "institute")}
-        collection = {
-            "type": "Collection",
+    root = link("root", up(0), title=title)
+    root_links = [root]
+    order = [name for name in known if name in tree]
+    for bucket in order + sorted(set(tree) - set(order)):
+        about = known.get(bucket, {})
+        bucket_title = about.get("title", bucket)
+        bucket_links = [link("root", up(1), title=title), link("parent", up(1), title=title)]
+        collections = []
+        for product, by_id in tree[bucket].items():
+            if not by_id:
+                continue
+            items = [by_id[key] for key in sorted(by_id)]
+            link_versions(items)
+            identifier = f"{slug(bucket)}-{product}"
+            collection = build_collection(identifier, product, items,
+                                          products.get(product, {}))
+            name = collection["title"]
+            collection["links"] = [
+                link("root", up(2), title=title),
+                link("parent", up(1), title=bucket_title),
+            ] + collection["links"]
+            for item in sorted(items, key=lambda i: (i["properties"]["title"], i["id"])):
+                item["collection"] = identifier
+                item["links"] = [
+                    link("root", up(3), title=title),
+                    link("parent", "../collection.json", title=name),
+                    link("collection", "../collection.json", title=name),
+                ] + item["links"]
+                collection["links"].append(
+                    link("item", f"./{item['id']}/{item['id']}.json", GEOJSON,
+                         item["properties"]["title"]))
+                documents[f"{bucket}/{product}/{item['id']}/{item['id']}.json"] = item
+            documents[f"{bucket}/{product}/collection.json"] = collection
+            collections.append((name.lower(), product, name))
+        if not collections:
+            continue
+        for _, product, name in sorted(collections):
+            bucket_links.append(link("child", f"./{product}/collection.json", title=name))
+        documents[f"{bucket}/catalog.json"] = {
+            "type": "Catalog",
             "stac_version": STAC_VERSION,
             "stac_extensions": [],
-            "id": collection_id,
-            "title": name,
-            "description": f"HEALPix Zarr stores in `{key}`.",
-            "license": licences.pop() if len(licences) == 1 and None not in licences
-            else "other",
-            "keywords": sorted(keywords | {"HEALPix", "Zarr"}),
-            "providers": [{"name": p, "roles": ["producer"]}
-                          for p in sorted(producers)],
-            "extent": {
-                "spatial": {"bbox": [union(i["bbox"] for i in members)]},
-                "temporal": {"interval": [[min(starts), max(ends)]]},
-            },
-            "summaries": {},
-            "links": [
-                link("root", "../" * len(PurePosixPath(key).parts) + "catalog.json",
-                     title=title),
-                link("parent", "../" * len(PurePosixPath(key).parts) + "catalog.json",
-                     title=title),
-            ],
+            "id": slug(bucket),
+            "title": bucket_title,
+            "description": about.get("label", f"Data in s3://{bucket}/."),
+            "links": bucket_links,
         }
-        for facet in ("variables", "time_frequency", "time_aggregation", "version"):
-            found = sorted({str(v) for i in members
-                            for v in values(i["properties"], facet)})
-            if found:
-                collection["summaries"][facet] = found
-        levels = sorted({lv for i in members
-                         for lv in i["properties"].get("healpix_levels", [])})
-        if levels:
-            collection["summaries"]["healpix_levels"] = levels
-        up = "../" * (len(PurePosixPath(key).parts) + 1)
-        for item in members:
-            item["collection"] = collection_id
-            item["links"] = [
-                link("root", up + "catalog.json", title=title),
-                link("parent", "../collection.json", title=name),
-                link("collection", "../collection.json", title=name),
-            ] + item["links"]
-            collection["links"].append(
-                link("item", f"./{item['id']}/{item['id']}.json", GEOJSON,
-                     item["properties"]["title"]))
-            documents[f"{key}/{item['id']}/{item['id']}.json"] = item
-        documents[f"{key}/collection.json"] = collection
-        root_links.append(link("child", f"./{key}/collection.json", title=name))
+        root_links.append(link("child", f"./{bucket}/catalog.json", title=bucket_title))
 
     documents["catalog.json"] = {
         "type": "Catalog",
@@ -486,6 +616,18 @@ def write(documents: dict[str, dict[str, Any]], out: Path) -> tuple[int, int]:
     return len(documents), removed
 
 
+def report(problems: list[str]) -> None:
+    """Say what is wrong with single stores; on GitHub also on the run's page."""
+    for problem in problems:
+        prefix = "::warning title=STAC::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
+        print(f"{prefix}{problem}", file=sys.stderr)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if problems and summary:
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write("### Stores that need a look\n\n")
+            stream.writelines(f"- {problem}\n" for problem in problems)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build a static STAC catalogue.")
     parser.add_argument("catalogues", nargs="*", type=Path,
@@ -493,6 +635,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--records", nargs="*", type=Path, default=[],
                         help="JSON lines files to read as well")
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--buckets", type=Path,
+                        help="buckets.toml of the site: titles and order")
+    parser.add_argument("--products", type=Path,
+                        help="products.toml: texts of the products")
     parser.add_argument("--title", default="Waterpark")
     parser.add_argument("--description",
                         default="HEALPix Zarr stores on the Waterpark object store.")
@@ -504,8 +650,15 @@ def main(argv: list[str] | None = None) -> int:
         records = read_records(paths)
         if not records:
             raise Unusable("no records found; refusing to write an empty catalogue")
-        written, removed = write(build(records, args.title, args.description), args.out)
-    except (Unusable, OSError) as exc:
+        buckets = (tomllib.loads(args.buckets.read_text(encoding="utf-8"))["bucket"]
+                   if args.buckets else [])
+        texts = (tomllib.loads(args.products.read_text(encoding="utf-8"))
+                 if args.products else {})
+        problems: list[str] = []
+        documents = build(records, args.title, args.description, buckets, texts, problems)
+        written, removed = write(documents, args.out)
+        report(problems)
+    except (Unusable, OSError, KeyError, tomllib.TOMLDecodeError) as exc:
         print(f"waterpark-stac: {exc}", file=sys.stderr)
         return 1
     print(f"{len(records)} records, {written} documents, {removed} removed")

@@ -1,0 +1,80 @@
+# What people read about a product, and facets its stores lack.
+#
+# One [products.<name>] table each. The name is the `product` facet: the product folder
+# for observations and reanalysis, the project folder for global runs, the
+# first word of the store name for regional runs.
+#
+#   title, description   shown in the STAC Browser
+#   docs                 optional: https:// page of the provider
+#   license              optional: SPDX name, or "other"
+#   [<product>.facets]   optional: search facets, only for what the store does
+#                        not say itself (`waterpark-crawler-config` uses them)
+#
+# A product without a table still shows up, with its name as the title. So a
+# new dataset needs no edit here; it only looks nicer with one.
+
+[products.ceres]
+title = "CERES SYN1deg"
+description = "NASA CERES radiative fluxes at the surface and the top of the atmosphere, and cloud cover. Hourly, from 1 degree data, Edition 4B."
+docs = "https://ceres.larc.nasa.gov/data/"
+license = "CC0-1.0"
+
+[products.cmorph]
+title = "CMORPH"
+description = "NOAA CMORPH precipitation from satellites, bias-adjusted, 60S to 60N. Every 30 minutes (from 8 km data) and daily, Version 1.0."
+docs = "https://doi.org/10.25921/w9va-q159"
+license = "other"
+
+[products.gpm-imerg]
+title = "GPM IMERG"
+description = "NASA GPM IMERG Final precipitation from satellites. Every 30 minutes and monthly, from 0.1 degree data, V07B."
+docs = "https://doi.org/10.5067/GPM/IMERG/3B-HH/07"
+license = "CC0-1.0"
+
+[products.era5]
+title = "ERA5"
+description = "ECMWF global reanalysis of the atmosphere. Hourly, daily and monthly."
+
+[products.era5.facets]
+institute = "ECMWF"
+model = "ERA5"
+grid_label = "healpix"
+processing_level = "remapped"
+
+[products.era5-land]
+title = "ERA5-Land"
+description = "ECMWF global reanalysis of the land surface. Hourly, daily and monthly."
+
+[products.era5-land.facets]
+institute = "ECMWF"
+model = "ERA5-Land"
+grid_label = "healpix"
+processing_level = "remapped"
+
+[products.icon-dream]
+title = "ICON-DREAM"
+description = "Global reanalysis of the German weather service (DWD) with the ICON model. Hourly and daily."
+docs = "https://doi.org/10.5676/dwd/icon-dream_v1"
+license = "CC-BY-4.0"
+
+[products.nukleus]
+title = "NUKLEUS"
+description = "Regional climate simulations for Central Europe at about 3 km (CEU-3). Several regional models, driven by ERA5 and by global climate models, for the past and for warming levels of 2 K and 3 K."
+license = "CC-BY-4.0"
+
+# Readable names for facet values in titles. Lower case on the left.
+[labels.experiment]
+evaluation = "evaluation"
+historical = "historical"
+ssp245-gwl2k = "SSP2-4.5 at 2 K warming"
+ssp245-gwl3k = "SSP2-4.5 at 3 K warming"
+ssp370-gwl2k = "SSP3-7.0 at 2 K warming"
+ssp370-gwl3k = "SSP3-7.0 at 3 K warming"
+ssp585-gwl2k = "SSP5-8.5 at 2 K warming"
+ssp585-gwl3k = "SSP5-8.5 at 3 K warming"
+
+[labels.driving_model]
+ec-earth-consortium-ec-earth3-veg = "EC-Earth3-Veg"
+ecmwf-era5 = "ERA5"
+miroc-miroc6 = "MIROC6"
+mpi-m-mpi-esm1-2-hr = "MPI-ESM1-2-HR"

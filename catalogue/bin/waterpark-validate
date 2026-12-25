@@ -67,8 +67,7 @@ def datasets_in(doc: dict) -> list[str]:
     return [key for key in doc if key != "drs_settings"]
 
 
-def validate(schema: Path, files: list[Path], collections: Path | None,
-             minimum: int) -> list[str]:
+def validate(schema: Path, files: list[Path], minimum: int) -> list[str]:
     problems: list[str] = []
     try:
         fields = set(tomllib.loads(schema.read_text())["drs_settings"]["index_schema"])
@@ -78,7 +77,6 @@ def validate(schema: Path, files: list[Path], collections: Path | None,
     if not files:
         return ["no dataset files found; refusing to read that as 'delete everything'"]
 
-    products: set[str] = set()
     seen: dict[str, str] = {}
     for path in files:
         def say(text, _file=path.name):
@@ -168,25 +166,10 @@ def validate(schema: Path, files: list[Path], collections: Path | None,
                 if key not in FACETS and key not in fields:
                     say(f"{name}: defaults key '{key}' is neither a built-in facet nor "
                         f"declared in schema.toml, so it is dropped at index time")
-            if isinstance(defaults.get("product"), str):
-                products.add(defaults["product"].split("|")[-1])
 
     if len(seen) < minimum:
         problems.append(f"only {len(seen)} datasets, expected at least {minimum}")
 
-    # The site filters on `product`; a missing one indexes fine and is invisible.
-    if collections is None or not collections.is_file():
-        problems.append("cannot read the front-end collection list; "
-                        "product coverage is unchecked")
-    else:
-        found = re.search(r"visible_collections=([A-Za-z0-9_,\-]+)",
-                          collections.read_text())
-        if not found:
-            problems.append(f"no visible_collections found in {collections.name}")
-        elif missing := products - set(found.group(1).split(",")):
-            problems.append(
-                f"product(s) {sorted(missing)} are not in visible_collections in "
-                f"{collections.name}, so they will not show on the site")
     return problems
 
 
@@ -194,7 +177,6 @@ def main() -> int:
     root = Path(os.environ.get("REPO_ROOT", "."))
     problems = validate(root / "catalogue/schema.toml",
                         sorted((root / "catalogue/datasets").glob("*.toml")),
-                        root / "landingpage/assets/stac-browser.config.js",
                         minimum=15)
     problems += excluded_buckets(root / "catalogue/excluded-buckets.txt")[1]
     for problem in problems:

@@ -49,6 +49,7 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
 | `bin/waterpark-search-index` | the dataset tree's search index, from the normalised files |
 | `bin/waterpark-flavour` | the facet names of the `waterpark` search flavour (run by hand, needs a freva admin token) |
+| `products.toml` | titles and descriptions of the products, and facets their stores lack |
 | `excluded-buckets.txt` | buckets the `crawl` workflow leaves out |
 | `tests/` | unit tests of the four tools above (`catalogue-tools` workflow) |
 | `deploy/` | systemd units and the server config template |
@@ -158,9 +159,10 @@ settings/crawler.toml               the crawler config the run generated
 intake/waterpark.yaml               intake catalogue, sources next to it
 intake/waterpark-latest.jsonl       one record per Zarr group, sorted by `file`
 intake/waterpark-files.jsonl        every version
-stac/catalog.json                   root -> one collection per product folder
-stac/<folder>/collection.json            -> one item per <store>.zarr
-stac/<folder>/<store>/<store>.json          one asset per group, plus the whole tree
+stac/catalog.json                       root -> the buckets
+stac/<bucket>/catalog.json                   -> one collection per product
+stac/<bucket>/<product>/collection.json      -> one item per <store>.zarr
+stac/<bucket>/<product>/<item>/<item>.json      one asset per group, plus the whole tree
 search/dataset-tree-search-index.json   one entry per store and per folder above it
 ```
 
@@ -188,12 +190,20 @@ writing anything. The crawler reads records only gzipped, as
 `<prefix>-<index>.json.gz`, hence the `gzip -kn` before indexing.
 
 `waterpark-stac` reads every source of the catalogues it is given, one
-record per `uri`. Items are `<store>` without `.zarr`; an older `-wpN` has
+record per `uri`. It groups them as people look for data: bucket, product,
+store. Bucket titles come from `landingpage/buckets.toml`, product titles and
+descriptions from `products.toml` (optional: a product that is not in it shows
+up with its plain name). Items are `<store>` without `.zarr`; for model runs
+the experiment is added, because the same store name exists in several
+experiments. A store without a time range is left out and reported as a
+warning on the workflow run, the others are published; missing facets are
+reported, too. If more than a fifth of the stores would be left out, the build
+fails and the branch keeps the last good state. An older `-wpN` has
 `deprecated: true` and `latest-version`/`successor-version` links, the newer
 one a `predecessor-version` link. Asset hrefs are the `s3://` URLs, with the
 `https://` URL as an alternate. Bounding boxes come from the crawler's
 `bbox` facet (0..360 longitudes are turned into -180..180), times from
-`time`; a record without a time range stops the build. JSON files in the
+`time`, where fixed fields (years 1 to 9999) do not count. JSON files in the
 output directory that the run did not write are removed.
 
 `waterpark-search-index` writes the dataset-tree-search-index-v1 file the

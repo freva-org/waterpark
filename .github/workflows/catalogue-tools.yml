@@ -12,8 +12,8 @@ on:
       - "catalogue/tests/**"
       - "catalogue/schema.toml"
       - "catalogue/excluded-buckets.txt"
+      - "catalogue/products.toml"
       - "catalogue/datasets/**"
-      - "landingpage/assets/stac-browser.config.js"
       - ".github/workflows/catalogue-tools.yml"
   pull_request:
     paths:
@@ -21,8 +21,8 @@ on:
       - "catalogue/tests/**"
       - "catalogue/schema.toml"
       - "catalogue/excluded-buckets.txt"
+      - "catalogue/products.toml"
       - "catalogue/datasets/**"
-      - "landingpage/assets/stac-browser.config.js"
       - ".github/workflows/catalogue-tools.yml"
   workflow_dispatch:
 
