@@ -48,6 +48,7 @@ is what Solr is indexed from, and **once** into PostgreSQL, which is then
 | `bin/waterpark-normalise` | crawler output to git-friendly files, for the `catalogues` branch |
 | `bin/waterpark-stac` | the static STAC catalogue, from the normalised files |
 | `bin/waterpark-search-index` | the dataset tree's search index, from the normalised files |
+| `bin/waterpark-flavour` | the facet names of the `waterpark` search flavour (run by hand, needs a freva admin token) |
 | `excluded-buckets.txt` | buckets the `crawl` workflow leaves out |
 | `tests/` | unit tests of the four tools above (`catalogue-tools` workflow) |
 | `deploy/` | systemd units and the server config template |

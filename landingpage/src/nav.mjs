@@ -12,7 +12,7 @@
 export const nav = [
   {
     label: "Find data",
-    items: ["databrowser", "stac-browser"],
+    items: ["databrowser", "search-from-code", "stac-browser"],
   },
   {
     label: "Examples",
