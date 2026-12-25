@@ -102,11 +102,6 @@ shared-update:
 logo: install
     node scripts/make-logo.mjs
 
-# Crawl the buckets for the dataset tree's search index (needs s3fs)
-[group('content')]
-search-index:
-    python3 scripts/dataset_tree_search_index.py
-
 # The examples go to the network; the docs build does not. Refreshing the
 # figures is therefore its own step, run when an example changes rather than
 # on every build.

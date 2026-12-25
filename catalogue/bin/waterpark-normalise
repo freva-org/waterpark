@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Turn crawler output into files that diff well in git.
+
+    waterpark-normalise CATALOGUE.yml [CATALOGUE.yml ...] --out DIR
+
+The crawler (jsonlines backend) writes an intake YAML and, next to it,
+gzipped JSON lines in whatever order its workers finished. For each
+catalogue this writes into DIR:
+
+    <name>.yaml            the catalogue without what changes on every run
+    <name>-<source>.jsonl  one record per line, keys sorted, records sorted
+                           by `file` (the unique key), uncompressed
+
+<name> is the catalogue's file name without .yml/.yaml (or --name, for one
+catalogue). The YAML loses the volatile keys the bundle job in
+.github/workflows/catalogue.yml also ignores when it hashes a catalogue
+(timestamp, the dated description, absolute urlpath and prefix); each
+urlpath becomes `{{ CATALOG_DIR }}/<name>-<source>.jsonl`, which intake
+resolves next to the YAML wherever the checkout is, and the prefix becomes
+<name>, which the crawler resolves the same way (it reads gzipped records:
+`gzip -kn` the .jsonl files to <name>-<index>.json.gz first).
+
+Running it again, on the crawler output or on its own output, gives the
+same bytes. A catalogue whose storage options carry a credential is refused
+before anything is written: these files are published.
+
+Needs PyYAML.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import sys
+from pathlib import Path
+from typing import Any, Iterator
+from urllib.parse import unquote, urlparse
+
+import yaml
+
+# The keys the bundle job strips before hashing. `urlpath` is rewritten
+# rather than dropped, because intake needs it.
+VOLATILE = {"timestamp", "prefix"}
+CATALOG_DIR = "{{ CATALOG_DIR }}"
+
+# The crawler hides these itself (metadata_crawler.api.stores.base); this is
+# the second lock on the same door.
+CREDENTIALS = {
+    "key", "secret", "token", "username", "user", "password", "passwd",
+    "secret_file", "secretfile", "os_password", "os_auth_token",
+    "aws_access_key_id", "aws_secret_access_key", "aws_session_token",
+    "aws_security_token", "access_key", "access_key_id", "secret_key",
+    "secret_access_key", "session_token", "security_token",
+}
+
+
+class Refused(Exception):
+    """The catalogue must not be published as it is."""
+
+
+def credentials_in(node: Any, where: str = "") -> list[str]:
+    """Paths of credential keys inside any storage_options of *node*."""
+    found: list[str] = []
+
+    def walk(value: Any, path: str, inside: bool) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                here = f"{path}.{key}" if path else str(key)
+                if inside and str(key).lower() in CREDENTIALS:
+                    found.append(here)
+                walk(child, here, inside or key == "storage_options")
+        elif isinstance(value, list):
+            for number, child in enumerate(value):
+                walk(child, f"{path}[{number}]", inside)
+
+    walk(node, where, False)
+    return found
+
+
+def open_text(path: Path) -> Iterator[str]:
+    """Lines of a JSON lines file, gzipped or not."""
+    with path.open("rb") as raw:
+        packed = raw.read(2) == b"\x1f\x8b"
+    opener = gzip.open if packed else open
+    with opener(path, "rt", encoding="utf-8") as stream:
+        yield from stream
+
+
+def sidecar(catalogue: Path, urlpath: str) -> Path:
+    """Where a source's records are, for a catalogue that may have moved.
+
+    The bundle job looks next to the catalogue under the urlpath's file name,
+    since the crawl ran on another machine; so does this, and only falls
+    back to the urlpath itself.
+    """
+    if urlpath.startswith(CATALOG_DIR):
+        return catalogue.parent / urlpath[len(CATALOG_DIR):].lstrip("/")
+    path = unquote(urlparse(urlpath).path) if "://" in urlpath else urlpath
+    beside = catalogue.parent / Path(path).name
+    return beside if beside.is_file() else Path(path)
+
+
+def records(path: Path) -> list[str]:
+    """The records of one source as sorted, canonical JSON lines."""
+    keyed = []
+    for number, line in enumerate(open_text(path), 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise Refused(f"{path.name}:{number}: not JSON ({exc})") from None
+        if not isinstance(record, dict):
+            raise Refused(f"{path.name}:{number}: not a JSON object")
+        text = json.dumps(record, sort_keys=True, ensure_ascii=False,
+                          separators=(",", ":"))
+        keyed.append((str(record.get("file", "")), text))
+    keyed.sort()
+    return [text + "\n" for _, text in keyed]
+
+
+def strip(node: Any) -> Any:
+    if isinstance(node, dict):
+        return {key: strip(value) for key, value in node.items()
+                if key not in VOLATILE}
+    if isinstance(node, list):
+        return [strip(value) for value in node]
+    return node
+
+
+def normalise(catalogue: Path, out: Path, name: str | None = None) -> list[Path]:
+    """Write one catalogue's normalised files into *out*; return their paths."""
+    name = name or catalogue.name.removesuffix(".yml").removesuffix(".yaml")
+    try:
+        doc = yaml.safe_load(catalogue.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise Refused(f"{catalogue}: unreadable ({exc})") from None
+    if not isinstance(doc, dict) or not isinstance(doc.get("sources"), dict):
+        raise Refused(f"{catalogue}: not an intake catalogue with sources")
+    if leaks := credentials_in(doc):
+        raise Refused(f"{catalogue}: credentials in {', '.join(leaks)}")
+
+    doc = strip(doc)
+    # "metadata_crawler (v...) at <time>": the version is in metadata.crawler.
+    doc.pop("description", None)
+    # Relative, so the crawler resolves it next to the YAML: gzip the JSON
+    # lines to <name>-<index>.json.gz and `metadata-crawler solr index` reads
+    # this catalogue as it is.
+    if isinstance(doc.get("metadata"), dict):
+        doc["metadata"]["prefix"] = name
+
+    written: dict[Path, str] = {}
+    for source, entry in sorted(doc["sources"].items()):
+        args = (entry or {}).get("args") or {}
+        urlpath = args.get("urlpath")
+        if not isinstance(urlpath, str):
+            raise Refused(f"{catalogue}: source '{source}' has no urlpath")
+        found = sidecar(catalogue, urlpath)
+        if not found.is_file():
+            raise Refused(f"{catalogue}: records of '{source}' not found at {found}")
+        target = out / f"{name}-{source}.jsonl"
+        written[target] = "".join(records(found))
+        args["urlpath"] = f"{CATALOG_DIR}/{target.name}"
+        args["compression"] = None
+
+    target = out / f"{name}.yaml"
+    written[target] = yaml.safe_dump(doc, sort_keys=True, default_flow_style=False,
+                                     allow_unicode=True)
+    # Everything is read before anything is written, so normalising a
+    # directory onto itself is safe.
+    out.mkdir(parents=True, exist_ok=True)
+    for path, text in written.items():
+        path.write_text(text, encoding="utf-8")
+    return sorted(written)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Normalise crawler catalogues for git.")
+    parser.add_argument("catalogues", nargs="+", type=Path,
+                        help="intake YAML files the crawler wrote")
+    parser.add_argument("--out", required=True, type=Path,
+                        help="directory to write into")
+    parser.add_argument("--name", help="output name (one catalogue only)")
+    args = parser.parse_args(argv)
+    if args.name and len(args.catalogues) > 1:
+        parser.error("--name needs exactly one catalogue")
+    names = [args.name or c.name.removesuffix(".yml").removesuffix(".yaml")
+             for c in args.catalogues]
+    if len(set(names)) != len(names):
+        parser.error("two catalogues would write the same name")
+    try:
+        for catalogue, name in zip(args.catalogues, names):
+            for path in normalise(catalogue, args.out, name):
+                print(path)
+    except Refused as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

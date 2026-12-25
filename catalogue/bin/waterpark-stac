@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""Build a static STAC catalogue from normalised crawler catalogues.
+
+    waterpark-stac CATALOGUE.yaml [CATALOGUE.yaml ...] --out DIR
+
+Reads the records of every source of each catalogue (the JSON lines
+waterpark-normalise wrote; gzipped ones work too) and writes a
+self-contained STAC 1.1 catalogue with relative links only:
+
+    DIR/catalog.json                              the root
+    DIR/<folder>/collection.json                  one per product folder
+    DIR/<folder>/<store>/<store>.json             one item per .zarr tree
+
+<folder> is the path inside the bucket of the folder holding the stores,
+for example observations/atmos/gridded/satellite/noaa-cpc/cmorph. Every
+`-wpN.zarr` store is an item of its own; versions of the same product link
+to each other and to the newest (version extension). Each record (one Zarr
+group, `<freq>/<method>/level_NN`) becomes an asset of its tree's item.
+
+The output depends on the records alone: no build time, sorted everywhere,
+so a crawl that found nothing new changes no file. JSON files under DIR
+that this run did not write are removed, so a store that went away does
+not linger.
+
+Standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path, PurePosixPath
+from typing import Any, Iterable, Iterator
+from urllib.parse import unquote, urlparse
+
+STAC_VERSION = "1.1.0"
+ZARR = "application/vnd+zarr"
+JSON = "application/json"
+GEOJSON = "application/geo+json"
+VERSION_EXT = "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+ALTERNATE_EXT = "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json"
+SCIENTIFIC_EXT = "https://stac-extensions.github.io/scientific/v1.0.0/schema.json"
+CATALOG_DIR = "{{ CATALOG_DIR }}"
+VERSION = re.compile(r"-(?P<version>wp(?P<number>\d+))\.zarr$")
+LEVEL = re.compile(r"^level_(\d+)$")
+HEALPIX_ID = re.compile(r"^healpix_l(\d+)$")
+
+# Facets that become item properties, as they are named there.
+FACETS = {
+    "project": "project",
+    "product": "product",
+    "institute": "institute",
+    "model": "model",
+    "experiment": "experiment",
+    "realm": "realm",
+    "variable": "variables",
+    "time_frequency": "time_frequency",
+    "time_aggregation": "time_aggregation",
+    "grid_label": "grid_label",
+    "level_type": "level_type",
+    "data_type": "data_category",  # data_type is taken by STAC common metadata
+    "processing_level": "processing_level",
+}
+# Store attributes the crawler may pass through as facets.
+LICENSE = ("license", "licence")
+CITATION = ("citation",)
+DOI = ("doi", "source_doi")
+
+
+class Unusable(Exception):
+    """The records cannot be turned into a catalogue."""
+
+
+# --- reading ----------------------------------------------------------------
+
+def lines_of(path: Path) -> Iterator[str]:
+    with path.open("rb") as raw:
+        packed = raw.read(2) == b"\x1f\x8b"
+    opener = gzip.open if packed else open
+    with opener(path, "rt", encoding="utf-8") as stream:
+        yield from stream
+
+
+def sources_of(catalogue: Path) -> list[Path]:
+    """The record files a normalised (or raw) catalogue points at."""
+    import yaml  # only needed for catalogues, not for --records
+
+    doc = yaml.safe_load(catalogue.read_text(encoding="utf-8")) or {}
+    found = []
+    for _, entry in sorted((doc.get("sources") or {}).items()):
+        urlpath = str(((entry or {}).get("args") or {}).get("urlpath") or "")
+        if urlpath.startswith(CATALOG_DIR):
+            found.append(catalogue.parent / urlpath[len(CATALOG_DIR):].lstrip("/"))
+        elif urlpath:
+            path = unquote(urlparse(urlpath).path) if "://" in urlpath else urlpath
+            found.append(catalogue.parent / Path(path).name)
+    return found
+
+
+def read_records(paths: Iterable[Path]) -> list[dict[str, Any]]:
+    """Every record once, keyed by `file`; latest and files overlap."""
+    seen: dict[str, dict[str, Any]] = {}
+    for path in paths:
+        for number, line in enumerate(lines_of(path), 1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise Unusable(f"{path.name}:{number}: not JSON ({exc})") from None
+            key = record.get("uri") or record.get("file")
+            if isinstance(key, str) and key:
+                seen.setdefault(key, record)
+    return [seen[key] for key in sorted(seen)]
+
+
+# --- helpers ----------------------------------------------------------------
+
+def values(record: dict[str, Any], key: str) -> list[Any]:
+    value = record.get(key)
+    if value is None or value == "":
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def one_or_many(found: Iterable[Any]) -> Any:
+    unique = sorted({v for v in found if v not in (None, "")}, key=str)
+    if not unique:
+        return None
+    return unique[0] if len(unique) == 1 else unique
+
+
+def stamp(value: Any) -> str | None:
+    """An ISO time as STAC wants it (UTC, with Z), or None."""
+    if not isinstance(value, str) or not re.match(r"^\d{4}-\d{2}-\d{2}", value):
+        return None
+    text = value.strip().replace(" ", "T")
+    if len(text) == 10:
+        text += "T00:00:00"
+    if text.endswith("+00:00"):
+        text = text[:-6]
+    return text if text.endswith("Z") else text + "Z"
+
+
+def stac_bbox(raw: Any) -> list[float] | None:
+    """The crawler's [lon_min, lon_max, lat_min, lat_max] as a STAC bbox.
+
+    Longitudes 0..360 become -180..180; a box that crosses the antimeridian
+    keeps west > east, as STAC allows.
+    """
+    if not isinstance(raw, list) or len(raw) != 4:
+        return None
+    try:
+        lon0, lon1, lat0, lat1 = (float(v) for v in raw)
+    except (TypeError, ValueError):
+        return None
+    if lon1 - lon0 >= 360:
+        west, east = -180.0, 180.0
+    else:
+        west = lon0 - 360 if lon0 > 180 else lon0
+        east = lon1 - 360 if lon1 > 180 else lon1
+    south, north = max(-90.0, min(lat0, lat1)), min(90.0, max(lat0, lat1))
+    return [west, south, east, north]
+
+
+def union(boxes: Iterable[list[float]]) -> list[float]:
+    boxes = list(boxes)
+    if not boxes:
+        return [-180.0, -90.0, 180.0, 90.0]
+    south = min(b[1] for b in boxes)
+    north = max(b[3] for b in boxes)
+    if any(b[0] > b[2] for b in boxes):
+        west, east = -180.0, 180.0
+    else:
+        west, east = min(b[0] for b in boxes), max(b[2] for b in boxes)
+    return [west, south, east, north]
+
+
+def geometry(box: list[float]) -> dict[str, Any]:
+    west, south, east, north = box
+
+    def ring(w: float, e: float) -> list[list[list[float]]]:
+        return [[[w, south], [e, south], [e, north], [w, north], [w, south]]]
+
+    if west > east:
+        return {"type": "MultiPolygon",
+                "coordinates": [ring(west, 180.0), ring(-180.0, east)]}
+    return {"type": "Polygon", "coordinates": ring(west, east)}
+
+
+def split(uri: str) -> tuple[str, str, str, str]:
+    """(scheme://bucket, folder, store, group) of a record's uri.
+
+    The store is the first path element ending in .zarr; the folder is
+    what comes before it inside the bucket, the group what comes after.
+    """
+    scheme, _, rest = uri.partition("://")
+    parts = [p for p in rest.split("/") if p]
+    host = ""
+    if scheme in ("http", "https") and parts:
+        host, parts = parts[0], parts[1:]
+    if not scheme or len(parts) < 2:
+        raise Unusable(f"no bucket and path in {uri}")
+    bucket, path = parts[0], parts[1:]
+    base = f"{scheme}://{host}/{bucket}" if host else f"{scheme}://{bucket}"
+    for index, part in enumerate(path):
+        if part.endswith(".zarr"):
+            return base, "/".join(path[:index]), part, "/".join(path[index + 1:])
+    raise Unusable(f"no .zarr store in {uri}")
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "root"
+
+
+def first(records: list[dict[str, Any]], keys: Iterable[str]) -> Any:
+    for key in keys:
+        found = one_or_many(v for r in records for v in values(r, key))
+        if found is not None:
+            return found
+    return None
+
+
+def healpix_level(record: dict[str, Any], group: str) -> int | None:
+    last = PurePosixPath(group).name if group else ""
+    if match := LEVEL.match(last):
+        return int(match.group(1))
+    for grid in values(record, "grid_id"):
+        if match := HEALPIX_ID.match(str(grid)):
+            return int(match.group(1))
+    return None
+
+
+def time_range(records: list[dict[str, Any]]) -> tuple[str | None, str | None]:
+    starts, ends = [], []
+    for record in records:
+        span = [stamp(v) for v in values(record, "time")]
+        span = [s for s in span if s]
+        if span:
+            starts.append(min(span))
+            ends.append(max(span))
+    return (min(starts) if starts else None, max(ends) if ends else None)
+
+
+# --- building ---------------------------------------------------------------
+
+def link(rel: str, href: str, kind: str = JSON, title: str | None = None) -> dict:
+    entry = {"rel": rel, "href": href, "type": kind}
+    if title:
+        entry["title"] = title
+    return entry
+
+
+def build_item(store: str, base: str, folder: str,
+               groups: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    records = [record for _, record in groups]
+    root = "/".join(p for p in (base, folder, store) if p)
+    start, end = time_range(records)
+    if start is None:
+        raise Unusable(f"{root}: no time range in any record")
+    box = union(b for b in (stac_bbox(r.get("bbox")) for r in records) if b)
+
+    properties: dict[str, Any] = {
+        "title": store.removesuffix(".zarr"),
+        "datetime": None,
+        "start_datetime": start,
+        "end_datetime": end,
+    }
+    for facet, name in FACETS.items():
+        found = one_or_many(v for r in records for v in values(r, facet))
+        if found is not None:
+            properties[name] = found
+    if isinstance(properties.get("variables"), str):
+        properties["variables"] = [properties["variables"]]
+    levels = sorted({lv for g, r in groups
+                     if (lv := healpix_level(r, g)) is not None})
+    if levels:
+        properties["healpix_levels"] = levels
+    extensions = [VERSION_EXT, ALTERNATE_EXT]
+    version = VERSION.search(store)
+    found_version = version.group("version") if version else first(records, ["version"])
+    if found_version and found_version != "-1":
+        properties["version"] = found_version
+    if (licence := first(records, LICENSE)) and isinstance(licence, str):
+        properties["license"] = licence
+    citation = first(records, CITATION)
+    doi = first(records, DOI)
+    if isinstance(citation, str):
+        properties["sci:citation"] = citation
+    if isinstance(doi, str):
+        doi = doi.removeprefix("https://doi.org/").removeprefix("doi:")
+        properties["sci:doi"] = doi
+    if "sci:citation" in properties or "sci:doi" in properties:
+        extensions.append(SCIENTIFIC_EXT)
+
+    assets: dict[str, Any] = {
+        "zarr": {
+            "href": root,
+            "type": ZARR,
+            "roles": ["data"],
+            "title": store,
+            "description": "The whole Zarr tree; each group is an asset of its own.",
+        }
+    }
+    https = sorted({str(r["file"]) for r in records
+                    if str(r.get("file", "")).startswith("https://")})
+    for group, record in groups:
+        if not group:
+            continue        # the store is the group: the root asset covers it
+        g_start, g_end = time_range([record])
+        asset: dict[str, Any] = {
+            "href": f"{root}/{group}",
+            "type": ZARR,
+            "roles": ["data"],
+            "title": group,
+        }
+        if g_start:
+            asset["start_datetime"], asset["end_datetime"] = g_start, g_end
+        if variables := sorted({str(v) for v in values(record, "variable")}):
+            asset["variables"] = variables
+        if (level := healpix_level(record, group)) is not None:
+            asset["healpix_level"] = level
+        alternate = str(record.get("file", ""))
+        if alternate.startswith("https://") and alternate != asset["href"]:
+            asset["alternate"] = {"https": {"href": alternate, "title": "HTTPS"}}
+        assets[slug(group)] = asset
+    if https and not root.startswith("https://"):
+        host_root = https[0].split(f"/{store}/", 1)[0] + f"/{store}"
+        assets["zarr"]["alternate"] = {"https": {"href": host_root, "title": "HTTPS"}}
+
+    return {
+        "type": "Feature",
+        "stac_version": STAC_VERSION,
+        "stac_extensions": sorted(extensions),
+        "id": store.removesuffix(".zarr"),
+        "geometry": geometry(box),
+        "bbox": box,
+        "properties": properties,
+        "links": [],
+        "assets": dict(sorted(assets.items(), key=lambda kv: (kv[0] != "zarr", kv[0]))),
+    }
+
+
+def sibling(item: dict[str, Any]) -> str:
+    return f"../{item['id']}/{item['id']}.json"
+
+
+def link_versions(items: list[dict[str, Any]]) -> None:
+    """Version links between stores that differ only in their -wpN."""
+    series: dict[str, list[tuple[int, dict]]] = defaultdict(list)
+    for item in items:
+        if match := VERSION.search(item["id"] + ".zarr"):
+            stem = item["id"][: match.start()]
+            series[stem].append((int(match.group("number")), item))
+    for members in series.values():
+        members.sort(key=lambda m: m[0])
+        newest = members[-1][1]
+        for index, (_, item) in enumerate(members):
+            if item is not newest:
+                item["properties"]["deprecated"] = True
+                item["links"].append(link("latest-version", sibling(newest), GEOJSON))
+                item["links"].append(
+                    link("successor-version", sibling(members[index + 1][1]), GEOJSON))
+            if index:
+                previous = sibling(members[index - 1][1])
+                item["links"].append(link("predecessor-version", previous, GEOJSON))
+
+
+def build(records: list[dict[str, Any]], title: str, description: str
+          ) -> dict[str, Any]:
+    """{relative path: document} of the whole catalogue."""
+    trees: dict[tuple[str, str, str], list[tuple[str, dict]]] = defaultdict(list)
+    for record in records:
+        uri = str(record.get("uri") or record.get("file"))
+        base, folder, store, group = split(uri)
+        trees[(base, folder, store)].append((group, record))
+
+    items: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    origin: dict[str, str] = {}
+    for (base, folder, store), groups in sorted(trees.items()):
+        key = folder or "root"
+        if origin.setdefault(key, base) != base:
+            raise Unusable(f"folder '{key}' exists in {origin[key]} and {base}")
+        groups.sort(key=lambda g: g[0])
+        items[key].append(build_item(store, base, folder, groups))
+
+    documents: dict[str, dict[str, Any]] = {}
+    root_links = [link("root", "./catalog.json", title=title)]
+    for key in sorted(items):
+        members = sorted(items[key], key=lambda i: i["id"])
+        link_versions(members)
+        collection_id = slug(key)
+        name = PurePosixPath(key).name
+        starts = [i["properties"]["start_datetime"] for i in members]
+        ends = [i["properties"]["end_datetime"] for i in members]
+        licences = {i["properties"].get("license") for i in members}
+        keywords = {str(v) for i in members for f in ("realm", "project", "product")
+                    for v in values(i["properties"], f)}
+        producers = {str(v) for i in members
+                     for v in values(i["properties"], "institute")}
+        collection = {
+            "type": "Collection",
+            "stac_version": STAC_VERSION,
+            "stac_extensions": [],
+            "id": collection_id,
+            "title": name,
+            "description": f"HEALPix Zarr stores in `{key}`.",
+            "license": licences.pop() if len(licences) == 1 and None not in licences
+            else "other",
+            "keywords": sorted(keywords | {"HEALPix", "Zarr"}),
+            "providers": [{"name": p, "roles": ["producer"]}
+                          for p in sorted(producers)],
+            "extent": {
+                "spatial": {"bbox": [union(i["bbox"] for i in members)]},
+                "temporal": {"interval": [[min(starts), max(ends)]]},
+            },
+            "summaries": {},
+            "links": [
+                link("root", "../" * len(PurePosixPath(key).parts) + "catalog.json",
+                     title=title),
+                link("parent", "../" * len(PurePosixPath(key).parts) + "catalog.json",
+                     title=title),
+            ],
+        }
+        for facet in ("variables", "time_frequency", "time_aggregation", "version"):
+            found = sorted({str(v) for i in members
+                            for v in values(i["properties"], facet)})
+            if found:
+                collection["summaries"][facet] = found
+        levels = sorted({lv for i in members
+                         for lv in i["properties"].get("healpix_levels", [])})
+        if levels:
+            collection["summaries"]["healpix_levels"] = levels
+        up = "../" * (len(PurePosixPath(key).parts) + 1)
+        for item in members:
+            item["collection"] = collection_id
+            item["links"] = [
+                link("root", up + "catalog.json", title=title),
+                link("parent", "../collection.json", title=name),
+                link("collection", "../collection.json", title=name),
+            ] + item["links"]
+            collection["links"].append(
+                link("item", f"./{item['id']}/{item['id']}.json", GEOJSON,
+                     item["properties"]["title"]))
+            documents[f"{key}/{item['id']}/{item['id']}.json"] = item
+        documents[f"{key}/collection.json"] = collection
+        root_links.append(link("child", f"./{key}/collection.json", title=name))
+
+    documents["catalog.json"] = {
+        "type": "Catalog",
+        "stac_version": STAC_VERSION,
+        "stac_extensions": [],
+        "id": "waterpark",
+        "title": title,
+        "description": description,
+        "links": root_links,
+    }
+    return documents
+
+
+def write(documents: dict[str, dict[str, Any]], out: Path) -> tuple[int, int]:
+    """Write the documents; remove JSON files a previous run left. (written, removed)"""
+    if out.exists() and any(out.iterdir()) and not (out / "catalog.json").is_file():
+        raise Unusable(f"{out} is not empty and holds no catalog.json; not touching it")
+    out.mkdir(parents=True, exist_ok=True)
+    for relative, document in documents.items():
+        path = out / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8")
+    wanted = {out / relative for relative in documents}
+    removed = 0
+    for path in sorted(out.rglob("*.json")):
+        if path not in wanted:
+            path.unlink()
+            removed += 1
+    for directory in sorted((p for p in out.rglob("*") if p.is_dir()),
+                            key=lambda p: len(p.parts), reverse=True):
+        if not any(directory.iterdir()):
+            directory.rmdir()
+    return len(documents), removed
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build a static STAC catalogue.")
+    parser.add_argument("catalogues", nargs="*", type=Path,
+                        help="normalised intake YAML files")
+    parser.add_argument("--records", nargs="*", type=Path, default=[],
+                        help="JSON lines files to read as well")
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--title", default="Waterpark")
+    parser.add_argument("--description",
+                        default="HEALPix Zarr stores on the Waterpark object store.")
+    args = parser.parse_args(argv)
+    try:
+        paths = [p for c in args.catalogues for p in sources_of(c)] + args.records
+        if not paths:
+            raise Unusable("no records given")
+        records = read_records(paths)
+        if not records:
+            raise Unusable("no records found; refusing to write an empty catalogue")
+        written, removed = write(build(records, args.title, args.description), args.out)
+    except (Unusable, OSError) as exc:
+        print(f"waterpark-stac: {exc}", file=sys.stderr)
+        return 1
+    print(f"{len(records)} records, {written} documents, {removed} removed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

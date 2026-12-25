@@ -1,0 +1,50 @@
+name: Catalogue tools
+
+# Unit tests of catalogue/bin: the config rules, and the normaliser and STAC
+# builder the `crawl` workflow runs. Separate from `catalogue` on purpose:
+# a change to that workflow re-crawls every dataset.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "catalogue/bin/**"
+      - "catalogue/tests/**"
+      - "catalogue/schema.toml"
+      - "catalogue/excluded-buckets.txt"
+      - "catalogue/datasets/**"
+      - "landingpage/assets/stac-browser.config.js"
+      - ".github/workflows/catalogue-tools.yml"
+  pull_request:
+    paths:
+      - "catalogue/bin/**"
+      - "catalogue/tests/**"
+      - "catalogue/schema.toml"
+      - "catalogue/excluded-buckets.txt"
+      - "catalogue/datasets/**"
+      - "landingpage/assets/stac-browser.config.js"
+      - ".github/workflows/catalogue-tools.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogue-tools-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: catalogue/tests/requirements.txt
+      - run: python -m pip install -r catalogue/tests/requirements.txt
+      # The STAC schemas are fetched from the network; a test that cannot
+      # reach them is skipped, not failed.
+      - run: python -m pytest -ra catalogue/tests

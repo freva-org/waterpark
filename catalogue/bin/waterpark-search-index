@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Build the dataset tree's search index from normalised crawler catalogues.
+
+    waterpark-search-index CATALOGUE.yaml [...] --buckets buckets.toml --out FILE
+
+Writes a dataset-tree-search-index-v1 file (@freva-org/dataset-tree): one
+entry per `.zarr` store and one per folder above it, for the buckets listed
+in landingpage/buckets.toml (not the locked ones), whose titles name the
+roots. Ids are the tree's own, `s3://<bucket>/<path>/`.
+
+Folders that hold no store the crawl found are not in it, so `complete` is
+true only when every listed bucket has at least one store; the tree then
+shows its "may not cover everything" hint otherwise. No build time is
+written: the same records give the same bytes.
+
+Needs PyYAML.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import sys
+import tomllib
+from pathlib import Path
+from typing import Any, Iterable, Iterator
+from urllib.parse import unquote, urlparse
+
+ENDPOINT = "https://s3.waterpark.dkrz.de"
+CATALOG_DIR = "{{ CATALOG_DIR }}"
+
+
+def lines_of(path: Path) -> Iterator[str]:
+    with path.open("rb") as raw:
+        packed = raw.read(2) == b"\x1f\x8b"
+    opener = gzip.open if packed else open
+    with opener(path, "rt", encoding="utf-8") as stream:
+        yield from stream
+
+
+def sources_of(catalogue: Path) -> list[Path]:
+    import yaml
+
+    doc = yaml.safe_load(catalogue.read_text(encoding="utf-8")) or {}
+    found = []
+    for _, entry in sorted((doc.get("sources") or {}).items()):
+        urlpath = str(((entry or {}).get("args") or {}).get("urlpath") or "")
+        if urlpath.startswith(CATALOG_DIR):
+            found.append(catalogue.parent / urlpath[len(CATALOG_DIR):].lstrip("/"))
+        elif urlpath:
+            path = unquote(urlparse(urlpath).path) if "://" in urlpath else urlpath
+            found.append(catalogue.parent / Path(path).name)
+    return found
+
+
+def store_of(uri: str) -> tuple[str, list[str]] | None:
+    """(bucket, path parts up to and including the .zarr) of a record's uri."""
+    scheme, _, rest = uri.partition("://")
+    parts = [p for p in rest.split("/") if p]
+    if scheme in ("http", "https"):
+        parts = parts[1:]           # the host; the bucket follows
+    if len(parts) < 2:
+        return None
+    for index, part in enumerate(parts[1:], 1):
+        if part.lower().endswith(".zarr"):
+            return parts[0], parts[1:index + 1]
+    return None
+
+
+def stores(paths: Iterable[Path]) -> set[tuple[str, tuple[str, ...]]]:
+    found = set()
+    for path in paths:
+        for line in lines_of(path):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            uri = record.get("uri") or record.get("file")
+            if isinstance(uri, str) and (store := store_of(uri)):
+                found.add((store[0], tuple(store[1])))
+    return found
+
+
+def buckets_of(path: Path) -> dict[str, str]:
+    """{name: title} of the open buckets in buckets.toml."""
+    listed = tomllib.loads(path.read_text(encoding="utf-8")).get("bucket", [])
+    return {b["name"]: b.get("title") or b["name"]
+            for b in listed if not b.get("locked")}
+
+
+def build(found: set[tuple[str, tuple[str, ...]]], buckets: dict[str, str],
+          endpoint: str = ENDPOINT) -> dict[str, Any]:
+    entries: dict[str, dict[str, Any]] = {}
+    seen: set[str] = set()
+    for bucket, parts in sorted(found):
+        if bucket not in buckets:
+            continue
+        seen.add(bucket)
+        root = f"s3://{bucket}/"
+        ancestors = [{"id": root, "name": buckets[bucket]}]
+        for depth, name in enumerate(parts, 1):
+            uri = root + "/".join(parts[:depth]) + "/"
+            kind = "dataset" if depth == len(parts) else "directory"
+            entries.setdefault(uri, {"id": uri, "kind": kind, "name": name,
+                                     "path": uri, "ancestors": list(ancestors)})
+            ancestors.append({"id": uri, "name": name})
+    return {"schemaVersion": 1, "source": endpoint,
+            "complete": bool(buckets) and seen == set(buckets),
+            "entries": [entries[key] for key in sorted(entries)]}
+
+
+def dumps(index: dict[str, Any]) -> str:
+    """One entry per line, like the index the site used to bundle."""
+    head = {k: v for k, v in index.items() if k != "entries"}
+    lines = ",\n".join(json.dumps(e, separators=(",", ":"), ensure_ascii=False)
+                       for e in index["entries"])
+    return json.dumps(head)[:-1] + ', "entries": [\n' + lines + "\n]}\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build the dataset tree search index.")
+    parser.add_argument("catalogues", nargs="*", type=Path,
+                        help="normalised intake YAML files")
+    parser.add_argument("--records", nargs="*", type=Path, default=[],
+                        help="JSON lines files to read as well")
+    parser.add_argument("--buckets", required=True, type=Path,
+                        help="landingpage/buckets.toml")
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--endpoint", default=ENDPOINT)
+    args = parser.parse_args(argv)
+    try:
+        found = stores([p for c in args.catalogues for p in sources_of(c)]
+                       + args.records)
+        index = build(found, buckets_of(args.buckets), args.endpoint)
+    except (OSError, ValueError, KeyError, tomllib.TOMLDecodeError) as exc:
+        print(f"waterpark-search-index: {exc}", file=sys.stderr)
+        return 1
+    if not index["entries"]:
+        print("waterpark-search-index: no store in any listed bucket", file=sys.stderr)
+        return 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(dumps(index), encoding="utf-8")
+    datasets = sum(e["kind"] == "dataset" for e in index["entries"])
+    print(f"{len(index['entries'])} entries ({datasets} stores), "
+          f"complete={index['complete']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
