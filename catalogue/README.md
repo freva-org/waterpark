@@ -136,7 +136,7 @@ crawl workflow, crawl job    metadata-crawler add (jsonlines)  -> YAML + *.json.
                              waterpark-search-index            -> search/
 crawl workflow, publish job  git commit, only if changed       -> branch `catalogues`
   (contents: write)
-freva-org/chores (private)   metadata-crawler solr index       -> Solr (nextgems:8983)
+freva-sandbox                waterpark-solr sync               -> Solr (nextgems, regiklim-dev)
 readers                      STAC Browser on the site    <- stac/catalog.json on `catalogues`
                              Data Browser (freva)        <- Solr, one entry per group
                              intake                      <- intake/waterpark.yaml on `catalogues`
@@ -149,7 +149,7 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 | crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` (default `main`; the repository variable `CRAWLER_REF` pins it without a PR) |
 | normalise, STAC, search index | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac`, `catalogue/bin/waterpark-search-index --buckets landingpage/buckets.toml` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |
-| index | freva-org/chores | from the `catalogues` branch: `gzip -kn intake/*.jsonl` renamed to `.json.gz`, then `metadata-crawler solr index intake/waterpark.yaml` |
+| index | `freva-sandbox`: every 5 minutes, and after every blue/green rotation | `waterpark-solr sync` compares `intake/` with what Solr holds and brings it up to date. Script, timer and role are in `waterpark-solr/` of freva-org/dkrz-deployments |
 | browse | the site | `landingpage/assets/stac-browser.config.js` reads the static catalogue from `raw.githubusercontent.com` |
 
 The `catalogues` branch holds:
