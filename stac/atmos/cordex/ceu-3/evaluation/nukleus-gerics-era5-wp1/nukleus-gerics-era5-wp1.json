@@ -45,7 +45,7 @@
     "start_datetime": "0001-01-01T00:00:00Z",
     "end_datetime": "9999-12-31T23:59:00Z",
     "project": "waterpark",
-    "product": "CEU-3",
+    "product": "nukleus",
     "institute": "GERICS",
     "model": "GERICS-REMO2020",
     "experiment": "evaluation",
@@ -159,24 +159,22 @@
     ],
     "time_frequency": [
       "1hr",
-      "1hrPt",
-      "3hrPt",
+      "3hr",
       "6hr",
-      "6hrPt",
       "day",
       "fx",
       "mon"
     ],
     "time_aggregation": [
-      "acc",
-      "inst",
       "max",
       "mean",
-      "min"
+      "min",
+      "point",
+      "sum"
     ],
     "grid_label": "healpix",
     "level_type": "2d",
-    "data_category": "model",
+    "data_category": "regional",
     "processing_level": "remapped",
     "healpix_levels": [
       4,

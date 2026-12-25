@@ -9,8 +9,8 @@
   "keywords": [
     "HEALPix",
     "Zarr",
-    "atmos land landIce landIce land",
-    "reanalysis",
+    "era5-land",
+    "land",
     "waterpark"
   ],
   "providers": [],
@@ -41,8 +41,14 @@
       "pr",
       "tas"
     ],
+    "time_frequency": [
+      "1hr",
+      "day",
+      "mon"
+    ],
     "time_aggregation": [
-      "mean"
+      "mean",
+      "point"
     ],
     "version": [
       "wp0"

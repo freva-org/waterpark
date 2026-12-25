@@ -9,9 +9,8 @@
   "keywords": [
     "HEALPix",
     "Zarr",
-    "atmos atmos atmosChem land landIce landIce land ocean seaIce seaIce ocean",
-    "atmos land landIce landIce land ocean seaIce seaIce ocean",
-    "reanalysis",
+    "atmos",
+    "era5",
     "waterpark"
   ],
   "providers": [],
@@ -46,8 +45,14 @@
       "vas",
       "zg"
     ],
+    "time_frequency": [
+      "1hr",
+      "day",
+      "mon"
+    ],
     "time_aggregation": [
-      "mean"
+      "mean",
+      "point"
     ],
     "version": [
       "wp0"

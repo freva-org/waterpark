@@ -10,7 +10,7 @@
     "HEALPix",
     "Zarr",
     "atmos",
-    "gridded",
+    "gpm-imerg",
     "waterpark"
   ],
   "providers": [

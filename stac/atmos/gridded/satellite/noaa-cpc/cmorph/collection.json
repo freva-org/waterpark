@@ -10,7 +10,7 @@
     "HEALPix",
     "Zarr",
     "atmos",
-    "gridded",
+    "cmorph",
     "waterpark"
   ],
   "providers": [

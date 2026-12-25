@@ -7,10 +7,10 @@
   "description": "HEALPix Zarr stores in `atmos/cordex/ceu-3/historical`.",
   "license": "other",
   "keywords": [
-    "CEU-3",
     "HEALPix",
     "Zarr",
     "atmos",
+    "nukleus",
     "waterpark"
   ],
   "providers": [
@@ -225,20 +225,18 @@
     ],
     "time_frequency": [
       "1hr",
-      "1hrPt",
-      "3hrPt",
+      "3hr",
       "6hr",
-      "6hrPt",
       "day",
       "fx",
       "mon"
     ],
     "time_aggregation": [
-      "acc",
-      "inst",
       "max",
       "mean",
-      "min"
+      "min",
+      "point",
+      "sum"
     ],
     "version": [
       "wp1"

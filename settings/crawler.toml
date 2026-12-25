@@ -10,6 +10,10 @@ fs_type = "s3"
 [ceres-syn1deg-ed4b.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[ceres-syn1deg-ed4b.defaults]
+data_type = "observations"
+product = "ceres"
+realm = "atmos"
 
 [cmorph-cdr-v1-0]
 root_path = "s3://observations/atmos/gridded/satellite/noaa-cpc/cmorph"
@@ -18,6 +22,10 @@ fs_type = "s3"
 [cmorph-cdr-v1-0.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[cmorph-cdr-v1-0.defaults]
+data_type = "observations"
+product = "cmorph"
+realm = "atmos"
 
 [era5]
 root_path = "s3://reanalysis/atmos/ecmwf/era5"
@@ -26,6 +34,10 @@ fs_type = "s3"
 [era5.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[era5.defaults]
+data_type = "reanalysis"
+product = "era5"
+realm = "atmos"
 
 [era5-land]
 root_path = "s3://reanalysis/land/ecmwf/era5-land"
@@ -34,6 +46,10 @@ fs_type = "s3"
 [era5-land.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[era5-land.defaults]
+data_type = "reanalysis"
+product = "era5-land"
+realm = "land"
 
 [gpm-imerg-final-v07b]
 root_path = "s3://observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg"
@@ -42,6 +58,10 @@ fs_type = "s3"
 [gpm-imerg-final-v07b.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[gpm-imerg-final-v07b.defaults]
+data_type = "observations"
+product = "gpm-imerg"
+realm = "atmos"
 
 [icon-dream-global-v1]
 root_path = "s3://reanalysis/atmos/dwd/icon-dream"
@@ -50,6 +70,10 @@ fs_type = "s3"
 [icon-dream-global-v1.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[icon-dream-global-v1.defaults]
+data_type = "reanalysis"
+product = "icon-dream"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-btu-ec-earth3-veg-wp1.zarr"
@@ -58,6 +82,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-ssp245-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp245-gwl2k"
@@ -66,6 +94,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-ssp245-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-ssp245-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-ssp245-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp245-gwl3k"
@@ -74,6 +106,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-ssp245-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-ssp245-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-clmcom-btu-ec-earth3-veg-wp1.zarr"
@@ -82,6 +118,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-btu-ec-earth3-veg-wp1.zarr"
@@ -90,6 +130,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-ssp585-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp585-gwl2k"
@@ -98,6 +142,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-ssp585-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-ssp585-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-ec-earth3-veg-ssp585-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp585-gwl3k"
@@ -106,6 +154,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-ec-earth3-veg-ssp585-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-ec-earth3-veg-ssp585-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-era5]
 root_path = "s3://regional/atmos/cordex/ceu-3/evaluation/nukleus-clmcom-btu-era5-wp1.zarr"
@@ -114,6 +166,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-era5.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-era5.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-miroc6-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-btu-miroc6-wp1.zarr"
@@ -122,6 +178,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-miroc6-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-miroc6-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-miroc6-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-clmcom-btu-miroc6-wp1.zarr"
@@ -130,6 +190,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-miroc6-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-miroc6-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-miroc6-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-btu-miroc6-wp1.zarr"
@@ -138,6 +202,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-miroc6-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-miroc6-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-mpi-esm1-2-hr-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-btu-mpi-esm1-2-hr-wp1.zarr"
@@ -146,6 +214,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-mpi-esm1-2-hr-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-mpi-esm1-2-hr-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-mpi-esm1-2-hr-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-clmcom-btu-mpi-esm1-2-hr-wp1.zarr"
@@ -154,6 +226,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-mpi-esm1-2-hr-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-mpi-esm1-2-hr-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-btu-mpi-esm1-2-hr-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-btu-mpi-esm1-2-hr-wp1.zarr"
@@ -162,6 +238,10 @@ fs_type = "s3"
 [nukleus-clmcom-btu-mpi-esm1-2-hr-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-btu-mpi-esm1-2-hr-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-hereon-era5]
 root_path = "s3://regional/atmos/cordex/ceu-3/evaluation/nukleus-clmcom-hereon-era5-wp1.zarr"
@@ -170,6 +250,10 @@ fs_type = "s3"
 [nukleus-clmcom-hereon-era5.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-hereon-era5.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-hereon-mpi-esm1-2-hr-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-hereon-mpi-esm1-2-hr-wp1.zarr"
@@ -178,6 +262,10 @@ fs_type = "s3"
 [nukleus-clmcom-hereon-mpi-esm1-2-hr-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-hereon-mpi-esm1-2-hr-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-hereon-mpi-esm1-2-hr-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-clmcom-hereon-mpi-esm1-2-hr-wp1.zarr"
@@ -186,6 +274,10 @@ fs_type = "s3"
 [nukleus-clmcom-hereon-mpi-esm1-2-hr-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-hereon-mpi-esm1-2-hr-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-hereon-mpi-esm1-2-hr-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-hereon-mpi-esm1-2-hr-wp1.zarr"
@@ -194,6 +286,10 @@ fs_type = "s3"
 [nukleus-clmcom-hereon-mpi-esm1-2-hr-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-hereon-mpi-esm1-2-hr-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-kit-ec-earth3-veg-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-kit-ec-earth3-veg-wp1.zarr"
@@ -202,6 +298,10 @@ fs_type = "s3"
 [nukleus-clmcom-kit-ec-earth3-veg-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-kit-ec-earth3-veg-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-kit-ec-earth3-veg-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-clmcom-kit-ec-earth3-veg-wp1.zarr"
@@ -210,6 +310,10 @@ fs_type = "s3"
 [nukleus-clmcom-kit-ec-earth3-veg-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-kit-ec-earth3-veg-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-kit-ec-earth3-veg-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-kit-ec-earth3-veg-wp1.zarr"
@@ -218,6 +322,10 @@ fs_type = "s3"
 [nukleus-clmcom-kit-ec-earth3-veg-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-kit-ec-earth3-veg-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-kit-miroc6-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-kit-miroc6-wp1.zarr"
@@ -226,6 +334,10 @@ fs_type = "s3"
 [nukleus-clmcom-kit-miroc6-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-kit-miroc6-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-kit-miroc6-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-clmcom-kit-miroc6-wp1.zarr"
@@ -234,6 +346,10 @@ fs_type = "s3"
 [nukleus-clmcom-kit-miroc6-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-kit-miroc6-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-clmcom-kit-miroc6-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-kit-miroc6-wp1.zarr"
@@ -242,6 +358,10 @@ fs_type = "s3"
 [nukleus-clmcom-kit-miroc6-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-clmcom-kit-miroc6-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-ec-earth3-veg-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-ec-earth3-veg-wp1.zarr"
@@ -250,6 +370,10 @@ fs_type = "s3"
 [nukleus-gerics-ec-earth3-veg-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-ec-earth3-veg-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-ec-earth3-veg-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-gerics-ec-earth3-veg-wp1.zarr"
@@ -258,6 +382,10 @@ fs_type = "s3"
 [nukleus-gerics-ec-earth3-veg-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-ec-earth3-veg-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-ec-earth3-veg-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-gerics-ec-earth3-veg-wp1.zarr"
@@ -266,6 +394,10 @@ fs_type = "s3"
 [nukleus-gerics-ec-earth3-veg-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-ec-earth3-veg-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-era5]
 root_path = "s3://regional/atmos/cordex/ceu-3/evaluation/nukleus-gerics-era5-wp1.zarr"
@@ -274,6 +406,10 @@ fs_type = "s3"
 [nukleus-gerics-era5.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-era5.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-miroc6-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-miroc6-wp1.zarr"
@@ -282,6 +418,10 @@ fs_type = "s3"
 [nukleus-gerics-miroc6-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-miroc6-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-miroc6-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-gerics-miroc6-wp1.zarr"
@@ -290,6 +430,10 @@ fs_type = "s3"
 [nukleus-gerics-miroc6-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-miroc6-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-miroc6-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-gerics-miroc6-wp1.zarr"
@@ -298,6 +442,10 @@ fs_type = "s3"
 [nukleus-gerics-miroc6-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-miroc6-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-mpi-esm1-2-hr-historical]
 root_path = "s3://regional/atmos/cordex/ceu-3/historical/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr"
@@ -306,6 +454,10 @@ fs_type = "s3"
 [nukleus-gerics-mpi-esm1-2-hr-historical.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-mpi-esm1-2-hr-historical.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-mpi-esm1-2-hr-ssp370-gwl2k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl2k/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr"
@@ -314,6 +466,10 @@ fs_type = "s3"
 [nukleus-gerics-mpi-esm1-2-hr-ssp370-gwl2k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-mpi-esm1-2-hr-ssp370-gwl2k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 [nukleus-gerics-mpi-esm1-2-hr-ssp370-gwl3k]
 root_path = "s3://regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-gerics-mpi-esm1-2-hr-wp1.zarr"
@@ -322,6 +478,10 @@ fs_type = "s3"
 [nukleus-gerics-mpi-esm1-2-hr-ssp370-gwl3k.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[nukleus-gerics-mpi-esm1-2-hr-ssp370-gwl3k.defaults]
+data_type = "regional"
+product = "nukleus"
+realm = "atmos"
 
 # The metadata-crawler dialect of the Waterpark stores, shared by all datasets.
 # `recipes crawler-config` writes the dataset sections and appends this file.
@@ -379,7 +539,6 @@ project = "waterpark"
 # every facet from the global attributes of the indexed group; variable = its
 # data variables
 [drs_settings.dialect.waterpark.data_specs.globals]
-product = "product"
 institute = "institute"
 model = "model"
 experiment = "experiment"
@@ -387,19 +546,36 @@ ensemble = "ensemble"
 driving_model = "driving_model"
 rcm_name = "rcm_name"
 rcm_version = "rcm_version"
-time_frequency = "time_frequency"
-time_aggregation = "time_aggregation"
 cmor_table = "cmor_table"
-realm = "realm"
 grid_label = "grid_label"
-grid_id = "grid_id"
 level_type = "level_type"
-data_type = "data_type"
 processing_level = "processing_level"
 version = "version"
 format = "format"
 bbox = "bbox"
 variable = "__variables__"
+
+# data_type ("collection"), product and realm come from the store path:
+# written as defaults into each dataset section by `recipes crawler-config`
+# (see src/recipe_tools/crawler.py, path_facets), so they are not in the globals.
+
+# grid_id ("resolution"): the HEALPix level of the entry, the last part of
+# its path (level_00 ... level_12). A special rule only fills a facet the data
+# does not give, so grid_id is not in the globals either.
+[drs_settings.dialect.waterpark.special.grid_id]
+type = "call"
+call = "'{{ file }}'.rstrip('/').rsplit('/', 1)[-1]"
+
+# time_frequency ("frequency") and time_aggregation ("statistic"): the group
+# of the entry, <store>.zarr/<frequency>/<method>/level_NN, so 1hr + point,
+# not the CMIP table name 1hrPt of the attributes.
+[drs_settings.dialect.waterpark.special.time_frequency]
+type = "call"
+call = "(lambda p: p[next(i for i, x in enumerate(p) if x.endswith('.zarr')) + 1])('{{ file }}'.rstrip('/').split('/'))"
+
+[drs_settings.dialect.waterpark.special.time_aggregation]
+type = "call"
+call = "(lambda p: p[next(i for i, x in enumerate(p) if x.endswith('.zarr')) + 2])('{{ file }}'.rstrip('/').split('/'))"
 
 [drs_settings.dialect.waterpark.data_specs.stats.time]
 stat = "range"

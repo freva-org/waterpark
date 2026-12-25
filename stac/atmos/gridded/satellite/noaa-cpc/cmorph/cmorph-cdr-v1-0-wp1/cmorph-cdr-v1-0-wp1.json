@@ -45,7 +45,7 @@
     "start_datetime": "1998-01-01T00:00:00Z",
     "end_datetime": "2025-12-31T23:30:00Z",
     "project": "waterpark",
-    "product": "gridded",
+    "product": "cmorph",
     "institute": "NOAA-CPC",
     "model": "CMORPH",
     "experiment": "cdr-v1.0",

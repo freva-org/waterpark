@@ -45,18 +45,26 @@
     "start_datetime": "1950-01-01T01:00:00Z",
     "end_datetime": "2026-09-23T23:00:00Z",
     "project": "waterpark",
-    "product": "reanalysis",
-    "realm": "atmos land landIce landIce land",
+    "product": "era5-land",
+    "realm": "land",
     "variables": [
       "lat_vertices",
       "lon_vertices",
       "pr",
       "tas"
     ],
-    "time_aggregation": "mean",
+    "time_frequency": [
+      "1hr",
+      "day",
+      "mon"
+    ],
+    "time_aggregation": [
+      "mean",
+      "point"
+    ],
     "grid_label": "gn",
     "level_type": "2d",
-    "data_category": "model-data",
+    "data_category": "reanalysis",
     "healpix_levels": [
       0,
       1,

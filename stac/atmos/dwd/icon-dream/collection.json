@@ -10,7 +10,7 @@
     "HEALPix",
     "Zarr",
     "atmos",
-    "gridded",
+    "icon-dream",
     "waterpark"
   ],
   "providers": [
