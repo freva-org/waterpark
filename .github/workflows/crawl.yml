@@ -136,7 +136,7 @@ jobs:
             --data-store-prefix "$PWD/out/waterpark" \
             --batch-size 500 \
             --scan-concurrency 64 \
-            --n-procs 2 \
+            --n-procs 16 \
             --fail-under 1
 
       - name: Normalise, build the STAC catalogue and the search index
