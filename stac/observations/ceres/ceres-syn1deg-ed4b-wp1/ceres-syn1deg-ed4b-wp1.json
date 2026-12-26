@@ -309,7 +309,8 @@
       "href": "s3://observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr/1hr/mean/level_06",
       "type": "application/vnd+zarr",
       "roles": [
-        "data"
+        "data",
+        "overview"
       ],
       "title": "1hr/mean/level_06",
       "start_datetime": "2000-03-01T00:00:00Z",

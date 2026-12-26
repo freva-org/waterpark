@@ -4367,7 +4367,8 @@
       "href": "s3://regional/atmos/cordex/ceu-3/historical/nukleus-clmcom-kit-miroc6-wp1.zarr/mon/mean/level_06",
       "type": "application/vnd+zarr",
       "roles": [
-        "data"
+        "data",
+        "overview"
       ],
       "title": "mon/mean/level_06",
       "start_datetime": "1961-01-01T00:00:00Z",

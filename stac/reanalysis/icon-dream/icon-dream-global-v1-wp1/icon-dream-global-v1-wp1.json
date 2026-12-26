@@ -494,7 +494,8 @@
       "href": "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr/day/max/level_06",
       "type": "application/vnd+zarr",
       "roles": [
-        "data"
+        "data",
+        "overview"
       ],
       "title": "day/max/level_06",
       "start_datetime": "2010-01-01T00:00:00Z",

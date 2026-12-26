@@ -673,7 +673,8 @@
       "href": "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr/mon/mean/level_06",
       "type": "application/vnd+zarr",
       "roles": [
-        "data"
+        "data",
+        "overview"
       ],
       "title": "mon/mean/level_06",
       "start_datetime": "1940-01-01T12:00:00Z",

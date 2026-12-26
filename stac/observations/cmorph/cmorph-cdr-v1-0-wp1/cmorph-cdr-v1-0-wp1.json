@@ -458,7 +458,8 @@
       "href": "s3://observations/atmos/gridded/satellite/noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr/day/mean/level_06",
       "type": "application/vnd+zarr",
       "roles": [
-        "data"
+        "data",
+        "overview"
       ],
       "title": "day/mean/level_06",
       "start_datetime": "1998-01-01T00:00:00Z",
