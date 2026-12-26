@@ -295,7 +295,7 @@
     },
     {
       "rel": "preview",
-      "href": "https://waterpark.dkrz.de/assets/previews/regional-nukleus.webp",
+      "href": "./card.webp",
       "type": "image/webp",
       "title": "NUKLEUS"
     },

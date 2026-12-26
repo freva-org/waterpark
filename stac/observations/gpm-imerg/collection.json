@@ -97,7 +97,7 @@
     },
     {
       "rel": "preview",
-      "href": "https://waterpark.dkrz.de/assets/previews/observations-gpm-imerg.webp",
+      "href": "./card.webp",
       "type": "image/webp",
       "title": "GPM IMERG"
     },

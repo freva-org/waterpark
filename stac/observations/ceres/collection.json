@@ -102,7 +102,7 @@
     },
     {
       "rel": "preview",
-      "href": "https://waterpark.dkrz.de/assets/previews/observations-ceres.webp",
+      "href": "./card.webp",
       "type": "image/webp",
       "title": "CERES SYN1deg"
     },

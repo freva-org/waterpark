@@ -95,7 +95,7 @@
     },
     {
       "rel": "preview",
-      "href": "https://waterpark.dkrz.de/assets/previews/observations-cmorph.webp",
+      "href": "./card.webp",
       "type": "image/webp",
       "title": "CMORPH"
     },

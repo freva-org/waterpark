@@ -103,7 +103,7 @@
     },
     {
       "rel": "preview",
-      "href": "https://waterpark.dkrz.de/assets/previews/reanalysis-icon-dream.webp",
+      "href": "./card.webp",
       "type": "image/webp",
       "title": "ICON-DREAM"
     },
