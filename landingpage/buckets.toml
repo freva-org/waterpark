@@ -11,12 +11,12 @@
 [[bucket]]
 name = "observations"
 title = "Observations"
-label = "Gridded and swath products from satellites and stations"
+label = "What satellites measured: rain, clouds and radiation"
 
 [[bucket]]
 name = "reanalysis"
 title = "Reanalysis"
-label = "Reanalysis data for atmosphere, ocean and land"
+label = "The weather of the past decades, hour by hour, everywhere on earth"
 
 [[bucket]]
 name = "global"
@@ -26,4 +26,4 @@ label = "Global climate and storm-resolving simulations"
 [[bucket]]
 name = "regional"
 title = "Regional models"
-label = "Regional downscaling such as CORDEX"
+label = "Detailed climate simulations for Central Europe, past and future"

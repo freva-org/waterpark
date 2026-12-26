@@ -59,7 +59,8 @@ license = "CC-BY-4.0"
 
 [products.nukleus]
 title = "NUKLEUS"
-description = "Regional climate simulations for Central Europe at about 3 km (CEU-3). Several regional models, driven by ERA5 and by global climate models, for the past and for warming levels of 2 K and 3 K."
+description = "NUKLEUS: useful local climate information for Germany. Regional climate simulations at about 3 km (CEU-3 domain) with several regional models, driven by ERA5 and by global climate models, for the past and for warming levels of 2 K and 3 K."
+docs = "https://ch1187.gitlab-pages.dkrz.de/Information/index.html"
 license = "CC-BY-4.0"
 
 # Readable names for facet values in titles. Lower case on the left.
