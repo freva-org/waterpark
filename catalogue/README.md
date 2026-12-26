@@ -111,7 +111,9 @@ writing anything. The crawler reads records only gzipped, as
 
 `waterpark-stac` reads every source of the catalogues it is given, one
 record per `uri`. It groups them as people look for data: bucket, product,
-store. Bucket titles come from `landingpage/buckets.toml`, product titles and
+store. The cards of buckets and products show a picture if there is one in
+`landingpage/assets/previews` (drawn from the data by the `previews` workflow),
+and every item says how to open it with xarray. Bucket titles come from `landingpage/buckets.toml`, product titles and
 descriptions from `products.toml` (optional: a product that is not in it shows
 up with its plain name). Items are `<store>` without `.zarr`; for model runs
 the experiment is added, because the same store name exists in several

@@ -151,6 +151,46 @@ def test_missing_facets_are_reported(stac):
         "ceres-syn1deg-ed4b-wp1.zarr: no institute"]
 
 
+def test_previews_are_linked_where_there_is_a_picture(stac, tmp_path):
+    for name in ("observations", "observations-ceres", "unused"):
+        (tmp_path / f"{name}.webp").touch()
+    records = tmp_path / "records.jsonl"
+    records.write_text("".join(json.dumps(r) + "\n" for r in fixture_records()))
+    assert stac.main(["--records", str(records), "--out", str(tmp_path / "out"),
+                      "--previews", str(tmp_path)]) == 0
+
+    def previews(path):
+        document = json.loads((tmp_path / "out" / path).read_text())
+        return [link["href"] for link in document["links"] if link["rel"] == "preview"]
+
+    base = "https://waterpark.dkrz.de/assets/previews"
+    assert previews("observations/catalog.json") == [f"{base}/observations.webp"]
+    assert previews("observations/ceres/collection.json") == [
+        f"{base}/observations-ceres.webp"]
+    assert previews("observations/cmorph/collection.json") == []
+
+
+def test_items_say_how_to_open_them(stac):
+    documents = stac.build(run_records(), "Waterpark", "test")
+    text = documents["regional/nukleus/nukleus-x-miroc6-historical-wp1/"
+                     "nukleus-x-miroc6-historical-wp1.json"]["properties"]["description"]
+    url = f"https://s3.waterpark.dkrz.de/{RUN}/historical/nukleus-x-miroc6-wp1.zarr"
+    assert f'store = "{url}"' in text
+    assert 'xr.open_dataset(store, engine="zarr", group="day/mean/level_05")' in text
+    assert "xr.open_datatree(store" in text
+    assert "- `fx/point/level_NN`, NN from 05 to 05" in text
+    assert text.startswith("One Zarr store with 2 groups, HEALPix levels 5 to 5, "
+                           "for day/mean, fx/point.\n")
+
+
+def test_the_example_is_a_small_group(stac):
+    groups = ["1hr/point/level_06", "mon/max/level_06", "mon/mean/level_11",
+              "mon/mean/level_05", "fx/point/level_06"]
+    assert stac.example_group(groups) == "mon/mean/level_05"
+    assert 'xr.open_dataset("https://x/y.zarr", engine="zarr")' in stac.how_to_open(
+        "https://x/y.zarr", [""])
+
+
 def test_products_file():
     import tomllib
 

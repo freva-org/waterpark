@@ -19,6 +19,10 @@ export default {
       { label: "DKRZ", url: "https://www.dkrz.de" }
     ],
 
+    // The previews are pictures for the cards, not maps of the bounding box.
+    displayPreview: false,
+    displayPreviewsForChildren: false,
+
     allowedBasemapOrigins: ["https://tile.openstreetmap.org"],
 
     // Landing content (root catalog only)
@@ -49,11 +53,7 @@ export default {
         if (!root || self !== root) return stac;
 
         stac.title = "AI-/Analysis-Ready Cloud Optimized";
-        stac.description = [
-          `![what is waterpark](${here("stacapi_anim.gif")})`,
-          "",
-          "> Explore the HEALPix data hub with our STAC Browser."
-        ].join("\n");
+        stac.description = "Climate data on the HEALPix grid, ready to open in Python. Pick a group, then a dataset: each dataset page shows how to open it with xarray.";
         stac.keywords = ["climate", "HEALPix", "Zarr", "FAIR", "Freva"];
         stac.license = "CC-BY-4.0";
         stac.providers = [

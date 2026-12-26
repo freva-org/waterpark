@@ -3,6 +3,7 @@
 
     waterpark-stac CATALOGUE.yaml [CATALOGUE.yaml ...] --out DIR
         [--buckets landingpage/buckets.toml] [--products catalogue/products.toml]
+        [--previews landingpage/assets/previews]
 
 Reads the records of every source of each catalogue (the JSON lines
 waterpark-normalise wrote; gzipped ones work too) and writes a
@@ -19,6 +20,10 @@ for model runs (buckets regional and global) the experiment folder is put
 before its -wpN, because the same store name exists in several experiments.
 Titles of the buckets come from buckets.toml, texts of the products from
 products.toml; without an entry the plain name is used.
+
+A picture <bucket>.webp or <bucket>-<product>.webp in --previews is shown on the
+card of that bucket or product (link relation `preview`); without one the card
+has no picture. Every item says in its description how to open it with xarray.
 
 Every `-wpN.zarr` store is an item of its own; versions of the same product
 link to each other and to the newest (version extension). Each record (one
@@ -89,6 +94,11 @@ WANTED = ("product", "institute", "model", "realm", "variable")
 # Coordinates some stores keep next to the data.
 NOT_VARIABLES = re.compile(r"_(vertices|bnds|bounds)$")
 MAX_SKIPPED = 0.2
+# Where the site serves the pictures of --previews.
+PREVIEWS_URL = "https://waterpark.dkrz.de/assets/previews"
+# The group the examples open: rather a small one, so that it answers quickly.
+EXAMPLE_FREQUENCIES = ("mon", "day", "6hr", "3hr", "1hr", "30min")
+EXAMPLE_LEVEL = 6
 
 
 class Unusable(Exception):
@@ -292,6 +302,73 @@ def item_id(bucket: str, folder: str, store: str) -> str:
     return f"{name}-{experiment}"
 
 
+def example_group(groups: Iterable[str]) -> str:
+    """The group to show in examples: a low frequency and a medium level."""
+    def rank(group: str) -> tuple:
+        parts = group.split("/")
+        frequency = (EXAMPLE_FREQUENCIES.index(parts[0])
+                     if parts[0] in EXAMPLE_FREQUENCIES else len(EXAMPLE_FREQUENCIES))
+        method = "mean" not in parts
+        found = re.search(r"level_(\d+)$", group)
+        level = int(found.group(1)) if found else 0
+        return frequency, method, abs(level - EXAMPLE_LEVEL), group
+
+    return min(groups, key=rank)
+
+
+def how_to_open(url: str, groups: list[str]) -> str:
+    """Markdown: what is in a store and how to open it with xarray.
+
+    The first paragraph is also what the card of the item shows. The STAC
+    Browser renders plain CommonMark: no tables.
+    """
+    if groups == [""]:
+        return f"""One Zarr store without groups.
+
+Open it in Python with xarray:
+
+```python
+import xarray as xr
+
+ds = xr.open_dataset("{url}", engine="zarr")
+```"""
+    levels: dict[str, list[int]] = defaultdict(list)
+    for group in groups:
+        if found := re.search(r"^(.+)/level_(\d+)$", group):
+            levels[found.group(1)].append(int(found.group(2)))
+    group = example_group(g for g in groups if g)
+    about = f"One Zarr store with {len(groups)} groups"
+    contents = ""
+    if levels:
+        found = [level for each in levels.values() for level in each]
+        about += (f", HEALPix levels {min(found)} to {max(found)}, "
+                  f"for {', '.join(sorted(levels))}")
+        contents = "\n\nThe groups:\n\n" + "\n".join(
+            f"- `{name}/level_NN`, NN from {min(each):02d} to {max(each):02d}"
+            for name, each in sorted(levels.items()))
+    return f"""{about}.
+
+Open one group in Python with xarray:
+
+```python
+import xarray as xr
+
+store = "{url}"
+ds = xr.open_dataset(store, engine="zarr", group="{group}")
+```
+
+Or all of them as a tree. This reads only the metadata:
+
+```python
+tree = xr.open_datatree(store, engine="zarr", create_default_indexes=False)
+ds = tree["{group}"].to_dataset()
+```
+
+Needs `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when
+you use it. A higher HEALPix level has more detail: each one has four times as
+many cells. Start with a low one.{contents}"""
+
+
 def item_title(properties: dict[str, Any], bucket: str, fallback: str,
                labels: dict[str, dict[str, str]]) -> str:
     """What people call a run: model, driving model, experiment."""
@@ -393,6 +470,10 @@ def build_item(store: str, base: str, folder: str,
         host_root = https[0].split(f"/{store}/", 1)[0] + f"/{store}"
         assets["zarr"]["alternate"] = {"https": {"href": host_root, "title": "HTTPS"}}
 
+    zarr = assets["zarr"]
+    url = zarr.get("alternate", {}).get("https", zarr)["href"]
+    properties["description"] = how_to_open(url, [group for group, _ in groups])
+
     return {
         "type": "Feature",
         "stac_version": STAC_VERSION,
@@ -476,11 +557,20 @@ def build_collection(identifier: str, name: str, items: list[dict[str, Any]],
 def build(records: list[dict[str, Any]], title: str, description: str,
           buckets: list[dict[str, str]] | None = None,
           texts: dict[str, Any] | None = None,
-          problems: list[str] | None = None) -> dict[str, Any]:
+          problems: list[str] | None = None,
+          previews: Iterable[str] = ()) -> dict[str, Any]:
     """{relative path: document} of the whole catalogue.
 
-    What is wrong with single stores is appended to *problems*.
+    What is wrong with single stores is appended to *problems*. *previews*: the
+    names of the pictures there are, without .webp.
     """
+    pictures = set(previews)
+
+    def preview(name: str, title: str) -> list[dict[str, Any]]:
+        if name not in pictures:
+            return []
+        return [link("preview", f"{PREVIEWS_URL}/{name}.webp", "image/webp", title)]
+
     problems = [] if problems is None else problems
     products = (texts or {}).get("products", {})
     labels = (texts or {}).get("labels", {})
@@ -548,6 +638,7 @@ def build(records: list[dict[str, Any]], title: str, description: str,
             collection = build_collection(identifier, product, items,
                                           products.get(product, {}))
             name = collection["title"]
+            collection["links"] += preview(identifier, name)
             collection["links"] = [
                 link("root", up(2), title=title),
                 link("parent", up(1), title=bucket_title),
@@ -576,7 +667,7 @@ def build(records: list[dict[str, Any]], title: str, description: str,
             "id": slug(bucket),
             "title": bucket_title,
             "description": about.get("label", f"Data in s3://{bucket}/."),
-            "links": bucket_links,
+            "links": bucket_links + preview(slug(bucket), bucket_title),
         }
         root_links.append(link("child", f"./{bucket}/catalog.json", title=bucket_title))
 
@@ -639,6 +730,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="buckets.toml of the site: titles and order")
     parser.add_argument("--products", type=Path,
                         help="products.toml: texts of the products")
+    parser.add_argument("--previews", type=Path,
+                        help="folder with the pictures, <bucket>[-<product>].webp")
     parser.add_argument("--title", default="Waterpark")
     parser.add_argument("--description",
                         default="HEALPix Zarr stores on the Waterpark object store.")
@@ -655,7 +748,8 @@ def main(argv: list[str] | None = None) -> int:
         texts = (tomllib.loads(args.products.read_text(encoding="utf-8"))
                  if args.products else {})
         problems: list[str] = []
-        documents = build(records, args.title, args.description, buckets, texts, problems)
+        documents = build(records, args.title, args.description, buckets, texts, problems,
+                          [p.stem for p in args.previews.glob("*.webp")] if args.previews else ())
         written, removed = write(documents, args.out)
         report(problems)
     except (Unusable, OSError, KeyError, tomllib.TOMLDecodeError) as exc:

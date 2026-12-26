@@ -141,6 +141,7 @@ jobs:
           catalogue/bin/waterpark-stac result/intake/waterpark.yaml \
             --buckets landingpage/buckets.toml \
             --products catalogue/products.toml \
+            --previews landingpage/assets/previews \
             --out result/stac
           catalogue/bin/waterpark-search-index result/intake/waterpark.yaml \
             --buckets landingpage/buckets.toml \

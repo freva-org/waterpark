@@ -1,0 +1,63 @@
+name: previews
+
+# Draws the pictures on the cards of the STAC Browser from the data on S3
+# (landingpage/scripts/build_previews.py). On a pull request that changes the
+# script the new pictures are committed to its branch, so they can be reviewed
+# with it. Run by hand it opens a pull request.
+
+on:
+  pull_request:
+    paths:
+      - "landingpage/scripts/build_previews.py"
+      - ".github/workflows/previews.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: previews-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: landingpage
+
+jobs:
+  draw:
+    # A fork's branch cannot be pushed to.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install xarray zarr fsspec aiohttp numpy matplotlib cartopy healpix-geo pillow scipy
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/cartopy
+          key: cartopy-previews
+      - run: python scripts/build_previews.py
+      - name: Commit to the pull request
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/previews
+          git diff --cached --quiet || { git commit -m "Draw the STAC previews"; git push; }
+      - name: Open a pull request
+        if: github.event_name == 'workflow_dispatch'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: previews/refresh
+          delete-branch: true
+          title: "Refresh the STAC previews"
+          commit-message: "Refresh the STAC previews"
+          add-paths: landingpage/assets/previews/**
+          body: Produced by the `previews` workflow.
