@@ -16,7 +16,7 @@ label = "What satellites measured: rain, clouds and radiation"
 [[bucket]]
 name = "reanalysis"
 title = "Reanalysis"
-label = "The weather of the past decades, hour by hour, everywhere on earth"
+label = "The weather of the past decades, rebuilt from observations and a weather model"
 
 [[bucket]]
 name = "global"
