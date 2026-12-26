@@ -80,7 +80,8 @@
       6,
       7
     ],
-    "version": "wp1"
+    "version": "wp1",
+    "description": "One Zarr store with 8 groups, HEALPix levels 0 to 7, for 1hr/mean.\n\nOpen one group in Python with xarray:\n\n```python\nimport xarray as xr\n\nstore = \"https://s3.waterpark.dkrz.de/observations/atmos/gridded/satellite/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr\"\nds = xr.open_dataset(store, engine=\"zarr\", group=\"1hr/mean/level_06\")\n```\n\nOr all of them as a tree. This reads only the metadata:\n\n```python\ntree = xr.open_datatree(store, engine=\"zarr\", create_default_indexes=False)\nds = tree[\"1hr/mean/level_06\"].to_dataset()\n```\n\nNeeds `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when\nyou use it. A higher HEALPix level has more detail: each one has four times as\nmany cells. Start with a low one.\n\nThe groups:\n\n- `1hr/mean/level_NN`, NN from 00 to 07"
   },
   "links": [
     {

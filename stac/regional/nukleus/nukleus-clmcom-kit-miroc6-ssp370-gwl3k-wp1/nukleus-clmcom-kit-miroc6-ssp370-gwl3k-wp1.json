@@ -214,7 +214,8 @@
       10,
       11
     ],
-    "version": "wp1"
+    "version": "wp1",
+    "description": "One Zarr store with 104 groups, HEALPix levels 4 to 11, for 1hr/max, 1hr/mean, 1hr/point, 3hr/point, 6hr/mean, 6hr/point, day/max, day/mean, day/min, day/sum, fx/point, mon/max, mon/mean.\n\nOpen one group in Python with xarray:\n\n```python\nimport xarray as xr\n\nstore = \"https://s3.waterpark.dkrz.de/regional/atmos/cordex/ceu-3/ssp370-gwl3k/nukleus-clmcom-kit-miroc6-wp1.zarr\"\nds = xr.open_dataset(store, engine=\"zarr\", group=\"mon/mean/level_06\")\n```\n\nOr all of them as a tree. This reads only the metadata:\n\n```python\ntree = xr.open_datatree(store, engine=\"zarr\", create_default_indexes=False)\nds = tree[\"mon/mean/level_06\"].to_dataset()\n```\n\nNeeds `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when\nyou use it. A higher HEALPix level has more detail: each one has four times as\nmany cells. Start with a low one.\n\nThe groups:\n\n- `1hr/max/level_NN`, NN from 04 to 11\n- `1hr/mean/level_NN`, NN from 04 to 11\n- `1hr/point/level_NN`, NN from 04 to 11\n- `3hr/point/level_NN`, NN from 04 to 11\n- `6hr/mean/level_NN`, NN from 04 to 11\n- `6hr/point/level_NN`, NN from 04 to 11\n- `day/max/level_NN`, NN from 04 to 11\n- `day/mean/level_NN`, NN from 04 to 11\n- `day/min/level_NN`, NN from 04 to 11\n- `day/sum/level_NN`, NN from 04 to 11\n- `fx/point/level_NN`, NN from 04 to 11\n- `mon/max/level_NN`, NN from 04 to 11\n- `mon/mean/level_NN`, NN from 04 to 11"
   },
   "links": [
     {

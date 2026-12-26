@@ -4,7 +4,7 @@
   "stac_extensions": [],
   "id": "regional",
   "title": "Regional models",
-  "description": "Regional downscaling such as CORDEX",
+  "description": "Detailed climate simulations for single regions of the world, past and future",
   "links": [
     {
       "rel": "root",
@@ -23,6 +23,12 @@
       "href": "./nukleus/collection.json",
       "type": "application/json",
       "title": "NUKLEUS"
+    },
+    {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/regional.webp",
+      "type": "image/webp",
+      "title": "Regional models"
     }
   ]
 }

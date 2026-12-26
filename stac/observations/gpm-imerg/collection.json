@@ -96,6 +96,12 @@
       "title": "About this dataset"
     },
     {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/observations-gpm-imerg.webp",
+      "type": "image/webp",
+      "title": "GPM IMERG"
+    },
+    {
       "rel": "item",
       "href": "./gpm-imerg-final-v07b-wp1/gpm-imerg-final-v07b-wp1.json",
       "type": "application/geo+json",

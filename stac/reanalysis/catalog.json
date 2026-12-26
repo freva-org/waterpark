@@ -4,7 +4,7 @@
   "stac_extensions": [],
   "id": "reanalysis",
   "title": "Reanalysis",
-  "description": "Reanalysis data for atmosphere, ocean and land",
+  "description": "The weather of the past decades, rebuilt from observations and a weather model",
   "links": [
     {
       "rel": "root",
@@ -35,6 +35,12 @@
       "href": "./icon-dream/collection.json",
       "type": "application/json",
       "title": "ICON-DREAM"
+    },
+    {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/reanalysis.webp",
+      "type": "image/webp",
+      "title": "Reanalysis"
     }
   ]
 }

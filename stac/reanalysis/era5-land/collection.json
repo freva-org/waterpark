@@ -87,6 +87,12 @@
       "title": "Reanalysis"
     },
     {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/reanalysis-era5-land.webp",
+      "type": "image/webp",
+      "title": "ERA5-Land"
+    },
+    {
       "rel": "item",
       "href": "./era5-land-wp0/era5-land-wp0.json",
       "type": "application/geo+json",

@@ -4,7 +4,7 @@
   "stac_extensions": [],
   "id": "observations",
   "title": "Observations",
-  "description": "Gridded and swath products from satellites and stations",
+  "description": "What satellites measured: rain, clouds and radiation",
   "links": [
     {
       "rel": "root",
@@ -35,6 +35,12 @@
       "href": "./gpm-imerg/collection.json",
       "type": "application/json",
       "title": "GPM IMERG"
+    },
+    {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/observations.webp",
+      "type": "image/webp",
+      "title": "Observations"
     }
   ]
 }

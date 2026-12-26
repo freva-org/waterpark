@@ -101,6 +101,12 @@
       "title": "About this dataset"
     },
     {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/observations-ceres.webp",
+      "type": "image/webp",
+      "title": "CERES SYN1deg"
+    },
+    {
       "rel": "item",
       "href": "./ceres-syn1deg-ed4b-wp1/ceres-syn1deg-ed4b-wp1.json",
       "type": "application/geo+json",

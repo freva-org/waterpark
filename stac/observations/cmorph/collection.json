@@ -94,6 +94,12 @@
       "title": "About this dataset"
     },
     {
+      "rel": "preview",
+      "href": "https://waterpark.dkrz.de/assets/previews/observations-cmorph.webp",
+      "type": "image/webp",
+      "title": "CMORPH"
+    },
+    {
       "rel": "item",
       "href": "./cmorph-cdr-v1-0-wp1/cmorph-cdr-v1-0-wp1.json",
       "type": "application/geo+json",
