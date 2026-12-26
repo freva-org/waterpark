@@ -1,8 +1,6 @@
 name: Catalogue tools
 
-# Unit tests of catalogue/bin: the config rules, and the normaliser and STAC
-# builder the `crawl` workflow runs. Separate from `catalogue` on purpose:
-# a change to that workflow re-crawls every dataset.
+# Unit tests of catalogue/bin: the tools the `crawl` workflow runs.
 
 on:
   push:
@@ -10,23 +8,19 @@ on:
     paths:
       - "catalogue/bin/**"
       - "catalogue/tests/**"
-      - "catalogue/schema.toml"
       - "catalogue/excluded-buckets.txt"
       - "catalogue/products.toml"
       - "catalogue/drs-dialect.toml"
       - "landingpage/buckets.toml"
-      - "catalogue/datasets/**"
       - ".github/workflows/catalogue-tools.yml"
   pull_request:
     paths:
       - "catalogue/bin/**"
       - "catalogue/tests/**"
-      - "catalogue/schema.toml"
       - "catalogue/excluded-buckets.txt"
       - "catalogue/products.toml"
       - "catalogue/drs-dialect.toml"
       - "landingpage/buckets.toml"
-      - "catalogue/datasets/**"
       - ".github/workflows/catalogue-tools.yml"
   workflow_dispatch:
 

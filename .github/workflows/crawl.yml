@@ -3,8 +3,7 @@ name: Crawl
 # Crawls the HEALPix stores and publishes the result to the
 # `catalogues` branch: an intake catalogue (intake/) and a static STAC
 # catalogue (stac/) that the site's STAC Browser reads. Solr is fed from that
-# branch by freva-sandbox (waterpark-solr in freva-org/dkrz-deployments). The older datasets in catalogue/datasets/ stay with the
-# `catalogue` workflow.
+# branch by freva-sandbox (waterpark-solr in freva-org/dkrz-deployments).
 #
 # Covers every bucket of https://s3.waterpark.dkrz.de except those in
 # catalogue/excluded-buckets.txt. Listing the buckets needs the secrets

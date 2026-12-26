@@ -1,6 +1,4 @@
-# For the tests of catalogue/bin only. Not catalogue/requirements.txt: that
-# file is part of every dataset's config digest, so touching it re-crawls
-# everything.
+# For the tests of catalogue/bin only.
 pytest
 pyyaml
 pystac[validation]
