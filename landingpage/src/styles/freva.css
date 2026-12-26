@@ -289,3 +289,84 @@ data-inspector.wp-inspector .xr-wrap {
   border: 0;
   background: #000;
 }
+
+/* View metadata, Visualise, Notebook on Data Browser results and STAC items
+   (web/store-actions.js). */
+.wp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wp-actions--item {
+  margin-bottom: 1.25rem;
+}
+.wp-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 0.375rem;
+  color: var(--sl-color-accent-high);
+  background: none;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+.wp-action:hover {
+  background: var(--sl-color-accent-low);
+}
+.wp-action svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* On a result row the icons alone, sized like its menu button. */
+.wp-actions--row {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 0;
+}
+.wp-actions--row .wp-action {
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+}
+.wp-actions--row .wp-action span {
+  display: none;
+}
+.wp-actions--row .wp-action svg {
+  width: 17px;
+  height: 17px;
+}
+/* The STAC Browser's Bootstrap is scoped by this id and would win. */
+#stac-browser-mount .wp-action {
+  border-radius: 0.375rem;
+  font-size: var(--sl-text-sm);
+}
+@media (max-width: 40rem) {
+  /* No room beside the path: a second line. */
+  .row:has(> .wp-actions--row) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .row > .wp-actions--row {
+    order: 1;
+    flex-basis: 100%;
+    gap: 0.75rem;
+    padding-left: 32px;
+  }
+}
+@media (max-width: 767px) {
+  /* An item can have a hundred assets: how to open it comes first. */
+  #stac-browser-mount .item .right {
+    order: -1;
+  }
+}

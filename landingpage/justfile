@@ -80,9 +80,10 @@ build: prepare
 deploy message="": build
     ./scripts/publish-gh-pages.sh dist {{ quote(message) }}
 
-# Everything CI runs: shared pin, examples freshness, spelling, the build
+# Everything CI runs: shared pin, examples freshness, spelling, the build, script tests
 [group('docs')]
 check: build
+    node --test web/stores.test.mjs
     tox -e shared-check,examples-check,spell
 
 # --- content maintenance ----------------------------------------------------

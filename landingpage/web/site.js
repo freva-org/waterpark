@@ -61,7 +61,7 @@ async function openInspector(url) {
     // Metadata only: the globe has its own full-screen view ("Visualise").
     // viewer-off is the inspector's documented host policy: no GridLook
     // frame is made, and it stays off across Load, Retry and other stores.
-    element.setAttribute("viewer-off", "The globe opens from Visualise in the dataset tree.");
+    element.setAttribute("viewer-off", "The globe opens from Visualise.");
     document.body.append(element);
     inspector = { element, controller: attachInspector(element, { getAuthHeaders: () => ({}), isStore: () => true }) };
     element.addEventListener("inspector-close", () => element.removeAttribute("open"));
@@ -113,13 +113,20 @@ function openGridlook(url, title, opener) {
     document.body.append(dialog);
     gridlook = { dialog, frame, title: dialog.querySelector("h2"), link: dialog.querySelector("a"), opener: null };
   }
-  const target = `${GRIDLOOK}#${url}`;
   gridlook.opener = opener;
   gridlook.title.textContent = title;
-  gridlook.link.href = target;
-  gridlook.frame.src = target;
+  gridlook.link.removeAttribute("href");
   gridlook.dialog.showModal();
+  // `url` may still be on its way (stores.js, globeTarget).
+  const request = (gridlook.request = Promise.resolve(url).then((address) => {
+    if (gridlook.request !== request || !gridlook.dialog.open) return;
+    const target = `${GRIDLOOK}#${address}`;
+    gridlook.link.href = target;
+    gridlook.frame.src = target;
+  }));
 }
+
+const openStore = { inspector: openInspector, globe: openGridlook, notebook: openNotebook };
 
 function addVisualise(host, endpoint) {
   const decorate = () => {
@@ -260,6 +267,8 @@ async function mountStac(mount) {
     const settings = await import(/* @vite-ignore */ siteUrl(config.settings.stac)).catch(() => ({}));
     window.STAC_BROWSER_CONFIG = { ...(settings.default ?? {}), pathPrefix: new URL(".", window.location.href).pathname, historyMode: "hash" };
     await import(/* @vite-ignore */ siteUrl(config.app.stac.entry));
+    const { addItemActions } = await import("./store-actions.js");
+    onDiscard(addItemActions(mount, window.STAC_BROWSER_CONFIG.catalogUrl, config.tree.endpoint, openStore));
   } catch (error) {
     mount.append(Object.assign(document.createElement("div"), { className: "waterpark-stac-error", textContent: "The STAC Browser could not be loaded. Please try again later." }));
     report("STAC Browser")(error);
@@ -278,7 +287,10 @@ async function mountDatabrowser(mount) {
   const handle = widget.mountDataBrowser(mount, options);
   const listener = (theme) => handle.setTheme(theme === "dark" ? "night" : "day");
   themeListeners.add(listener);
+  const { addResultActions } = await import("./store-actions.js");
+  const stopActions = addResultActions([mount, options.overlayRoot], config.tree.endpoint, openStore);
   onDiscard(() => {
+    stopActions();
     themeListeners.delete(listener);
     handle.destroy();
     options.overlayRoot.remove();
