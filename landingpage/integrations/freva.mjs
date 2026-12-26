@@ -42,12 +42,21 @@ export function manifest() {
   return cached;
 }
 
+/** A committed file of assets/ with its digest, so that browsers fetch it again when it changed. */
+const versioned = (path) => `${path}?v=${createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex").slice(0, 12)}`;
+
 /** The configuration web/site.js reads from #wp-site, or null. */
 function siteConfig() {
   const m = manifest();
   if (!m) return null;
   return {
-    config: { app: m.app, tree: m.tree, playground: m.playground, base: "" },
+    config: {
+      app: m.app,
+      tree: m.tree,
+      playground: m.playground,
+      base: "",
+      settings: { stac: versioned("assets/stac-browser.config.js"), databrowser: versioned("assets/databrowser.config.js") },
+    },
     script: `/${m.app.site}`,
     styles: `/${m.app.ui}`,
     notebook: `/${m.app.notebook.lab}`,

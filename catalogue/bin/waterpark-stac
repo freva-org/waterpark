@@ -317,9 +317,15 @@ def example_group(groups: Iterable[str]) -> str:
 
 
 def how_to_open(url: str, groups: list[str]) -> str:
-    """Markdown: what is in a store and how to open it with xarray."""
+    """Markdown: what is in a store and how to open it with xarray.
+
+    The first paragraph is also what the card of the item shows. The STAC
+    Browser renders plain CommonMark: no tables.
+    """
     if groups == [""]:
-        return f"""Open it in Python with xarray:
+        return f"""One Zarr store without groups.
+
+Open it in Python with xarray:
 
 ```python
 import xarray as xr
@@ -331,7 +337,18 @@ ds = xr.open_dataset("{url}", engine="zarr")
         if found := re.search(r"^(.+)/level_(\d+)$", group):
             levels[found.group(1)].append(int(found.group(2)))
     group = example_group(g for g in groups if g)
-    text = f"""One Zarr store with {len(groups)} groups. Open one of them in Python with xarray:
+    about = f"One Zarr store with {len(groups)} groups"
+    contents = ""
+    if levels:
+        found = [level for each in levels.values() for level in each]
+        about += (f", HEALPix levels {min(found)} to {max(found)}, "
+                  f"for {', '.join(sorted(levels))}")
+        contents = "\n\nThe groups:\n\n" + "\n".join(
+            f"- `{name}/level_NN`, NN from {min(each):02d} to {max(each):02d}"
+            for name, each in sorted(levels.items()))
+    return f"""{about}.
+
+Open one group in Python with xarray:
 
 ```python
 import xarray as xr
@@ -349,12 +366,7 @@ ds = tree["{group}"].to_dataset()
 
 Needs `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when
 you use it. A higher HEALPix level has more detail: each one has four times as
-many cells. Start with a low one."""
-    if levels:
-        text += "\n\n| Group | HEALPix levels |\n|---|---|\n" + "\n".join(
-            f"| `{name}/level_NN` | {min(found):02d} to {max(found):02d} |"
-            for name, found in sorted(levels.items()))
-    return text
+many cells. Start with a low one.{contents}"""
 
 
 def item_title(properties: dict[str, Any], bucket: str, fallback: str,

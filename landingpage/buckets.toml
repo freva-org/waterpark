@@ -26,4 +26,4 @@ label = "Global climate and storm-resolving simulations"
 [[bucket]]
 name = "regional"
 title = "Regional models"
-label = "Detailed climate simulations for Central Europe, past and future"
+label = "Detailed climate simulations for single regions of the world, past and future"

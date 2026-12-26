@@ -178,7 +178,9 @@ def test_items_say_how_to_open_them(stac):
     assert f'store = "{url}"' in text
     assert 'xr.open_dataset(store, engine="zarr", group="day/mean/level_05")' in text
     assert "xr.open_datatree(store" in text
-    assert "| `fx/point/level_NN` | 05 to 05 |" in text
+    assert "- `fx/point/level_NN`, NN from 05 to 05" in text
+    assert text.startswith("One Zarr store with 2 groups, HEALPix levels 5 to 5, "
+                           "for day/mean, fx/point.\n")
 
 
 def test_the_example_is_a_small_group(stac):

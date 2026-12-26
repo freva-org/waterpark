@@ -169,3 +169,10 @@ body.waterpark-stac-page #stac-browser .styled-description img {
 #stac-browser .provider[href*="uni-hamburg"] .title::before { background-image: url("/assets/logos/uni-hamburg.svg"); }
 #stac-browser .provider[href*="mpimet.mpg.de"] .title::before { background-image: url("/assets/logos/mpi-m.svg"); }
 #stac-browser .provider[href*="www.dkrz.de"] .title::before { background-image: url("/assets/logos/dkrz.svg"); }
+/* The card of an item shows the first lines only: how to open it comes after. */
+body.waterpark-stac-page #stac-browser .item-card .intro {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

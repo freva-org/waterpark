@@ -257,7 +257,7 @@ async function mountStac(mount) {
     document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: siteUrl(style) }));
   }
   try {
-    const settings = await import(/* @vite-ignore */ siteUrl("assets/stac-browser.config.js")).catch(() => ({}));
+    const settings = await import(/* @vite-ignore */ siteUrl(config.settings.stac)).catch(() => ({}));
     window.STAC_BROWSER_CONFIG = { ...(settings.default ?? {}), pathPrefix: new URL(".", window.location.href).pathname, historyMode: "hash" };
     await import(/* @vite-ignore */ siteUrl(config.app.stac.entry));
   } catch (error) {
@@ -270,7 +270,7 @@ async function mountDatabrowser(mount) {
   document.body.classList.add("waterpark-databrowser-page");
   const [widget, settings] = await Promise.all([
     import("@freva-org/databrowser"),
-    import(/* @vite-ignore */ siteUrl("assets/databrowser.config.js")).catch(() => ({})),
+    import(/* @vite-ignore */ siteUrl(config.settings.databrowser)).catch(() => ({})),
   ]);
   const options = { ...(settings.default ?? settings.config ?? {}) };
   options.overlayRoot = document.body.appendChild(Object.assign(document.createElement("div"), { id: "waterpark-databrowser-overlay" }));
