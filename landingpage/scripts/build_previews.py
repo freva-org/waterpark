@@ -28,6 +28,7 @@ import xarray as xr
 from healpix_geo import nested
 from matplotlib.colors import LinearSegmentedColormap, Normalize, PowerNorm
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 HUB = "https://s3.waterpark.dkrz.de"
 OBS = "observations/atmos/gridded/satellite"
@@ -86,7 +87,7 @@ PICTURES = {
     # typhoon Hagibis south of Japan
     "observations": Picture(
         IMERG, "30min/mean/level_09", ("pr",), "2019-10-10T06:00", (140, 15, 0),
-        RAIN, PowerNorm(0.6, 0.2, 20), globe=True, scale=PER_HOUR),
+        RAIN, PowerNorm(0.5, 0.1, 14), globe=True, scale=PER_HOUR),
     "observations-gpm-imerg": Picture(
         IMERG, "30min/mean/level_09", ("pr",), "2019-10-10T06:00", (139, 25, 2600),
         RAIN, PowerNorm(0.6, 0.2, 30), scale=PER_HOUR),
@@ -96,7 +97,7 @@ PICTURES = {
         RAIN, PowerNorm(0.6, 0.2, 30), scale=PER_HOUR),
     "observations-ceres": Picture(
         CERES, "1hr/mean/level_07", ("rlut",), "2019-08-15T12:00", (20, 5, 0),
-        CLOUD_TOPS, Normalize(110, 340), globe=True),
+        CLOUD_TOPS, Normalize(130, 370), globe=True),
     # four tropical cyclones in the Atlantic at once
     "reanalysis": Picture(
         ERA5, "1hr/point/level_07", ("uas", "vas"), "2018-09-12T12:00", (-48, 25, 0),
@@ -120,7 +121,7 @@ PICTURES = {
     # a clear, very cold night: every valley shows
     "regional-nukleus": Picture(
         NUKLEUS, "1hr/point/level_11", ("tas",), "2012-02-06T06:00", (10.4, 47.7, 330),
-        "Spectral_r", Normalize(-28, 2), offset=-273.15, borders=True),
+        "Spectral_r", Normalize(-36, -6), offset=-273.15, borders=True),
 }
 
 
@@ -185,10 +186,23 @@ def field(picture: Picture, lons: np.ndarray, lats: np.ndarray) -> np.ndarray:
     return out
 
 
+def smooth(picture: Picture, values: np.ndarray, extent: list[float]) -> np.ndarray:
+    """Blur the edges of cells that are several pixels wide; keeps gaps as gaps."""
+    level = int(picture.group.rsplit("_", 1)[1])
+    cell = 6371000 * np.sqrt(4 * np.pi / (12 * 4**level))
+    wide = cell / ((extent[3] - extent[2]) / values.shape[0])
+    if wide < 3:
+        return values
+    valid = np.isfinite(values)
+    weight = gaussian_filter(valid.astype(float), 0.5 * wide)
+    total = gaussian_filter(np.where(valid, values, 0.0), 0.5 * wide)
+    return np.where(valid, total / np.maximum(weight, 1e-6), np.nan)
+
+
 def draw(picture: Picture, target: Path) -> None:
     """Draw one picture."""
     projection, extent, lons, lats = pixels(picture)
-    values = field(picture, lons, lats)
+    values = smooth(picture, field(picture, lons, lats), extent)
     width, height = SIZE
     figure = plt.figure(figsize=(width / 100, height / 100), dpi=100 * SHARPER,
                         facecolor=NIGHT)
