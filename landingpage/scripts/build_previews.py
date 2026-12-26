@@ -2,10 +2,10 @@
 
     python scripts/build_previews.py [--only NAME ...] [--out assets/previews]
 
-One picture per bucket (``observations.webp``) and per product
-(``observations-cmorph.webp``). ``catalogue/bin/waterpark-stac`` links the ones
-it finds; a bucket or product without a picture has a plain card. To add one,
-add a line to PICTURES and run the ``previews`` workflow.
+One picture per bucket (``observations.webp``), and per product without a recipe
+(``reanalysis-era5.webp``). ``catalogue/bin/waterpark-stac`` links the ones it
+finds. A product with a recipe has its picture there: ``just card <name>`` in
+freva-org/waterpark-recipes.
 
 Reads the public stores over HTTPS, only the cells in view.
 """
@@ -22,6 +22,7 @@ import cartopy.feature as cfeature
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patheffects as effects
 import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
@@ -37,7 +38,7 @@ SHARPER = 2  # drawn this much larger, then scaled down
 NIGHT = "#0a1826"
 SEA = "#10273b"
 LAND = "#2b4357"
-COAST = "#a9bccb"
+COAST = "#ffffff"
 BLOCK = 65536  # cells are read in blocks of a chunk
 
 RAIN = LinearSegmentedColormap.from_list(
@@ -47,13 +48,6 @@ RAIN = LinearSegmentedColormap.from_list(
 )
 WIND = LinearSegmentedColormap.from_list(
     "wind", ["#0d2136", "#17496b", "#1f8a9e", "#7fd6b5", "#f7f3c4", "#ff9d5c"]
-)
-SUN = LinearSegmentedColormap.from_list(
-    "sun", ["#0a1826", "#1d3a5c", "#5b6f8f", "#c9b48a", "#f8dc8c", "#fffbe6"]
-)
-# Little heat leaves the earth where clouds are high and cold: they are white.
-CLOUD_TOPS = LinearSegmentedColormap.from_list(
-    "cloud_tops", ["#ffffff", "#b9d3e6", "#4f86b3", "#1c4468", "#c4713a", "#ffd08a"]
 )
 
 
@@ -75,11 +69,8 @@ class Picture:
 
 
 IMERG = f"{OBS}/nasa-gsfc/gpm-imerg/gpm-imerg-final-v07b-wp1.zarr"
-CMORPH = f"{OBS}/noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr"
-CERES = f"{OBS}/nasa-larc/ceres/ceres-syn1deg-ed4b-wp1.zarr"
 ERA5 = "reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
 ERA5_LAND = "reanalysis/land/ecmwf/era5-land/era5-land-wp0.zarr"
-ICON_DREAM = "reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr"
 NUKLEUS = "regional/atmos/cordex/ceu-3/evaluation/nukleus-gerics-era5-wp1.zarr"
 PER_HOUR, PER_DAY = 3600.0, 86400.0  # kg m-2 s-1 to mm
 
@@ -88,16 +79,6 @@ PICTURES = {
     "observations": Picture(
         IMERG, "30min/mean/level_09", ("pr",), "2019-10-10T06:00", (140, 15, 0),
         RAIN, PowerNorm(0.5, 0.1, 14), globe=True, scale=PER_HOUR),
-    "observations-gpm-imerg": Picture(
-        IMERG, "30min/mean/level_09", ("pr",), "2019-10-10T06:00", (139, 25, 2600),
-        RAIN, PowerNorm(0.6, 0.2, 30), scale=PER_HOUR),
-    # hurricane Dorian over the Bahamas
-    "observations-cmorph": Picture(
-        CMORPH, "30min/mean/level_10", ("pr",), "2019-09-02T06:00", (-73, 27, 2800),
-        RAIN, PowerNorm(0.6, 0.2, 30), scale=PER_HOUR),
-    "observations-ceres": Picture(
-        CERES, "1hr/mean/level_07", ("rlut",), "2019-08-15T12:00", (20, 5, 0),
-        CLOUD_TOPS, Normalize(130, 370), globe=True),
     # four tropical cyclones in the Atlantic at once
     "reanalysis": Picture(
         ERA5, "1hr/point/level_07", ("uas", "vas"), "2018-09-12T12:00", (-48, 25, 0),
@@ -110,18 +91,10 @@ PICTURES = {
     "reanalysis-era5-land": Picture(
         ERA5_LAND, "1hr/point/level_09", ("tas",), "2022-07-19T14:00", (6, 47, 2300),
         "Spectral_r", Normalize(8, 42), offset=-273.15),
-    # sunlight at the ground: clouds are dark
-    "reanalysis-icon-dream": Picture(
-        ICON_DREAM, "1hr/mean/level_09", ("rsds",), "2018-09-12T15:00", (-42, 30, 6500),
-        SUN, Normalize(0, 950)),
     # the rain behind the floods of June 2013
     "regional": Picture(
         NUKLEUS, "day/mean/level_11", ("pr",), "2013-06-01T12:00", (11.0, 48.6, 520),
         RAIN, PowerNorm(0.75, 1, 90), scale=PER_DAY, borders=True),
-    # a clear, very cold night: every valley shows
-    "regional-nukleus": Picture(
-        NUKLEUS, "1hr/point/level_11", ("tas",), "2012-02-06T06:00", (10.4, 47.7, 330),
-        "Spectral_r", Normalize(-36, -6), offset=-273.15, borders=True),
 }
 
 
@@ -216,11 +189,13 @@ def draw(picture: Picture, target: Path) -> None:
     ax.add_feature(cfeature.LAND.with_scale(detail), facecolor=LAND, zorder=1)
     ax.imshow(np.ma.masked_invalid(values), extent=extent, cmap=picture.cmap,
               norm=picture.norm, zorder=2, interpolation="nearest")
-    ax.add_feature(cfeature.COASTLINE.with_scale(detail), edgecolor=COAST, linewidth=0.5,
-                   zorder=3)
+    # A dark edge keeps the white line visible on pale colours.
+    wide = 0.6 if picture.globe else 0.75
+    line = {"edgecolor": COAST, "linewidth": wide, "zorder": 3, "path_effects": [
+        effects.Stroke(linewidth=2.2 * wide, foreground=NIGHT, alpha=0.75), effects.Normal()]}
+    ax.add_feature(cfeature.COASTLINE.with_scale(detail), **line)
     if picture.borders:
-        ax.add_feature(cfeature.BORDERS.with_scale("50m"), edgecolor=COAST, linewidth=0.6,
-                       zorder=3)
+        ax.add_feature(cfeature.BORDERS.with_scale("50m"), **line)
     figure.canvas.draw()
     image = Image.fromarray(np.asarray(figure.canvas.buffer_rgba())).convert("RGB")
     plt.close(figure)

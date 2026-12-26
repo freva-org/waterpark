@@ -3,7 +3,7 @@
 
     waterpark-stac CATALOGUE.yaml [CATALOGUE.yaml ...] --out DIR
         [--buckets landingpage/buckets.toml] [--products catalogue/products.toml]
-        [--previews landingpage/assets/previews]
+        [--previews landingpage/assets/previews] [--recipes waterpark-recipes/recipes]
 
 Reads the records of every source of each catalogue (the JSON lines
 waterpark-normalise wrote; gzipped ones work too) and writes a
@@ -18,12 +18,11 @@ people look for data:
 <product> is the `product` facet of the records. <item> is the store name;
 for model runs (buckets regional and global) the experiment folder is put
 before its -wpN, because the same store name exists in several experiments.
-Titles of the buckets come from buckets.toml, texts of the products from
-products.toml; without an entry the plain name is used.
-
-A picture <bucket>.webp or <bucket>-<product>.webp in --previews is shown on the
-card of that bucket or product (link relation `preview`); without one the card
-has no picture. Every item says in its description how to open it with xarray.
+Titles of the buckets come from buckets.toml. The texts and the picture of a
+product come from its recipe in --recipes ([display], [licence], card.webp). A
+product without a recipe has them in products.toml and --previews
+(<bucket>-<product>.webp); without either, the plain name is used and the card
+has no picture. Pictures of buckets are <bucket>.webp in --previews. Every item says in its description how to open it with xarray.
 
 Every `-wpN.zarr` store is an item of its own; versions of the same product
 link to each other and to the newest (version extension). Each record (one
@@ -557,16 +556,65 @@ def build_collection(identifier: str, name: str, items: list[dict[str, Any]],
     return collection
 
 
+def recipe_products(folder: Path, problems: list[str]) -> dict[str, dict[str, Any]]:
+    """{"<bucket>-<product>": texts and picture} of the recipes that have a [display].
+
+    A recipe that cannot be used is reported and left out: it must not stop
+    the catalogue.
+    """
+    products: dict[str, dict[str, Any]] = {}
+    owner: dict[str, str] = {}
+    for path in sorted(folder.glob("*/recipe.toml")):
+        name = path.parent.name
+        try:
+            recipe = tomllib.loads(path.read_text(encoding="utf-8"))
+            display = recipe.get("display", {})
+            card = path.with_name("card.webp")
+            if not display and not card.is_file():
+                continue
+            text = {
+                "title": display.get("title") or recipe["recipe"]["title"],
+                "description": display.get("summary") or recipe["source"]["description"],
+                "license": recipe["licence"]["spdx"],
+            }
+            if str(display.get("docs", "")).startswith("https://"):
+                text["docs"] = display["docs"]
+            if card.is_file():
+                text["card"] = card
+            keys = {f"{slug(s['kind'])}-{slug(product_of(s))}" for s in recipe["store"]}
+        except (tomllib.TOMLDecodeError, KeyError, TypeError, AttributeError, OSError) as exc:
+            problems.append(f"recipe {name} not used: {type(exc).__name__}: {exc}")
+            continue
+        for key in sorted(keys):
+            if key in products:
+                problems.append(f"recipe {name}: {key} already has the texts of {owner[key]}")
+                continue
+            products[key], owner[key] = text, name
+    return products
+
+
+def product_of(store: dict[str, Any]) -> str:
+    """The `product` facet of a [[store]] of a recipe, as drs-dialect.toml sets it."""
+    if store["kind"] == "global":
+        return store["project"]
+    if store["kind"] == "regional":
+        return store["name"].split("-")[0]
+    return store["product"]
+
+
 def build(records: list[dict[str, Any]], title: str, description: str,
           buckets: list[dict[str, str]] | None = None,
           texts: dict[str, Any] | None = None,
           problems: list[str] | None = None,
-          previews: Iterable[str] = ()) -> dict[str, Any]:
+          previews: Iterable[str] = (),
+          recipes: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     """{relative path: document} of the whole catalogue.
 
     What is wrong with single stores is appended to *problems*. *previews*: the
-    names of the pictures there are, without .webp.
+    names of the pictures there are, without .webp. *recipes*: what
+    `recipe_products` returned.
     """
+    recipes = recipes or {}
     pictures = set(previews)
 
     def preview(name: str, title: str) -> list[dict[str, Any]]:
@@ -639,9 +687,12 @@ def build(records: list[dict[str, Any]], title: str, description: str,
             link_versions(items)
             identifier = f"{slug(bucket)}-{product}"
             collection = build_collection(identifier, product, items,
-                                          products.get(product, {}))
+                                          recipes.get(identifier) or products.get(product, {}))
             name = collection["title"]
-            collection["links"] += preview(identifier, name)
+            if "card" in recipes.get(identifier, {}):
+                collection["links"].append(link("preview", "./card.webp", "image/webp", name))
+            else:
+                collection["links"] += preview(identifier, name)
             collection["links"] = [
                 link("root", up(2), title=title),
                 link("parent", up(1), title=bucket_title),
@@ -686,8 +737,20 @@ def build(records: list[dict[str, Any]], title: str, description: str,
     return documents
 
 
-def write(documents: dict[str, dict[str, Any]], out: Path) -> tuple[int, int]:
-    """Write the documents; remove JSON files a previous run left. (written, removed)"""
+def cards(documents: dict[str, dict[str, Any]],
+          recipes: dict[str, dict[str, Any]]) -> dict[str, Path]:
+    """{relative path: picture} of the collections that show the card of their recipe."""
+    return {
+        str(PurePosixPath(path).with_name("card.webp")): recipes[document["id"]]["card"]
+        for path, document in documents.items()
+        if document["type"] == "Collection" and "card" in recipes.get(document["id"], {})
+    }
+
+
+def write(documents: dict[str, dict[str, Any]], out: Path,
+          pictures: dict[str, Path] | None = None) -> tuple[int, int]:
+    """Write documents and pictures; remove what a previous run left. (written, removed)"""
+    pictures = pictures or {}
     if out.exists() and any(out.iterdir()) and not (out / "catalog.json").is_file():
         raise Unusable(f"{out} is not empty and holds no catalog.json; not touching it")
     out.mkdir(parents=True, exist_ok=True)
@@ -697,9 +760,11 @@ def write(documents: dict[str, dict[str, Any]], out: Path) -> tuple[int, int]:
         text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             path.write_text(text, encoding="utf-8")
-    wanted = {out / relative for relative in documents}
+    for relative, picture in pictures.items():
+        (out / relative).write_bytes(picture.read_bytes())
+    wanted = {out / relative for relative in [*documents, *pictures]}
     removed = 0
-    for path in sorted(out.rglob("*.json")):
+    for path in sorted([*out.rglob("*.json"), *out.rglob("card.webp")]):
         if path not in wanted:
             path.unlink()
             removed += 1
@@ -735,6 +800,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="products.toml: texts of the products")
     parser.add_argument("--previews", type=Path,
                         help="folder with the pictures, <bucket>[-<product>].webp")
+    parser.add_argument("--recipes", type=Path,
+                        help="recipes/ of waterpark-recipes: texts and pictures of the products")
     parser.add_argument("--title", default="Waterpark")
     parser.add_argument("--description",
                         default="HEALPix Zarr stores on the Waterpark object store.")
@@ -751,9 +818,11 @@ def main(argv: list[str] | None = None) -> int:
         texts = (tomllib.loads(args.products.read_text(encoding="utf-8"))
                  if args.products else {})
         problems: list[str] = []
+        recipes = recipe_products(args.recipes, problems) if args.recipes else {}
         documents = build(records, args.title, args.description, buckets, texts, problems,
-                          [p.stem for p in args.previews.glob("*.webp")] if args.previews else ())
-        written, removed = write(documents, args.out)
+                          [p.stem for p in args.previews.glob("*.webp")] if args.previews else (),
+                          recipes)
+        written, removed = write(documents, args.out, cards(documents, recipes))
         report(problems)
     except (Unusable, OSError, KeyError, tomllib.TOMLDecodeError) as exc:
         print(f"waterpark-stac: {exc}", file=sys.stderr)
