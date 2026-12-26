@@ -217,7 +217,7 @@ async function prepareNotebook(addonBase, wheels, roots) {
 }
 
 async function main() {
-  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/recipes.js", "web/ui.css", "buckets.toml", "scripts/buckets.mjs", "assets/icons/tree.svg", "assets/favicon.ico"]
+  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/store-actions.js", "web/stores.js", "web/recipes.js", "web/ui.css", "buckets.toml", "scripts/buckets.mjs", "assets/icons/tree.svg", "assets/favicon.ico"]
     .concat(readdirSync(join(ROOT, "examples")).filter((f) => f.endsWith(".py")).map((f) => `examples/${f}`))
     .concat(readdirSync(join(ROOT, "notebooks")).map((f) => `notebooks/${f}`));
   const key = sha256(inputs.map((path) => `${path}:${existsSync(join(ROOT, path)) ? sha256(read(path)) : "-"}`).join("\n"));

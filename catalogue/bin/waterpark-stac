@@ -446,6 +446,7 @@ def build_item(store: str, base: str, folder: str,
     }
     https = sorted({str(r["file"]) for r in records
                     if str(r.get("file", "")).startswith("https://")})
+    overview = example_group(names) if (names := [g for g, _ in groups if g]) else None
     for group, record in groups:
         if not group:
             continue        # the store is the group: the root asset covers it
@@ -456,6 +457,8 @@ def build_item(store: str, base: str, folder: str,
             "roles": ["data"],
             "title": group,
         }
+        if group == overview:
+            asset["roles"].append("overview")   # what the site's globe opens
         if g_start:
             asset["start_datetime"], asset["end_datetime"] = g_start, g_end
         if variables := variables_of([record]):

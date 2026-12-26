@@ -221,7 +221,9 @@ def test_item(built):
     for asset in groups.values():
         assert asset["href"] == f"{root}/{asset['title']}"
         assert asset["type"] == "application/vnd+zarr"
-        assert asset["roles"] == ["data"]
+        assert asset["roles"][0] == "data"
+    # the one the site opens on the globe, and the instructions use
+    assert [a["title"] for a in groups.values() if "overview" in a["roles"]] == ["day/mean/level_01"]
     props = item["properties"]
     assert props["datetime"] is None
     assert props["start_datetime"] == "1998-01-01T00:00:00Z"
