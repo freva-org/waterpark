@@ -22,6 +22,7 @@ import cartopy.feature as cfeature
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patheffects as effects
 import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
@@ -37,7 +38,7 @@ SHARPER = 2  # drawn this much larger, then scaled down
 NIGHT = "#0a1826"
 SEA = "#10273b"
 LAND = "#2b4357"
-COAST = "#a9bccb"
+COAST = "#ffffff"
 BLOCK = 65536  # cells are read in blocks of a chunk
 
 RAIN = LinearSegmentedColormap.from_list(
@@ -188,11 +189,13 @@ def draw(picture: Picture, target: Path) -> None:
     ax.add_feature(cfeature.LAND.with_scale(detail), facecolor=LAND, zorder=1)
     ax.imshow(np.ma.masked_invalid(values), extent=extent, cmap=picture.cmap,
               norm=picture.norm, zorder=2, interpolation="nearest")
-    ax.add_feature(cfeature.COASTLINE.with_scale(detail), edgecolor=COAST, linewidth=0.5,
-                   zorder=3)
+    # A dark edge keeps the white line visible on pale colours.
+    wide = 0.8 if picture.globe else 1.1
+    line = {"edgecolor": COAST, "linewidth": wide, "zorder": 3, "path_effects": [
+        effects.Stroke(linewidth=2.2 * wide, foreground=NIGHT, alpha=0.75), effects.Normal()]}
+    ax.add_feature(cfeature.COASTLINE.with_scale(detail), **line)
     if picture.borders:
-        ax.add_feature(cfeature.BORDERS.with_scale("50m"), edgecolor=COAST, linewidth=0.6,
-                       zorder=3)
+        ax.add_feature(cfeature.BORDERS.with_scale("50m"), **line)
     figure.canvas.draw()
     image = Image.fromarray(np.asarray(figure.canvas.buffer_rgba())).convert("RGB")
     plt.close(figure)
