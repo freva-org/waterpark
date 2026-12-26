@@ -33,11 +33,6 @@ def stac():
     return load("waterpark-stac")
 
 
-@pytest.fixture(scope="session")
-def validate():
-    return load("waterpark-validate")
-
-
 @pytest.fixture
 def crawl(tmp_path):
     """Crawler output as it lands: a YAML with absolute paths, gzipped records."""
