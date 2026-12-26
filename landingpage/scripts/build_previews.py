@@ -190,7 +190,7 @@ def draw(picture: Picture, target: Path) -> None:
     ax.imshow(np.ma.masked_invalid(values), extent=extent, cmap=picture.cmap,
               norm=picture.norm, zorder=2, interpolation="nearest")
     # A dark edge keeps the white line visible on pale colours.
-    wide = 0.8 if picture.globe else 1.1
+    wide = 0.6 if picture.globe else 0.75
     line = {"edgecolor": COAST, "linewidth": wide, "zorder": 3, "path_effects": [
         effects.Stroke(linewidth=2.2 * wide, foreground=NIGHT, alpha=0.75), effects.Normal()]}
     ax.add_feature(cfeature.COASTLINE.with_scale(detail), **line)
