@@ -243,7 +243,7 @@ from the Actions tab.
 | `smoke` | changes to either, or to `dev/` | brings up the compose stack and runs the `stack`-marked tests |
 | `crawl` | twice a day; dry run on changes to it | crawls every bucket of s3.waterpark.dkrz.de but those in `catalogue/excluded-buckets.txt` and commits intake and STAC catalogues, the dataset tree's search index and copies of the settings to the `catalogues` branch. Uses the secrets `WATERPARK_S3_KEY`/`WATERPARK_S3_SECRET` only to list the buckets |
 | `catalogue-tools` | changes to `catalogue/bin/`, `catalogue/tests/` or the configs | unit tests of the tools the crawl runs |
-| `previews` | changes to `landingpage/scripts/build_previews.py`, or on demand | draws the pictures on the cards of the STAC Browser from the data on S3 |
+| `previews` | changes to `landingpage/scripts/build_previews.py`, or on demand | draws the pictures of the buckets, and of products without a recipe, from the data on S3 |
 | `sync-shared` | weekly, or on demand | re-pins the shared pages and opens a pull request |
 | `gallery` | changes under `landingpage/examples/`, weekly | runs the examples against S3 and opens a pull request with the refreshed figures |
 

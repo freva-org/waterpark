@@ -12,14 +12,17 @@ Nothing to do here. Write the store into one of the buckets
 finds it. Stores are called `<product folder>/<name>-wpN.zarr`, with one Zarr
 group per `<freq>/<method>/level_NN`.
 
-A new product shows up with its plain name. For a title and a description, or
-for a facet that a store lacks, add it to `products.toml`.
+Its name, summary and picture on the website come from its recipe
+([`[display]`](https://github.com/freva-org/waterpark-recipes/blob/main/docs/recipe-format.md#display-optional)
+and `card.webp`), with the next crawl after the recipe is merged. A product without
+a recipe shows up with its plain name; `products.toml` can give it a title, a
+description and facets that its stores lack.
 
 ## What is here
 
 | path | what it is |
 |---|---|
-| `products.toml` | titles and descriptions of the products, and facets their stores lack |
+| `products.toml` | the same for products without a recipe, and facets their stores lack |
 | `drs-dialect.toml` | which facet comes from where, the same for every store |
 | `excluded-buckets.txt` | buckets the crawl leaves out, one name per line, `#` comments |
 | `bin/waterpark-crawler-config` | finds the stores and writes the crawler config |
@@ -111,11 +114,12 @@ writing anything. The crawler reads records only gzipped, as
 
 `waterpark-stac` reads every source of the catalogues it is given, one
 record per `uri`. It groups them as people look for data: bucket, product,
-store. The cards of buckets and products show a picture if there is one in
-`landingpage/assets/previews` (drawn from the data by the `previews` workflow),
-and every item says how to open it with xarray. Bucket titles come from `landingpage/buckets.toml`, product titles and
-descriptions from `products.toml` (optional: a product that is not in it shows
-up with its plain name). Items are `<store>` without `.zarr`; for model runs
+store. Bucket titles come from `landingpage/buckets.toml`; titles, descriptions
+and pictures of the products from the recipes in freva-org/waterpark-recipes. A
+recipe that cannot be read is reported and left out. Products without a recipe
+have their texts in `products.toml`. Their pictures and those of the buckets are
+in `landingpage/assets/previews` (drawn from the data by the `previews`
+workflow). Every item says how to open it with xarray. Items are `<store>` without `.zarr`; for model runs
 the experiment is added, because the same store name exists in several
 experiments. A store without a time range is left out and reported as a
 warning on the workflow run, the others are published; missing facets are

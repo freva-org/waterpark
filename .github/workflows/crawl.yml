@@ -53,6 +53,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # Names, summaries and pictures of the datasets.
+      - uses: actions/checkout@v7
+        with:
+          repository: freva-org/waterpark-recipes
+          path: waterpark-recipes
+          persist-credentials: false
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -142,6 +149,7 @@ jobs:
             --buckets landingpage/buckets.toml \
             --products catalogue/products.toml \
             --previews landingpage/assets/previews \
+            --recipes waterpark-recipes/recipes \
             --out result/stac
           catalogue/bin/waterpark-search-index result/intake/waterpark.yaml \
             --buckets landingpage/buckets.toml \

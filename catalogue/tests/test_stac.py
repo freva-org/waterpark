@@ -170,6 +170,77 @@ def test_previews_are_linked_where_there_is_a_picture(stac, tmp_path):
     assert previews("observations/cmorph/collection.json") == []
 
 
+RECIPE = """
+[recipe]
+title = "Long title"
+[source]
+description = "Source v1"
+[licence]
+spdx = "CC0-1.0"
+[display]
+title = "CERES"
+summary = "Radiation."
+docs = "https://example.org"
+[[store]]
+kind = "observations"
+product = "ceres"
+name = "ceres-syn1deg-ed4b"
+"""
+
+
+def write_recipe(folder, name, text, card=b"picture"):
+    (folder / name).mkdir(parents=True)
+    (folder / name / "recipe.toml").write_text(text)
+    if card:
+        (folder / name / "card.webp").write_bytes(card)
+
+
+def test_texts_and_pictures_come_from_the_recipes(stac, tmp_path, capsys):
+    recipes, out = tmp_path / "recipes", tmp_path / "out"
+    write_recipe(recipes, "ceres", RECIPE)
+    write_recipe(recipes, "ceres-again", RECIPE.replace("Radiation", "Other"))
+    write_recipe(recipes, "broken", "[display")
+    write_recipe(recipes, "incomplete", "[display]\ntitle = 'x'")
+    records = tmp_path / "records.jsonl"
+    records.write_text("".join(json.dumps(r) + "\n" for r in fixture_records()))
+    products = tmp_path / "products.toml"
+    products.write_text("[products.ceres]\ntitle = 'Old'\n[products.cmorph]\ntitle = 'Kept'")
+    run = ["--records", str(records), "--out", str(out), "--products", str(products)]
+    assert stac.main([*run, "--recipes", str(recipes)]) == 0
+    said = capsys.readouterr().err
+    assert "recipe broken not used" in said and "recipe incomplete not used" in said
+    assert "ceres-again: observations-ceres already has the texts of ceres" in said
+    ceres = json.loads((out / "observations/ceres/collection.json").read_text())
+    assert (ceres["title"], ceres["description"], ceres["license"]) == (
+        "CERES", "Radiation.", "CC0-1.0")
+    links = {link["rel"]: link["href"] for link in ceres["links"]}
+    assert links["about"] == "https://example.org"
+    assert links["preview"] == "./card.webp"
+    assert (out / "observations/ceres/card.webp").read_bytes() == b"picture"
+    assert json.loads((out / f"{CMORPH}/collection.json").read_text())["title"] == "Kept"
+    # without the recipe the picture goes away again
+    assert stac.main(run) == 0
+    assert not list(out.rglob("card.webp"))
+
+
+def test_a_recipe_without_display_uses_its_own_title(stac, tmp_path):
+    text = RECIPE[:RECIPE.index("[display]")] + RECIPE[RECIPE.index("[[store]]"):]
+    write_recipe(tmp_path, "ceres", text)
+    write_recipe(tmp_path, "no-card", text.replace('"ceres"', '"other"'), card=None)
+    products = stac.recipe_products(tmp_path, [])
+    assert list(products) == ["observations-ceres"]
+    assert products["observations-ceres"]["title"] == "Long title"
+    assert products["observations-ceres"]["description"] == "Source v1"
+
+
+@pytest.mark.parametrize(("store", "product"), [
+    ({"kind": "regional", "project": "cordex", "name": "nukleus-gerics-era5"}, "nukleus"),
+    ({"kind": "global", "project": "nextgems", "name": "icon-x"}, "nextgems"),
+    ({"kind": "reanalysis", "product": "era5", "name": "era5-x"}, "era5")])
+def test_product_of_a_recipe(stac, store, product):
+    assert stac.product_of(store) == product
+
+
 def test_items_say_how_to_open_them(stac):
     documents = stac.build(run_records(), "Waterpark", "test")
     text = documents["regional/nukleus/nukleus-x-miroc6-historical-wp1/"
