@@ -67,7 +67,7 @@ readers                      STAC Browser on the site    <- stac/catalog.json on
 | step | runs where | what |
 |---|---|---|
 | crawler config | crawl job, the only step with the secrets | `catalogue/bin/waterpark-crawler-config`: every listed bucket not excluded, `anon = true` on `https://s3.waterpark.dkrz.de`, version from `-(?P<version>wp\d+)\.zarr$`; a check that the config has no credential in any `storage_options` |
-| crawl | crawl job | `metadata-crawler add` with metadata-crawler at `CRAWLER_REF` (default `main`; the repository variable `CRAWLER_REF` pins it without a PR) |
+| crawl | crawl job | `metadata-crawler add` with the release of metadata-crawler in `CRAWLER_VERSION`; the repository variable `CRAWLER_REF` uses a branch, tag or commit instead, without a PR |
 | normalise, STAC, search index | crawl job | `catalogue/bin/waterpark-normalise`, `catalogue/bin/waterpark-stac`, `catalogue/bin/waterpark-search-index --buckets landingpage/buckets.toml` |
 | publish | publish job | commits to `catalogues` as github-actions[bot] (orphan branch the first time), nothing when unchanged; never on pull requests. Also copies the run's settings to `settings/` |
 | index | `freva-sandbox`: every 5 minutes, and after every blue/green rotation | `waterpark-solr sync` compares `intake/` with what Solr holds and brings it up to date. Script, timer and role are in `waterpark-solr/` of freva-org/dkrz-deployments |
