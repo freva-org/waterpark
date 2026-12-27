@@ -72,10 +72,11 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: |
+            landingpage/prebuilt
             landingpage/.prepared
             landingpage/.cache
             landingpage/.python-wheels
-          key: prepared-${{ hashFiles('landingpage/package-lock.json', 'landingpage/scripts/prepare.mjs', 'landingpage/scripts/build_examples.py', 'landingpage/web/**', 'landingpage/examples/*.py', 'landingpage/notebooks/**', 'landingpage/buckets.toml', 'landingpage/scripts/buckets.mjs') }}
+          key: prepared-${{ hashFiles('landingpage/package-lock.json', 'landingpage/scripts/prebuild.mjs', 'landingpage/scripts/prepare.mjs', 'landingpage/integrations/config.mjs', 'landingpage/waterpark.config.mjs', 'landingpage/scripts/build_examples.py', 'landingpage/web/**', 'landingpage/examples/*.py', 'landingpage/notebooks/**', 'landingpage/buckets.toml', 'landingpage/scripts/buckets.mjs') }}
 
       - name: Prepare the Freva parts
         env:

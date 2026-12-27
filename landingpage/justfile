@@ -58,10 +58,12 @@ install:
 # rendered HTML. WP_API_BASE must be empty for anything that gets published:
 # in production the site and the API share an origin.
 
-# Build the Freva parts (Python, notebook, tree, STAC and Data Browser) into .prepared/; ~10 min the first time, seconds after
+# Build the Freva parts (tree, STAC and Data Browser into prebuilt/; Python and notebook into .prepared/); ~10 min the first time, seconds after
 [group('docs')]
 prepare *args: install
     ./scripts/fetch-wheels.sh || echo "no healpix-geo wheel: the examples that import it will not run in the browser"
+    node scripts/prebuild.mjs {{ args }}
+    "${WATERPARK_PYTHON:-python3}" scripts/build_examples.py --notebooks .cache/notebooks/examples
     node scripts/prepare.mjs {{ args }}
 
 # Serve the docs at localhost:8000 with live reload
@@ -83,7 +85,7 @@ deploy message="": build
 # Everything CI runs: shared pin, examples freshness, spelling, the build, script tests
 [group('docs')]
 check: build
-    node --test web/stores.test.mjs
+    node --test integrations/*.test.mjs web/*.test.mjs
     tox -e shared-check,examples-check,spell
 
 # --- content maintenance ----------------------------------------------------
@@ -120,6 +122,6 @@ examples-check:
 # Remove build output and local state
 [group('docs')]
 clean:
-    rm -rf dist .astro .cache .prepared "{{ state_dir }}"
+    rm -rf dist .astro .cache .prepared prebuilt "{{ state_dir }}"
     [ ! -f src/content/docs/.gitignore ] || git clean -fqX src/content/docs
     @echo "cleaned"

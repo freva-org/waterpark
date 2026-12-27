@@ -115,7 +115,7 @@ The docs site has its own justfile in `landingpage/`, usable on its own
 (`cd landingpage && just serve`) or from here as a module:
 
 ```sh
-just site::prepare   # the Freva parts (Python, notebook, tree, STAC and Data Browser) into landingpage/.prepared
+just site::prepare   # the Freva parts (Python, notebook, tree, STAC and Data Browser)
 just site::serve     # docs alone on :8000, no listmonk or mailbox
 just site::build     # build into landingpage/dist, every internal link checked
 just site::deploy    # build, then publish dist/ to gh-pages (CI normally does this)
@@ -139,7 +139,8 @@ container is serving.
   `ERROR`, which hides every "verification sent" and "address rejected"
   line. The stack sets `VERBOSITY=2` (INFO); `3` is DEBUG.
 - **No Python, notebook, tree, STAC or Data Browser.** Those come from
-  `landingpage/.prepared/`: run `just site::prepare` (Node 22.12 or newer),
+  `landingpage/prebuilt/` and `landingpage/.prepared/`: run
+  `just site::prepare` (Node 22.23.4 or newer),
   then rebuild or restart the docs service.
 
 ## Content
@@ -213,7 +214,10 @@ in Material for MkDocs' Markdown and are translated on every build by
 `landingpage/scripts/sync-content.mjs`; the files it writes are listed in
 the `.gitignore` it leaves in `src/content/docs/`.
 
-The landing page is `src/content/docs/index.mdx`, the colours and type are
+The landing page is `src/content/docs/index.mdx`. The title, the S3 endpoint,
+the catalogue and which features the site has are in
+`landingpage/waterpark.config.mjs`; `landingpage/integrations/config.mjs`
+explains the options. The colours and type are
 in `src/styles/theme.css`, and the Freva widgets (dataset tree, Data
 Browser, STAC Browser, runnable code, notebook links) are wired in by
 `landingpage/integrations/freva.mjs`.
@@ -228,7 +232,7 @@ which also decides what is hidden from the tree).
 The tree's search index is built from the `crawl` workflow's catalogue
 (`catalogue/bin/waterpark-search-index`, for the buckets listed here) and
 published to `search/dataset-tree-search-index.json` on the `catalogues`
-branch; `web/site.js` loads it from there. Folders that hold no store the
+branch; `searchIndex` in `waterpark.config.mjs` says where the site finds it. Folders that hold no store the
 crawl found are not in the index, so search does not find them; the tree
 itself still lists them.
 

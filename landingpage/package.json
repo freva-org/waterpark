@@ -9,7 +9,8 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "prepare-assets": "node scripts/prepare.mjs",
+    "prebuild-web": "node scripts/prebuild.mjs",
+    "prepare-assets": "npm run prebuild-web && python3 scripts/build_examples.py --notebooks .cache/notebooks/examples && node scripts/prepare.mjs",
     "content": "node scripts/sync-content.mjs",
     "dev": "npm run content && astro dev",
     "build": "npm run content && astro build",

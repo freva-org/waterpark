@@ -1,0 +1,10 @@
+---
+/** The STAC Browser. web/site.js mounts it; the slot shows until then, and without JavaScript. */
+import "../styles/app-page.css";
+import "../styles/stac-browser.css";
+---
+
+<div class="wp-app waterpark-stac-wrapper not-content">
+  <div id="stac-browser-mount"></div>
+  <div class="wp-app-fallback"><slot>The STAC Browser is loading.</slot></div>
+</div>

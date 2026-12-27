@@ -7,11 +7,20 @@ import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import starlightLinksValidator from "starlight-links-validator";
 
-import { PREPARED, freva, remarkFreva } from "./integrations/freva.mjs";
+import { resolveConfig } from "./integrations/config.mjs";
+import { generatedContent } from "./integrations/content.mjs";
+import { basePath, freva, remarkBase, remarkFreva } from "./integrations/freva.mjs";
 import { nav } from "./src/nav.mjs";
+import options from "./waterpark.config.mjs";
+
+const config = resolveConfig(options);
+// To serve the site from a subfolder, e.g. a GitHub project page: SITE_BASE=/waterpark
+const base = process.env.SITE_BASE || "/";
+const site = { config, base: basePath(base) };
 
 export default defineConfig({
   site: "https://waterpark.dkrz.de",
+  base,
   // Directory-style URLs, as on the MkDocs site, so existing links keep working.
   trailingSlash: "always",
   // Same port as before, which is where the dev proxy expects the site.
@@ -19,26 +28,19 @@ export default defineConfig({
   markdown: {
     // $...$ and $$...$$ maths, as pymdownx.arithmatex rendered it, and the
     // runnable Python blocks (integrations/freva.mjs).
-    processor: unified({ remarkPlugins: [remarkMath, remarkFreva], rehypePlugins: [rehypeKatex] }),
+    processor: unified({ remarkPlugins: [remarkMath, [remarkBase, site], [remarkFreva, site]], rehypePlugins: [rehypeKatex] }),
   },
   integrations: [
     // Before Starlight, so the files are in dist/ when the links are checked.
-    freva({
-      staticDirs: {
-        assets: "assets",
-        // Example scripts offered for download next to their figures.
-        "assets/examples": ".cache/examples/assets/examples",
-        app: () => `${PREPARED}/app`,
-        notebook: () => `${PREPARED}/notebook`,
-      },
-    }),
-    mermaid({ autoTheme: true }),
+    freva(config),
+    generatedContent(),
+    ...(config.features.mermaid ? [mermaid({ autoTheme: true })] : []),
     starlight({
-      title: "Waterpark",
-      description: "The HEALPix data hub on S3",
-      logo: { src: "./assets/logo.svg", alt: "Waterpark" },
-      favicon: "/assets/favicon.ico",
-      head: [{ tag: "link", attrs: { rel: "apple-touch-icon", href: "/assets/apple-touch-icon.png" } }],
+      title: config.title,
+      description: config.description,
+      logo: config.logo,
+      favicon: config.favicon,
+      head: [{ tag: "link", attrs: { rel: "apple-touch-icon", href: `${site.base}/assets/apple-touch-icon.png` } }],
       sidebar: nav,
       customCss: [
         "@fontsource-variable/instrument-sans",
@@ -46,6 +48,7 @@ export default defineConfig({
         "katex/dist/katex.min.css",
         "./src/styles/theme.css",
         "./src/styles/freva.css",
+        "./src/styles/providers.css",
       ],
       components: {
         Head: "./src/components/Head.astro",
@@ -63,8 +66,8 @@ export default defineConfig({
       credits: false,
       plugins: [
         starlightLinksValidator({
-          // Served next to the site by nginx, or built by prepare.mjs.
-          exclude: ["/notebook/**", "/app/**", "/tech/**", "/api/**"],
+          // Built by prepare.mjs, or served next to the site.
+          exclude: ["/notebook/**", "/app/**", ...config.links.exclude].map((path) => site.base + path),
         }),
       ],
     }),

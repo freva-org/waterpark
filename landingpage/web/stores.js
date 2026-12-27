@@ -86,13 +86,17 @@ function variableToShow(place, metadata) {
   return first(coarser?.path ?? place.group);
 }
 
+/** Whether an address inside the STAC Browser can be an item: a file of a static catalogue, or an item of an API. */
+export const isItemPath = (path) => path.endsWith(".json") || /(^|\/)items\/[^/]+$/.test(path);
+
 /**
- * The store of a STAC item, and the group to show of it: the one the
- * catalogue marked with the role "overview", else the whole store.
+ * The store of a STAC item: its asset "zarr", else the first one on the
+ * endpoint. With the group to show of it: the one the catalogue marked with
+ * the role "overview", else the whole store.
  */
 export function itemPlace(item, endpoint) {
   const assets = Object.values(item?.assets ?? {});
-  const store = parseStore(item?.assets?.zarr?.href, endpoint);
+  const store = [item?.assets?.zarr, ...assets].map((asset) => parseStore(asset?.href, endpoint)).find(Boolean);
   if (!store) return null;
   const overview = assets.find((asset) => asset?.roles?.includes("overview"));
   return { store, overview: parseStore(overview?.href, endpoint) ?? store };

@@ -49,7 +49,18 @@ the same store.
 </div>
 <div>
 
-<StorePath />
+<StorePath
+  parts={[
+    { text: "reanalysis", name: "kind" },
+    { text: "atmos", name: "realm" },
+    { text: "dwd", name: "institute" },
+    { text: "icon-dream", name: "product" },
+    { text: "icon-dream-global-v1.zarr", name: "store" },
+    { text: "mon", name: "frequency" },
+    { text: "mean", name: "method" },
+    { text: "level_5", name: "level" },
+  ]}
+/>
 
 For high levels and small regions, read
 [the tips on chunking and selection](/high-level-access/) first.

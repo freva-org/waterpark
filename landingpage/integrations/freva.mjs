@@ -1,24 +1,23 @@
 /**
  * The Freva parts of the site, wired into Astro.
  *
- * scripts/prepare.mjs builds the components the site embeds (page bundle,
- * Python add-ons, STAC Browser, notebook) into .prepared/ and describes them
- * in .prepared/manifest.json. Everything here reads that manifest. Without it
- * the site still builds: code blocks stay plain, and the widget pages show
- * their fallback text. That keeps a docs-only checkout working without Node
- * having fetched half of npm first.
+ * scripts/prebuild.mjs bundles what every site shares (the page script, its
+ * styles, the STAC Browser) into prebuilt/, and scripts/prepare.mjs builds
+ * what depends on the site (Python add-ons, notebook) into .prepared/. Each
+ * writes a manifest.json that is read here. Without them the site still
+ * builds: code blocks stay plain, and the widget pages show their fallback
+ * text.
  *
  *   freva()        the integration: serves extra directories under fixed
- *                  URLs in `astro dev` and copies them into dist/ on build
- *                  (the job the MkDocs hook's on_post_build had, plus
- *                  assets/), and provides `virtual:waterpark/freva`, the
- *                  configuration Head.astro hands to web/site.js
+ *                  URLs in `astro dev` and copies them into dist/ on build,
+ *                  and provides `virtual:waterpark/freva`, the configuration
+ *                  Head.astro hands to web/site.js and what the other
+ *                  components need to know about the site
  *   remarkFreva()  turns ```python try-in-python fences into the runnable
  *                  figures @freva-org/browser-python mounts on, registers
  *                  them for the page, and adds the "Open in Notebook"
  *                  controls to pages that have a notebook
  */
-import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
@@ -26,42 +25,85 @@ import { fileURLToPath } from "node:url";
 
 import { codeToHtml } from "shiki";
 
-const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
-const CONTENT = join(ROOT, "src", "content", "docs");
+import { siteFile, treeRoots } from "./config.mjs";
 
-/** Where prepare.mjs left its output. The dev container mounts it elsewhere. */
-export const PREPARED = resolve(process.env.WATERPARK_PREPARED ?? join(ROOT, ".prepared"));
+/** Where scripts/prebuild.mjs left its output. */
+export const PREBUILT = resolve(process.env.WATERPARK_PREBUILT ?? fileURLToPath(new URL("../prebuilt", import.meta.url)));
+/** Where scripts/prepare.mjs left its output. */
+export const preparedDir = (root) => resolve(process.env.WATERPARK_PREPARED ?? join(root, ".prepared"));
 
-let cached;
-/** The manifest, or null when the Freva parts have not been prepared. */
-export function manifest() {
-  if (cached === undefined) {
-    const file = join(PREPARED, "manifest.json");
-    cached = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-  }
-  return cached;
+const readManifest = (dir) => {
+  const file = join(dir, "manifest.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+};
+
+/** The two manifests: { web, python, notebook }, each null when it is not built or switched off. */
+export function manifests(config) {
+  const web = readManifest(PREBUILT);
+  const prepared = web && config.features.python ? readManifest(preparedDir(config.root)) : null;
+  return { web, python: prepared?.python ?? null, notebook: (config.features.notebook && prepared?.notebook) || null };
 }
 
-/** A committed file of assets/ with its digest, so that browsers fetch it again when it changed. */
-const versioned = (path) => `${path}?v=${createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex").slice(0, 12)}`;
+/** `base` of the Astro configuration without the slash at the end: "" or "/waterpark". */
+export const basePath = (base) => (base ?? "").replace(/\/+$/, "");
 
-/** The configuration web/site.js reads from #wp-site, or null. */
-function siteConfig() {
-  const m = manifest();
-  if (!m) return null;
+/** A settings file with its digest, so that browsers fetch it again when it changed. */
+function versioned(path, root) {
+  const digest = createHash("sha256").update(readFileSync(siteFile(path, root))).digest("hex").slice(0, 12);
+  return `${path.replace(/^\/+/, "")}?v=${digest}`;
+}
+
+/** What web/site.js reads from #wp-site, or null. */
+function clientConfig(config, base) {
+  const { web, python, notebook } = manifests(config);
+  if (!web) return null;
+  const { features, catalogue, databrowser } = config;
+  const { settings: _, ...databrowserOptions } = databrowser ?? {};
   return {
     config: {
-      app: m.app,
-      tree: m.tree,
-      playground: m.playground,
-      base: "",
-      settings: { stac: versioned("assets/stac-browser.config.js"), databrowser: versioned("assets/databrowser.config.js") },
+      base,
+      app: { stac: web.stac, ...(notebook && { notebook }) },
+      features: { inspector: features.inspector, globe: features.globe },
+      ...(config.s3 && { tree: { ...config.s3, roots: treeRoots(config.buckets) } }),
+      ...(config.searchIndex && { searchIndex: config.searchIndex }),
+      ...(python && { playground: playground(config, web, python) }),
+      ...(catalogue && { catalogue: { url: catalogue.url, title: config.title, ...(catalogue.settings && { settings: versioned(catalogue.settings, config.root) }) } }),
+      ...(databrowser && { databrowser: { options: databrowserOptions, ...(databrowser.settings && { settings: versioned(databrowser.settings, config.root) }) } }),
     },
-    script: `/${m.app.site}`,
-    styles: `/${m.app.ui}`,
-    notebook: `/${m.app.notebook.lab}`,
+    script: `${base}/${web.site}`,
+    styles: `${base}/${web.ui}`,
   };
 }
+
+/** The settings of @freva-org/browser-python. */
+function playground(config, web, python) {
+  const { profile, packages, addons, optionalAddons, connectOrigins, indexUrl } = config.python;
+  const runtime = new URL(indexUrl).origin;
+  return {
+    profile,
+    packages,
+    autostart: "never",
+    maxSessions: 2,
+    maxLiveSessions: 2,
+    addons,
+    optionalAddons,
+    connectOrigins: [...(config.s3 ? [config.s3.endpoint] : []), ...connectOrigins],
+    persistCredentials: false,
+    network: "https",
+    runtimeIndexUrl: indexUrl,
+    addonBaseUrl: python.addons,
+    wheelhouseUrl: python.wheelhouse,
+    workerUrl: web.worker,
+    siteWheels: python.wheels,
+    packagePolicy: { kind: "open", anyHttpsOrigin: true, packageIndex: true, origins: [runtime], sources: { runtime, addons: python.addons } },
+    terminal: { osControls: "auto", alwaysOnTop: true, rememberAppearance: true },
+    notebook: config.features.notebook,
+    notebookSameOrigin: config.features.notebook,
+  };
+}
+
+/** What the components need at build time. */
+const publicConfig = ({ title, support, buckets, features }) => ({ title, support, buckets, features });
 
 // ---------------------------------------------------------------------------
 // Static directories
@@ -75,43 +117,51 @@ const TYPES = {
 
 const VIRTUAL = "virtual:waterpark/freva";
 
-/**
- * @param {object} options
- * @param {Record<string, string | (() => string)>} options.staticDirs
- *   URL prefix -> directory, for directories that are not Astro's public/:
- *   the committed assets/ (paths the catalogue, examples and bucket-refresh
- *   workflows write to), and the generated .prepared/ parts. Later entries
- *   win on overlap.
- */
-export function freva({ staticDirs: dirs }) {
+/** @param {ReturnType<import("./config.mjs").resolveConfig>} config */
+export function freva(config) {
+  const { root } = config;
+  // Address -> folder, for folders that are not Astro's public/. Later entries win on overlap.
+  const dirs = {
+    ...config.staticDirs,
+    "app/web": join(PREBUILT, "web"),
+    ...(config.catalogue && { "app/stac": join(PREBUILT, "stac") }),
+    ...(config.features.python && { "app/python": join(preparedDir(root), "python") }),
+    ...(config.features.notebook && { notebook: join(preparedDir(root), "notebook") }),
+  };
   const entries = () =>
     Object.entries(dirs)
-      .map(([prefix, dir]) => [prefix.replace(/^\/+|\/+$/g, ""), typeof dir === "function" ? dir() : resolve(ROOT, dir)])
+      .map(([prefix, dir]) => [prefix.replace(/^\/+|\/+$/g, ""), resolve(root, dir)])
       .filter(([, dir]) => existsSync(dir));
+  let base = "";
   return {
     name: "waterpark:freva",
     hooks: {
-      "astro:config:setup": ({ updateConfig }) => {
+      "astro:config:setup": ({ config: astro, updateConfig }) => {
+        base = basePath(astro.base);
         updateConfig({
           vite: {
             plugins: [
               {
                 name: "waterpark:freva-config",
                 resolveId: (id) => (id === VIRTUAL ? `\0${VIRTUAL}` : undefined),
-                load: (id) => (id === `\0${VIRTUAL}` ? `export default ${JSON.stringify(siteConfig())};` : undefined),
+                load: (id) =>
+                  id === `\0${VIRTUAL}`
+                    ? `export default ${JSON.stringify(clientConfig(config, base))};\nexport const site = ${JSON.stringify(publicConfig(config))};`
+                    : undefined,
               },
             ],
           },
         });
       },
-      "astro:server:setup": ({ server, logger }) => {
-        watchGenerated(server, logger);
+      "astro:server:setup": ({ server }) => {
         server.middlewares.use((req, res, next) => {
-          const path = decodeURIComponent((req.url ?? "/").split("?")[0]).replace(/^\/+/, "");
+          let path = decodeURIComponent((req.url ?? "/").split("?")[0]);
+          if (base && path.startsWith(`${base}/`)) path = path.slice(base.length);
+          path = path.replace(/^\/+/, "");
           for (const [prefix, dir] of entries().reverse()) {
             if (path !== prefix && !path.startsWith(`${prefix}/`)) continue;
             let file = resolve(dir, path.slice(prefix.length).replace(/^\/+/, ""));
-            if (!file.startsWith(dir)) continue;
+            if (file !== dir && !file.startsWith(dir + sep)) continue;
             if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
             if (!existsSync(file) || !statSync(file).isFile()) continue;
             res.setHeader("Content-Type", TYPES[extname(file)] ?? "application/octet-stream");
@@ -125,50 +175,12 @@ export function freva({ staticDirs: dirs }) {
         const out = fileURLToPath(dir);
         for (const [prefix, from] of entries()) {
           cpSync(from, join(out, prefix), { recursive: true });
-          logger.info(`${relative(ROOT, from) || from} -> /${prefix}/`);
+          logger.info(`${relative(root, from) || from} -> /${prefix}/`);
         }
-        checkBuild(out, entries().map(([prefix]) => prefix), logger);
+        checkBuild(out, base, entries().map(([prefix]) => prefix), logger);
       },
     },
   };
-}
-
-/**
- * In `astro dev`, regenerate the pages built from examples/ and shared/
- * when their sources change, so editing an example's .py reloads the page
- * like any other edit. The generated copies in src/content/docs/ are never
- * the place to edit; this makes that the path of least resistance.
- */
-function watchGenerated(server, logger) {
-  const sources = [join(ROOT, "examples"), join(ROOT, "shared")];
-  const relevant = (file) => sources.some((dir) => file.startsWith(dir + sep)) && /\.(py|md)$/.test(file);
-  let timer;
-  let running = false;
-  let again = false;
-  const sync = () => {
-    if (running) {
-      again = true;
-      return;
-    }
-    running = true;
-    execFile(process.execPath, [join(ROOT, "scripts", "sync-content.mjs")], { cwd: ROOT }, (error, stdout, stderr) => {
-      running = false;
-      if (error) logger.error(`regenerating pages failed:\n${stderr || error.message}`);
-      else logger.info(stdout.trim().replace(/^\[content\] /, "regenerated: "));
-      if (again) {
-        again = false;
-        sync();
-      }
-    });
-  };
-  server.watcher.add(sources);
-  for (const event of ["add", "change", "unlink"]) {
-    server.watcher.on(event, (file) => {
-      if (!relevant(file)) return;
-      clearTimeout(timer);
-      timer = setTimeout(sync, 200);
-    });
-  }
 }
 
 /**
@@ -182,9 +194,9 @@ function watchGenerated(server, logger) {
  *     a caption <p> with no blank line between (Material's md_in_html is
  *     gone).
  *
- * Only for a full build: without .prepared/ there is no /notebook/ to check.
+ * Only for folders that are there: without .prepared/ there is no /notebook/ to check.
  */
-function checkBuild(out, prefixes, logger) {
+function checkBuild(out, base, prefixes, logger) {
   const pages = (function walk(dir) {
     return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".html") ? [join(dir, e.name)] : [],
@@ -197,7 +209,9 @@ function checkBuild(out, prefixes, logger) {
     if (/^(app|notebook)\//.test(relative(out, page).split(sep).join("/"))) continue;
     const html = readFileSync(page, "utf8");
     const where = `/${relative(out, page).split(sep).join("/")}`;
-    for (const [, href] of html.matchAll(/href="(\/[^"#?]*)/g)) {
+    for (const [, address] of html.matchAll(/href="(\/[^"#?]*)/g)) {
+      if (base && !address.startsWith(`${base}/`)) continue;
+      const href = address.slice(base.length);
       if (!roots.some((root) => href.startsWith(`/${root}/`))) continue;
       const target = join(out, decodeURIComponent(href));
       const file = href.endsWith("/") ? join(target, "index.html") : target;
@@ -258,10 +272,10 @@ function figure(example, title, code) {
   );
 }
 
-function notebookControl(m, seed, foot) {
-  const href = escape(`/${m.app.notebook.lab}?example=${encodeURIComponent(seed)}`);
+function notebookControl({ web, notebook }, base, seed, foot) {
+  const href = escape(`${base}/${notebook.lab}?example=${encodeURIComponent(seed)}`);
   const images = ["light", "dark"]
-    .map((v) => `<img class="portal-jupyter-logo" data-variant="${v}" src="${escape(m.jupyterLogo[v])}" alt="" width="14" height="16" />`)
+    .map((v) => `<img class="portal-jupyter-logo" data-variant="${v}" src="${escape(web.jupyterLogo[v])}" alt="" width="14" height="16" />`)
     .join("");
   const control =
     `<a class="portal-document-notebook" href="${href}" data-portal-document-notebook${foot ? "-foot" : ""}>` +
@@ -273,12 +287,14 @@ function notebookControl(m, seed, foot) {
 const RUNNABLE = /\btry-in-python\b/;
 
 /** Remark plugin; see the module comment. */
-export function remarkFreva() {
+export function remarkFreva({ config, base }) {
+  const content = join(config.root, "src", "content", "docs");
+  let built;
   return async (tree, file) => {
     const path = file.path ?? file.history?.[0];
-    if (!path || !path.startsWith(CONTENT + sep)) return;
-    const stem = relative(CONTENT, path).split(sep).join("/").replace(/\.mdx?$/, "");
-    const m = manifest();
+    if (!path || !path.startsWith(content + sep)) return;
+    const stem = relative(content, path).split(sep).join("/").replace(/\.mdx?$/, "");
+    const m = (built ??= manifests(config));
 
     const fences = [];
     (function walk(node, parent) {
@@ -286,7 +302,7 @@ export function remarkFreva() {
       for (const child of node.children ?? []) walk(child, node);
     })(tree);
 
-    if (!m) {
+    if (!m.python) {
       // Nothing to run them in: render as ordinary code.
       for (const { node } of fences) node.meta = node.meta.replace(RUNNABLE, "").trim() || null;
       return;
@@ -311,17 +327,49 @@ export function remarkFreva() {
     }
 
     const seed = `${stem}.ipynb`;
-    const hasNotebook = m.app.notebook.seeds.includes(seed);
+    const hasNotebook = Boolean(m.notebook?.seeds.includes(seed));
     if (hasNotebook) {
-      tree.children.unshift({ type: "html", value: notebookControl(m, seed, false) });
-      tree.children.push({ type: "html", value: notebookControl(m, seed, true) });
+      tree.children.unshift({ type: "html", value: notebookControl(m, base, seed, false) });
+      tree.children.push({ type: "html", value: notebookControl(m, base, seed, true) });
     }
     if (examples.length) {
       const registered = examples.map(({ id, sha256, title }) => ({ id, sha256, title, ...(hasNotebook ? { notebook: seed } : {}) }));
       tree.children.push({
         type: "html",
-        value: `<div class="portal-python-config" hidden data-portal-python-playground="${escape(JSON.stringify({ ...m.playground, examples: registered }))}"></div>`,
+        value: `<div class="portal-python-config" hidden data-portal-python-playground="${escape(JSON.stringify({ ...playground(config, m.web, m.python), examples: registered }))}"></div>`,
       });
     }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Links under a base path
+
+/** `path` with the base in front, if it is an address on this site that lacks it. */
+export const withBase = (path, base) =>
+  base && /^\/(?!\/)/.test(path) && path !== base && !path.startsWith(`${base}/`) ? base + path : path;
+
+/**
+ * Remark plugin: pages write links and images as if the site were at the
+ * root (`/databrowser/`), and this puts the `base` in front, in Markdown, in
+ * HTML and in the `href` and `src` of components.
+ */
+export function remarkBase({ base }) {
+  return (tree, file) => {
+    if (!base) return;
+    // For the link checker, which reads the hero from here; Hero.astro does the same when it renders.
+    for (const action of file.data?.astro?.frontmatter?.hero?.actions ?? []) {
+      if (typeof action?.link === "string") action.link = withBase(action.link, base);
+    }
+    (function walk(node) {
+      if (["link", "image", "definition"].includes(node.type)) node.url = withBase(node.url, base);
+      else if (node.type === "html") node.value = node.value.replace(/\b(href|src)=(["'])(\/[^"']*)\2/g, (_, name, quote, path) => `${name}=${quote}${withBase(path, base)}${quote}`);
+      for (const attribute of Array.isArray(node.attributes) ? node.attributes : []) {
+        if (attribute.type === "mdxJsxAttribute" && ["href", "src"].includes(attribute.name) && typeof attribute.value === "string") {
+          attribute.value = withBase(attribute.value, base);
+        }
+      }
+      for (const child of node.children ?? []) walk(child);
+    })(tree);
   };
 }

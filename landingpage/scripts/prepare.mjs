@@ -1,42 +1,28 @@
 #!/usr/bin/env node
-// Builds the Freva parts of the site (page bundle, Python add-ons, STAC Browser, notebook) into .prepared/.
+/**
+ * Builds the parts that depend on the site into .prepared/: the Python
+ * add-ons and wheels, and the notebook. Only for sites that switch on
+ * `features.python`; needs Python 3 for the notebook.
+ */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolveConfig, siteFile, treeRoots } from "../integrations/config.mjs";
+import { preparedDir } from "../integrations/freva.mjs";
 import { TREE_RECIPES } from "../web/recipes.js";
-import { parseBuckets } from "./buckets.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, ".prepared");
+const ROOT = process.cwd();
+const OUT = preparedDir(ROOT);
 const CACHE = join(ROOT, ".cache");
 const require = createRequire(join(ROOT, "package.json"));
 const esm = (specifier) => import.meta.resolve(specifier);
 const PYTHON_EXE = process.env.WATERPARK_PYTHON ?? "python3";
 
-const ENDPOINT = "https://s3.waterpark.dkrz.de";
-const STAC_RECIPE = {
-  repository: "https://github.com/freva-org/freva-web-nextgen.git",
-  commit: "ebce33f6b0a21fdd5197682eace21d3fa95b85d6",
-  path: "packages/stac-browser",
-};
-const START_NOTEBOOK = "era5_july_2021.ipynb";
-const PYTHON = {
-  profile: "freva-client",
-  label: "Waterpark Python (xarray, Dask, Cartopy, freva-client)",
-  packages: ["xarray", "zarr", "fsspec", "numcodecs", "cftime", "numpy", "micropip", "freva_client", "py_oidc_auth_client"],
-  addons: ["cartopy-natural-earth-110m", "dask"],
-  optionalAddons: ["cartopy-natural-earth-110m"],
-  indexUrl: "https://cdn.jsdelivr.net/pyodide/v314.0.6/full/",
-};
-const FREVA_SIZED = ["@freva-org/browser-python", "@freva-org/freva-client-terminal", "@freva-org/dataset-tree", "@freva-org/data-inspector"];
-
 const log = (message) => process.stderr.write(`[prepare] ${message}\n`);
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
-const read = (path) => readFileSync(join(ROOT, path));
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: "inherit", ...options });
@@ -56,153 +42,63 @@ function packageRoot(name) {
   }
 }
 
-// The Freva UI's rem lengths are rewritten onto --wp-rem (src/styles/freva.css), so the host decides what a rem is.
-function remToWpRem(text) {
-  return text
-    .split(/(@(?:media|container|supports)[^{]*\{)/)
-    .map((part, i) => (i % 2 ? part : part.replace(/(?<![\w.#-])(-?)(\d*\.?\d+)rem\b/g, "calc($1$2 * var(--wp-rem, 1rem))")))
-    .join("");
-}
-
-function rootsFrom(buckets) {
-  return buckets.map(({ name, title, label, href, locked }) => ({
-    name: title,
-    bucket: name,
-    description: label,
-    ...(href && { link: { href } }),
-    ...(locked && { planned: locked }),
-  }));
-}
-
-async function prepareWeb() {
-  const esbuild = await import(pathToFileURL(require.resolve("esbuild")).href);
-  const sized = FREVA_SIZED.map((name) => realpathSync(packageRoot(name)) + sep);
-  const outdir = join(OUT, "app", "web");
-  const common = {
-    bundle: true,
-    format: "esm",
-    minify: true,
-    target: ["es2022"],
-    outdir,
-    metafile: true,
-    logLevel: "warning",
-    entryNames: "[name].[hash]",
-    chunkNames: "chunks/[name].[hash]",
-    assetNames: "assets/[name].[hash]",
-    plugins: [
-      {
-        name: "freva-rem",
-        setup(build) {
-          build.onLoad({ filter: /\.(css|js|mjs)$/ }, (args) => {
-            if (!sized.some((root) => args.path.startsWith(root))) return undefined;
-            const text = readFileSync(args.path, "utf8");
-            return /\drem\b/.test(text) ? { contents: remToWpRem(text), loader: args.path.endsWith(".css") ? "css" : "js" } : undefined;
-          });
-        },
-      },
-    ],
-  };
-  const page = await esbuild.build({ ...common, splitting: true, entryPoints: { site: join(ROOT, "web/site.js"), ui: join(ROOT, "web/ui.css") } });
-  const worker = await esbuild.build({ ...common, entryPoints: { "browser-python.worker": fileURLToPath(esm("@freva-org/browser-python/worker")) } });
-  const outputs = Object.entries({ ...page.metafile.outputs, ...worker.metafile.outputs });
-  const find = (suffix) => {
-    const [file] = outputs.find(([, output]) => output.entryPoint?.endsWith(suffix));
-    return relative(OUT, resolve(file)).split(sep).join("/");
-  };
-  return { site: find("web/site.js"), ui: find("web/ui.css"), worker: find("browser-python.worker.js") };
-}
-
-function prepareAddons() {
+function prepareAddons(python) {
   const cli = join(packageRoot("@freva-org/browser-python"), "bin", "freva-browser-python.mjs");
-  run(process.execPath, [cli, "prepare-addons", "--out", join(OUT, "app/python/addons"), "--addons", PYTHON.addons.join(",")]);
-  run(process.execPath, [cli, "prepare-freva-wheelhouse", "--out", join(OUT, "app/python/freva-wheels")]);
-  return "app/python/addons/";
+  run(process.execPath, [cli, "prepare-addons", "--out", join(OUT, "python/addons"), "--addons", python.addons.join(",")]);
+  run(process.execPath, [cli, "prepare-freva-wheelhouse", "--out", join(OUT, "python/freva-wheels")]);
 }
 
-// The wheels scripts/fetch-wheels.sh left in .python-wheels/ (healpix-geo and marray), if any.
+// Extra wheels for the browser: the site's .python-wheels/, listed in its wheels.json, if any.
 function prepareWheels() {
   const dir = join(ROOT, ".python-wheels");
   const names = existsSync(join(dir, "wheels.json")) ? JSON.parse(readFileSync(join(dir, "wheels.json"), "utf8")) : [];
-  mkdirSync(join(OUT, "app/python/wheels"), { recursive: true });
+  mkdirSync(join(OUT, "python/wheels"), { recursive: true });
   return names.map((name) => {
-    cpSync(join(dir, name), join(OUT, "app/python/wheels", name));
+    cpSync(join(dir, name), join(OUT, "python/wheels", name));
     return { url: `app/python/wheels/${name}`, sha256: sha256(readFileSync(join(dir, name))) };
   });
 }
 
-async function prepareStac() {
-  const checkout = join(CACHE, "stac-recipe", STAC_RECIPE.commit);
-  const git = (...args) => run("git", ["-C", checkout, ...args]);
-  if (!existsSync(join(checkout, STAC_RECIPE.path, "upstream.json"))) {
-    rmSync(join(CACHE, "stac-recipe"), { recursive: true, force: true });
-    mkdirSync(checkout, { recursive: true });
-    git("init", "-q");
-    git("remote", "add", "origin", process.env.WATERPARK_STAC_RECIPE_REPOSITORY || STAC_RECIPE.repository);
-    git("sparse-checkout", "set", "--no-cone", `/${STAC_RECIPE.path}/`);
-    git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", STAC_RECIPE.commit);
-    git("checkout", "-q", "--detach", "FETCH_HEAD");
+/** Every notebook below the seed folders, named by its path there. */
+function readSeeds(folders) {
+  const found = new Map();
+  for (const folder of folders.map((name) => resolve(ROOT, name)).filter((path) => existsSync(path))) {
+    for (const name of readdirSync(folder, { recursive: true })) {
+      if (name.endsWith(".ipynb")) found.set(name.replaceAll("\\", "/"), readFileSync(join(folder, name), "utf8"));
+    }
   }
-  const recipe = join(checkout, STAC_RECIPE.path);
-  const materials = join(CACHE, "stac-materials");
-  run(process.execPath, [join(recipe, "scripts/prepare.mjs"), "--out", materials], {
-    cwd: recipe,
-    env: { ...process.env, FREVA_STAC_CHECKOUT_DIR: join(CACHE, "stac-upstream") },
-  });
-  const manifest = JSON.parse(readFileSync(join(materials, "materials.json"), "utf8"));
-  const target = join(OUT, "app/stac");
-  cpSync(materials, target, { recursive: true });
-  rmSync(join(target, "materials.json"));
-  const postcss = (await import(pathToFileURL(require.resolve("postcss")).href)).default;
-  const prefixer = (await import(pathToFileURL(require.resolve("postcss-prefix-selector")).href)).default;
-  const scope = "#stac-browser-mount";
-  // Contain Bootstrap inside the mount so it cannot restyle the site.
-  const transform = (prefix, selector, prefixed, _file, rule) => {
-    const s = selector.trim();
-    if (rule?.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return selector;
-    if (/(^|[\s>+~(,])#stac-browser(-mount)?(?![\w-])/.test(s)) return s;
-    if (/^\[data-bs-theme/.test(s)) return prefix + s;
-    if (/^(:root|html|body)(?![\w-])/.test(s)) return s.replace(/^(:root|html|body)/, prefix);
-    if (/^\*(::before|::after)?$/.test(s)) return `${prefix} ${s}`;
-    return prefixed;
-  };
-  for (const style of manifest.styles) {
-    const file = join(target, style);
-    writeFileSync(file, remToWpRem(postcss([prefixer({ prefix: scope, transform })]).process(readFileSync(file, "utf8"), { from: undefined }).css));
-  }
-  return { entry: `app/stac/${manifest.entry}`, styles: manifest.styles.map((style) => `app/stac/${style}`) };
+  return [...found].sort(([a], [b]) => a.split("/").length - b.split("/").length || (a < b ? -1 : 1)).map(([name, text]) => ({ name, text }));
 }
 
-async function prepareNotebook(addonBase, wheels, roots) {
-  const seedDir = mkdtempSync(join(tmpdir(), "waterpark-seeds-"));
-  run(PYTHON_EXE, [join(ROOT, "scripts/build_examples.py"), "--notebooks", seedDir]);
-  const seeds = readdirSync(join(ROOT, "notebooks")).filter((name) => name.endsWith(".ipynb")).sort().map((name) => ({ name, text: read(`notebooks/${name}`).toString() }))
-    .concat(readdirSync(seedDir).sort().map((name) => ({ name: `examples/${name}`, text: readFileSync(join(seedDir, name), "utf8") })));
-  rmSync(seedDir, { recursive: true, force: true });
+async function prepareNotebook(config, wheels, seeds) {
+  const { python, notebook, s3, title } = config;
   const { buildPanelData, dataPanelSite } = await import(esm("@freva-org/jupyterlite-freva-data/site"));
   const { prepareNotebookSite } = await import(esm("@freva-org/jupyterlite-freva-kernel/prepare"));
+  const icon = notebook.icon && readFileSync(resolve(ROOT, notebook.icon), "utf8");
+  const favicon = config.favicon?.endsWith(".ico") && siteFile(config.favicon, ROOT);
   const panel = dataPanelSite({
-    data: buildPanelData({ instanceId: "home", s3: { endpoint: ENDPOINT, origin: ENDPOINT, style: "path", roots }, packages: PYTHON.packages, recipes: TREE_RECIPES }),
-    siteName: "Waterpark",
-    title: "Waterpark data",
-    iconSvg: read("assets/icons/tree.svg").toString(),
+    data: buildPanelData({ instanceId: "home", s3: { endpoint: s3.endpoint, origin: s3.endpoint, style: s3.style, roots: treeRoots(config.buckets) }, packages: python.packages, recipes: TREE_RECIPES }),
+    siteName: title,
+    title: notebook.title,
+    ...(icon && { iconSvg: icon }),
     seedNotebooks: seeds,
-    startNotebook: START_NOTEBOOK,
+    ...(notebook.start && { startNotebook: notebook.start }),
     defaultAction: "open-in-notebook",
-    gridlook: true,
+    gridlook: config.features.globe,
   });
   const inventory = await prepareNotebookSite({
     out: join(OUT, "notebook"),
     settings: {
-      runtimeIndexUrl: PYTHON.indexUrl,
-      addonBaseUrl: `../../${addonBase}`,
+      runtimeIndexUrl: python.indexUrl,
+      addonBaseUrl: "../../app/python/addons/",
       wheelhouseUrl: "../../app/python/freva-wheels/",
       siteWheels: wheels.map((w) => ({ ...w, url: `../../${w.url}` })),
       maxLiveInterpreters: 2,
-      setups: [{ id: "default", label: PYTHON.label, profile: PYTHON.profile, addons: PYTHON.addons, optionalAddons: PYTHON.optionalAddons, runStarter: false }],
+      setups: [{ id: "default", label: python.label, profile: python.profile, addons: python.addons, optionalAddons: python.optionalAddons, runStarter: false }],
     },
     seeds,
-    appName: "Waterpark Notebook",
-    favicon: { path: "favicon.ico", bytes: read("assets/favicon.ico"), type: "image/x-icon" },
+    appName: `${title} Notebook`,
+    ...(favicon && { favicon: { path: "favicon.ico", bytes: readFileSync(favicon), type: "image/x-icon" } }),
     pythonExecutable: PYTHON_EXE,
     cacheDir: join(CACHE, "jupyterlite"),
     lab: {
@@ -217,56 +113,41 @@ async function prepareNotebook(addonBase, wheels, roots) {
 }
 
 async function main() {
-  const inputs = [".python-wheels/wheels.json", "package-lock.json", "scripts/prepare.mjs", "scripts/build_examples.py", "web/site.js", "web/store-actions.js", "web/stores.js", "web/recipes.js", "web/ui.css", "buckets.toml", "scripts/buckets.mjs", "assets/icons/tree.svg", "assets/favicon.ico"]
-    .concat(readdirSync(join(ROOT, "examples")).filter((f) => f.endsWith(".py")).map((f) => `examples/${f}`))
-    .concat(readdirSync(join(ROOT, "notebooks")).map((f) => `notebooks/${f}`));
-  const key = sha256(inputs.map((path) => `${path}:${existsSync(join(ROOT, path)) ? sha256(read(path)) : "-"}`).join("\n"));
-  if (!process.argv.includes("--force") && existsSync(join(OUT, "manifest.json")) && JSON.parse(readFileSync(join(OUT, "manifest.json"), "utf8")).key === key) {
+  const file = join(ROOT, "waterpark.config.mjs");
+  if (!existsSync(file)) throw new Error(`no waterpark.config.mjs in ${ROOT}`);
+  const config = resolveConfig((await import(pathToFileURL(file).href)).default, ROOT);
+  if (!config.features.python) {
+    log("features.python is off: nothing to prepare");
+    return;
+  }
+  const seeds = config.features.notebook ? readSeeds(config.notebook.seeds) : [];
+  if (config.notebook.start && config.features.notebook && !seeds.some(({ name }) => name === config.notebook.start)) {
+    throw new Error(`notebook.start: there is no ${config.notebook.start} in ${config.notebook.seeds.join(", ")}`);
+  }
+  const files = [".python-wheels/wheels.json", "package-lock.json", config.notebook.icon, config.favicon && siteFile(config.favicon, ROOT)].filter(Boolean).map((path) => resolve(ROOT, path));
+  const { python, notebook, features, s3, buckets, title } = config;
+  const key = sha256(
+    [
+      JSON.stringify({ python, notebook, features, s3, buckets, title, seeds, TREE_RECIPES }),
+      ...files.concat(fileURLToPath(import.meta.url)).map((path) => (existsSync(path) ? sha256(readFileSync(path)) : "-")),
+    ].join("\n"),
+  );
+  const manifest = join(OUT, "manifest.json");
+  if (!process.argv.includes("--force") && existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8")).key === key) {
     log("up to date");
     return;
   }
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const roots = rootsFrom(parseBuckets(read("buckets.toml").toString()));
-  log("web");
-  const web = await prepareWeb();
-  log("python add-ons");
-  const addonBase = prepareAddons();
+  log("Python add-ons");
+  prepareAddons(python);
   const wheels = prepareWheels();
-  log("STAC Browser");
-  const stac = await prepareStac();
-  log("notebook");
-  const notebook = await prepareNotebook(addonBase, wheels, roots);
-  const { JUPYTER_LOGO, JUPYTER_LOGO_DARK } = await import(esm("@freva-org/browser-python/ui/notebook"));
-  const runtime = new URL(PYTHON.indexUrl).origin;
-  const manifest = {
-    key,
-    app: { ...web, stac, notebook },
-    tree: { endpoint: ENDPOINT, style: "path", roots },
-    jupyterLogo: { light: JUPYTER_LOGO, dark: JUPYTER_LOGO_DARK },
-    playground: {
-      profile: PYTHON.profile,
-      packages: PYTHON.packages,
-      autostart: "never",
-      maxSessions: 2,
-      maxLiveSessions: 2,
-      addons: PYTHON.addons,
-      optionalAddons: PYTHON.optionalAddons,
-      connectOrigins: [ENDPOINT, "https://freva.dkrz.de"],
-      persistCredentials: false,
-      network: "https",
-      runtimeIndexUrl: PYTHON.indexUrl,
-      addonBaseUrl: addonBase,
-      wheelhouseUrl: "app/python/freva-wheels/",
-      workerUrl: web.worker,
-      siteWheels: wheels,
-      packagePolicy: { kind: "open", anyHttpsOrigin: true, packageIndex: true, origins: [runtime], sources: { runtime, addons: addonBase } },
-      terminal: { osControls: "auto", alwaysOnTop: true, rememberAppearance: true },
-      notebook: true,
-      notebookSameOrigin: true,
-    },
-  };
-  writeFileSync(join(OUT, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  let built = null;
+  if (features.notebook) {
+    log("notebook");
+    built = await prepareNotebook(config, wheels, seeds);
+  }
+  writeFileSync(manifest, `${JSON.stringify({ key, python: { addons: "app/python/addons/", wheelhouse: "app/python/freva-wheels/", wheels }, notebook: built }, null, 2)}\n`);
   log("ready");
 }
 

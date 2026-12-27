@@ -1,0 +1,10 @@
+---
+/** Freva's Data Browser. web/site.js mounts it; the slot shows until then, and without JavaScript. */
+import "../styles/app-page.css";
+import "../styles/databrowser.css";
+---
+
+<div class="wp-app waterpark-databrowser-wrapper not-content">
+  <div id="databrowser-mount"></div>
+  <div class="wp-app-fallback"><slot>The Data Browser is loading.</slot></div>
+</div>

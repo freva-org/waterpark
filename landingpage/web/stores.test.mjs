@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { globeTarget, itemPlace, metadataUrl, parseStore } from "./stores.js";
+import { globeTarget, isItemPath, itemPlace, metadataUrl, parseStore } from "./stores.js";
 
 const HOST = "https://s3.example.org";
 const STORE = `${HOST}/observations/atmos/rain-wp1.zarr`;
@@ -65,6 +65,18 @@ test("the metadata viewer gets the group only where it can read it", async () =>
   assert.equal(await metadataUrl(place, answers({ consolidated_metadata: {} })), place.url);
   assert.equal(await metadataUrl(place, answers({})), STORE);
   assert.equal(await metadataUrl(place, async () => { throw new TypeError("offline"); }), STORE);
+});
+
+test("items of a static catalogue and of an API are recognised", () => {
+  assert.ok(isItemPath("observations/cmorph/a/a.json"));
+  assert.ok(isItemPath("collections/cmorph/items/a-wp1"));
+  assert.ok(!isItemPath("collections/cmorph"));
+  assert.ok(!isItemPath("collections/cmorph/items"));
+});
+
+test("an item without a zarr asset uses the first store on the endpoint", () => {
+  const assets = { thumbnail: { href: "https://example.org/a.webp" }, data: { href: `${STORE}/day/mean` } };
+  assert.equal(itemPlace({ assets }, HOST).store.store, STORE);
 });
 
 test("an item shows the group marked as overview", () => {

@@ -8,12 +8,13 @@
  * wherever the site and the API share an origin, which is production
  * behind nginx and development behind Caddy.
  */
+import { site } from "virtual:waterpark/freva";
 import "../styles/newsletter.css";
 
 interface Props {
   title?: string;
   sub?: string;
-  /** DKRZ Datenschutzerklärung for the consent line. */
+  /** Address of the privacy notice, for the consent line. */
   privacy?: string;
 }
 
@@ -29,6 +30,7 @@ const api = process.env.WP_API_BASE ?? "";
   data-title={title}
   data-sub={sub}
   data-privacy={privacy}
+  data-support={site.support}
   data-list={list || undefined}
   data-api={api || undefined}
 >

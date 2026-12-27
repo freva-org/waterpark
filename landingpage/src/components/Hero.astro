@@ -1,17 +1,27 @@
 ---
 /**
- * Hero for pages that set `hero:` in frontmatter (only the landing page).
+ * Hero for pages that set `hero:` in frontmatter, usually the landing page.
  * The words stay in the page's frontmatter; this decides the layout and
- * puts the HEALPix globe beside them.
+ * puts the picture beside them: `hero.image`, as in Starlight, or the
+ * HEALPix globe if there is none.
  */
 import { LinkButton } from "@astrojs/starlight/components";
+import { Image } from "astro:assets";
+import { withBase } from "../lib/base";
 import HealpixGlobe from "./HealpixGlobe.astro";
 
 // Starlight's id for the page title, which its skip link targets.
 const PAGE_TITLE_ID = "_top";
 
 const { data } = Astro.locals.starlightRoute.entry;
-const { title = data.title, tagline, actions = [] } = data.hero || {};
+const { title = data.title, tagline, image, actions = [] } = data.hero || {};
+const pictures = !image
+  ? []
+  : "file" in image
+    ? [{ src: image.file }]
+    : "dark" in image
+      ? [{ src: image.dark, class: "wp-only-dark" }, { src: image.light, class: "wp-only-light" }]
+      : [];
 const buttons = actions.filter((a) => a.variant !== "minimal");
 const links = actions.filter((a) => a.variant === "minimal");
 ---
@@ -23,7 +33,7 @@ const links = actions.filter((a) => a.variant === "minimal");
     <div class="actions">
       {
         buttons.map(({ link, text, variant }) => (
-          <LinkButton href={link} variant={variant}>
+          <LinkButton href={withBase(link)} variant={variant}>
             {text}
           </LinkButton>
         ))
@@ -34,7 +44,7 @@ const links = actions.filter((a) => a.variant === "minimal");
         <ul class="more">
           {links.map(({ link, text, attrs }) => (
             <li>
-              <a href={link} {...attrs}>{text}</a>
+              <a href={withBase(link)} {...attrs}>{text}</a>
             </li>
           ))}
         </ul>
@@ -42,7 +52,15 @@ const links = actions.filter((a) => a.variant === "minimal");
     }
   </div>
   <div class="figure">
-    <HealpixGlobe />
+    {
+      image && "html" in image ? (
+        <Fragment set:html={image.html} />
+      ) : pictures.length ? (
+        pictures.map((picture) => <Image {...picture} alt={image?.alt ?? ""} width={960} loading="eager" />)
+      ) : (
+        <HealpixGlobe />
+      )
+    }
   </div>
 </div>
 
@@ -106,5 +124,10 @@ const links = actions.filter((a) => a.variant === "minimal");
   .figure {
     width: min(100%, 30rem);
     justify-self: center;
+  }
+  .figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
   }
 </style>

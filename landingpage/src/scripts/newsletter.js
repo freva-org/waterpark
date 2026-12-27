@@ -33,9 +33,7 @@
     added: "You are on the list.",
     badEmail: "That address does not look right. Check it and try again.",
     failed: "Could not reach the server. Try again in a moment.",
-    unconfigured:
-      "Signup is not configured on this page. Please write to " +
-      "waterpark@support.dkrz.de instead.",
+    unconfigured: "Signup is not configured on this page.",
   };
 
   const apiBase = (host) =>
@@ -140,7 +138,8 @@
       if (!uuid) {
         // Better than posting and getting listmonk's "no lists selected"
         // back: that reads like the address was wrong.
-        say(DEFAULTS.unconfigured, "err");
+        const support = host.getAttribute("data-support");
+        say(DEFAULTS.unconfigured + (support ? ` Please write to ${support} instead.` : ""), "err");
         btn.disabled = false;
         input.disabled = false;
         btn.textContent = restore;

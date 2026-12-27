@@ -1,12 +1,16 @@
-// Reads buckets.toml, for scripts/prepare.mjs and src/components/DatasetList.astro.
+// Reads and checks buckets.toml.
 import { parse } from "smol-toml";
 
 const FIELDS = { name: true, title: true, label: true, href: false, locked: false }; // true: required
 
 /** The [[bucket]] entries of buckets.toml. Throws with all mistakes in it, so that a typo stops the build. */
-export function parseBuckets(text) {
+export function parseBuckets(text, file = "buckets.toml") {
   const { bucket: buckets, ...rest } = parse(text);
-  const errors = Object.keys(rest).map((key) => `unknown entry "${key}", expected [[bucket]]`);
+  return checkBuckets(buckets, file, Object.keys(rest).map((key) => `unknown entry "${key}", expected [[bucket]]`));
+}
+
+/** The same check for a list that does not come from a file. */
+export function checkBuckets(buckets, file, errors = []) {
   if (!Array.isArray(buckets) || !buckets.length) errors.push("no [[bucket]] entry");
   const seen = new Set();
   for (const [i, bucket] of (Array.isArray(buckets) ? buckets : []).entries()) {
@@ -21,6 +25,6 @@ export function parseBuckets(text) {
     if (seen.has(bucket.name)) errors.push(`${where} is listed twice`);
     seen.add(bucket.name);
   }
-  if (errors.length) throw new Error(`landingpage/buckets.toml:\n  ${errors.join("\n  ")}`);
+  if (errors.length) throw new Error(`${file}:\n  ${errors.join("\n  ")}`);
   return buckets;
 }

@@ -2,8 +2,6 @@
 import { TREE_RECIPES } from "./recipes.js";
 import { initCodeCopy } from "@freva-org/browser-python/ui/copy";
 
-const SEARCH_INDEX = "https://raw.githubusercontent.com/freva-org/waterpark/catalogues/search/dataset-tree-search-index.json";
-
 const config = JSON.parse(document.getElementById("wp-site")?.textContent || "null");
 const root = new URL(`${config?.base ?? "."}/`, document.baseURI);
 const siteUrl = (path) => new URL(String(path).replace(/^\/+/, ""), root).href;
@@ -126,7 +124,12 @@ function openGridlook(url, title, opener) {
   }));
 }
 
-const openStore = { inspector: openInspector, globe: openGridlook, notebook: openNotebook };
+// What can be done with a store on this site; the buttons follow from it.
+const openStore = {
+  ...(config?.features.inspector && { inspector: openInspector }),
+  ...(config?.features.globe && { globe: openGridlook }),
+  ...(config?.app.notebook && { notebook: openNotebook }),
+};
 
 function addVisualise(host, endpoint) {
   const decorate = () => {
@@ -154,6 +157,19 @@ function addVisualise(host, endpoint) {
   return () => observer.disconnect();
 }
 
+function labelNotebookButton(host, notebookButton, logos) {
+  notebookButton.type = "button";
+  notebookButton.className = "dataset-tree__btn portal-tree-notebook";
+  notebookButton.dataset.portalTreeNotebook = "";
+  notebookButton.setAttribute("aria-label", "Open the notebook");
+  const label = document.createElement("span");
+  label.textContent = "Notebook";
+  notebookButton.append(...logos.jupyterLogo(document), label);
+  notebookButton.addEventListener("click", () => openNotebook());
+  host.style.setProperty("--portal-jupyter-logo-light", `url("${logos.JUPYTER_LOGO}")`);
+  host.style.setProperty("--portal-jupyter-logo-dark", `url("${logos.JUPYTER_LOGO_DARK}")`);
+}
+
 async function mountTree(host) {
   const [{ mountDatasetTree }, { createS3Source }, recipes, { settleBlockBar, wireMaximizeControls }, { mountLayer }, bridge, { sha256Hex }, logos] =
     await Promise.all([
@@ -168,8 +184,9 @@ async function mountTree(host) {
     ]);
   const store = config.tree;
   const digests = Object.fromEntries(await Promise.all(TREE_RECIPES.map(async (r) => [r.id, await sha256Hex(r.template)])));
-  const runnable = recipes.runnableRecipes(config.playground.packages, TREE_RECIPES);
-  const block = bridge.registerPythonBlock({
+  const python = Boolean(config.playground);
+  const runnable = python ? recipes.runnableRecipes(config.playground.packages, TREE_RECIPES) : [];
+  const block = python && bridge.registerPythonBlock({
     host,
     config: playgroundConfig({
       ...config.playground,
@@ -194,36 +211,28 @@ async function mountTree(host) {
 
   const panel = host.closest("[data-portal-tree-panel]");
   const expand = panel?.querySelector("[data-portal-tree-expand]");
-  const notebookButton = document.createElement("button");
-  notebookButton.type = "button";
-  notebookButton.className = "dataset-tree__btn portal-tree-notebook";
-  notebookButton.dataset.portalTreeNotebook = "";
-  notebookButton.setAttribute("aria-label", "Open the notebook");
-  const label = document.createElement("span");
-  label.textContent = "Notebook";
-  notebookButton.append(...logos.jupyterLogo(document), label);
-  notebookButton.addEventListener("click", () => openNotebook());
-  host.style.setProperty("--portal-jupyter-logo-light", `url("${logos.JUPYTER_LOGO}")`);
-  host.style.setProperty("--portal-jupyter-logo-dark", `url("${logos.JUPYTER_LOGO_DARK}")`);
+  const notebookButton = config.app.notebook && document.createElement("button");
+  if (notebookButton) labelNotebookButton(host, notebookButton, logos);
 
   const handle = mountDatasetTree(host, {
     source: createS3Source(store),
     toolbarExtras: [notebookButton, expand].filter(Boolean),
     accessExamples: (node) => recipes.recipeAccessExamples(node, { store, digests, runnable, recipes: TREE_RECIPES }),
-    python: { enabled: true, onTry: (event) => void block.tryPython(event).catch(() => undefined) },
-    onOpenNotebook: (node) => openNotebook({ dataset: node.id }),
-    onInspect: (node) => openInspector(node.inspect),
+    ...(python && { python: { enabled: true, onTry: (event) => void block.tryPython(event).catch(() => undefined) } }),
+    ...(openStore.notebook && { onOpenNotebook: (node) => openNotebook({ dataset: node.id }) }),
+    ...(openStore.inspector && { onInspect: (node) => openInspector(node.inspect) }),
     labels: { emptyBadge: "no data yet", inspect: "View metadata" },
     status: { tone: "live", label: "LIVE", code: store.endpoint },
   });
-  // Built by the crawl workflow (catalogue/bin/waterpark-search-index) on the catalogues branch.
-  Promise.all([import("@freva-org/dataset-tree/search-index"), fetch(SEARCH_INDEX)])
-    .then(async ([{ parseDatasetTreeSearchIndexV1 }, response]) => response.ok && handle.setSearchIndex(parseDatasetTreeSearchIndexV1(await response.json())))
-    .catch(report("search index"));
-  host.querySelector('[data-dt-action="collapse-all"]')?.before(notebookButton);
+  if (config.searchIndex) {
+    Promise.all([import("@freva-org/dataset-tree/search-index"), fetch(absolute(config.searchIndex))])
+      .then(async ([{ parseDatasetTreeSearchIndexV1 }, response]) => response.ok && handle.setSearchIndex(parseDatasetTreeSearchIndexV1(await response.json())))
+      .catch(report("search index"));
+  }
+  if (notebookButton) host.querySelector('[data-dt-action="collapse-all"]')?.before(notebookButton);
   if (expand) settleBlockBar(panel);
   wireMaximizeControls(document, { mountLayer });
-  const stopVisualise = addVisualise(host, store.endpoint);
+  const stopVisualise = openStore.globe && openStore.inspector ? addVisualise(host, store.endpoint) : () => undefined;
   onDiscard(() => {
     stopVisualise();
     handle.destroy();
@@ -240,6 +249,43 @@ async function preparePlayground() {
   ]);
   await mountRunnableCode();
   preparePythonPlayground(loadLocalChunks);
+}
+
+/** The default export of a settings file of the site; nothing if there is none. */
+async function siteSettings(path) {
+  if (!path) return {};
+  const module = await import(/* @vite-ignore */ siteUrl(path)).catch((error) => (report(path)(error), {}));
+  return module.default ?? module.config ?? {};
+}
+
+/** A static catalogue is a file, a STAC API a folder: relative links in it need the slash at the end. */
+function catalogueUrl(url) {
+  const href = absolute(url);
+  return /\.json$|\/$|\?/.test(href) ? href : `${href}/`;
+}
+
+/** Options of the STAC Browser that suit every site; its settings file can replace them. */
+function stacDefaults(catalogUrl) {
+  const plain = (url) => String(url || "").split("?")[0].replace(/\/+$/, "");
+  return {
+    catalogTitle: "STAC Browser",
+    // The previews are pictures for the cards, not maps of the bounding box.
+    displayPreview: false,
+    displayPreviewsForChildren: false,
+    allowedBasemapOrigins: ["https://tile.openstreetmap.org"],
+    // One address for the root, so that "up" leads to "/" and not to "/external/...".
+    preprocessSTAC(stac) {
+      for (const link of Array.isArray(stac.links) ? stac.links : []) {
+        if (typeof link?.href !== "string") continue;
+        try {
+          if (plain(new URL(link.href, catalogUrl).href) === plain(catalogUrl)) link.href = catalogUrl;
+        } catch {
+          // Not an address: leave it.
+        }
+      }
+      return stac;
+    },
+  };
 }
 
 async function mountStac(mount) {
@@ -264,11 +310,11 @@ async function mountStac(mount) {
     document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: siteUrl(style) }));
   }
   try {
-    const settings = await import(/* @vite-ignore */ siteUrl(config.settings.stac)).catch(() => ({}));
-    window.STAC_BROWSER_CONFIG = { ...(settings.default ?? {}), pathPrefix: new URL(".", window.location.href).pathname, historyMode: "hash" };
+    const catalogUrl = catalogueUrl(config.catalogue.url);
+    window.STAC_BROWSER_CONFIG = { ...stacDefaults(catalogUrl), ...(await siteSettings(config.catalogue.settings)), catalogUrl, pathPrefix: new URL(".", window.location.href).pathname, historyMode: "hash" };
     await import(/* @vite-ignore */ siteUrl(config.app.stac.entry));
     const { addItemActions } = await import("./store-actions.js");
-    onDiscard(addItemActions(mount, window.STAC_BROWSER_CONFIG.catalogUrl, config.tree.endpoint, openStore));
+    if (config.tree) onDiscard(addItemActions(mount, catalogUrl, config.tree.endpoint, openStore));
   } catch (error) {
     mount.append(Object.assign(document.createElement("div"), { className: "waterpark-stac-error", textContent: "The STAC Browser could not be loaded. Please try again later." }));
     report("STAC Browser")(error);
@@ -277,18 +323,16 @@ async function mountStac(mount) {
 
 async function mountDatabrowser(mount) {
   document.body.classList.add("waterpark-databrowser-page");
-  const [widget, settings] = await Promise.all([
-    import("@freva-org/databrowser"),
-    import(/* @vite-ignore */ siteUrl(config.settings.databrowser)).catch(() => ({})),
-  ]);
-  const options = { ...(settings.default ?? settings.config ?? {}) };
+  const [widget, settings] = await Promise.all([import("@freva-org/databrowser"), siteSettings(config.databrowser.settings)]);
+  const options = { ...config.databrowser.options, ...settings };
+  if (options.apiBase) options.apiBase = absolute(options.apiBase);
   options.overlayRoot = document.body.appendChild(Object.assign(document.createElement("div"), { id: "waterpark-databrowser-overlay" }));
   options.theme = { ...(options.theme ?? {}), mode: currentTheme() === "dark" ? "night" : "day" };
   const handle = widget.mountDataBrowser(mount, options);
   const listener = (theme) => handle.setTheme(theme === "dark" ? "night" : "day");
   themeListeners.add(listener);
   const { addResultActions } = await import("./store-actions.js");
-  const stopActions = addResultActions([mount, options.overlayRoot], config.tree.endpoint, openStore);
+  const stopActions = config.tree ? addResultActions([mount, options.overlayRoot], config.tree.endpoint, openStore) : () => undefined;
   onDiscard(() => {
     stopActions();
     themeListeners.delete(listener);
@@ -301,13 +345,13 @@ function start() {
   followSiteTheme();
   if (document.querySelector("[data-portal-copy]")) initCodeCopy();
   if (!config) return;
-  import("@freva-org/browser-python/ui/notebook").then((m) => m.initNotebookLinks(siteUrl(config.app.notebook.lab))).catch(report("notebook"));
-  const trees = Promise.all([...document.querySelectorAll("[data-wp-dataset-tree]")].map((host) => mountTree(host).catch(report("dataset tree"))));
-  if (document.querySelector("[data-portal-python-playground], [data-wp-dataset-tree]")) trees.then(preparePlayground).catch(report("Python"));
+  if (config.app.notebook) import("@freva-org/browser-python/ui/notebook").then((m) => m.initNotebookLinks(siteUrl(config.app.notebook.lab))).catch(report("notebook"));
+  const trees = Promise.all(!config.tree ? [] : [...document.querySelectorAll("[data-wp-dataset-tree]")].map((host) => mountTree(host).catch(report("dataset tree"))));
+  if (config.playground && document.querySelector("[data-portal-python-playground], [data-wp-dataset-tree]")) trees.then(preparePlayground).catch(report("Python"));
   const stac = document.getElementById("stac-browser-mount");
-  if (stac) mountStac(stac);
+  if (stac && config.catalogue) mountStac(stac);
   const databrowser = document.getElementById("databrowser-mount");
-  if (databrowser) mountDatabrowser(databrowser).catch(report("Data Browser"));
+  if (databrowser && config.databrowser) mountDatabrowser(databrowser).catch(report("Data Browser"));
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });

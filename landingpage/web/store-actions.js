@@ -6,7 +6,7 @@
 // are added as rows and pages render. They are placed by the class names of
 // the pinned versions; if an update renames those, the buttons disappear and
 // nothing else breaks.
-import { globeTarget, itemPlace, metadataUrl, parseStore } from "./stores.js";
+import { globeTarget, isItemPath, itemPlace, metadataUrl, parseStore } from "./stores.js";
 
 const ICONS = {
   metadata: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -30,19 +30,17 @@ function button(icon, label, title, run) {
   return element;
 }
 
-/** The three buttons: metadata of `inspect`, globe of `show`, notebook of the store. */
+/** Buttons for what `open` can do: metadata of `inspect`, globe of `show`, notebook of the store. */
 function actions({ inspect, show, className }, open) {
   const bar = document.createElement("div");
   bar.className = `wp-actions ${className}`;
   const name = (place) => (place.group ? `${place.name} ${place.group}` : place.name);
-  bar.append(
-    button("metadata", "View metadata", `View metadata of ${name(inspect)}`, async () => open.inspector(await metadataUrl(inspect))),
-    button("globe", "Visualise", `Visualise ${name(show)} on a 3D globe`, (element) => {
-      // Opened before the address is known, so that the click gets an answer at once.
-      open.globe(globeTarget(show), name(show), element);
-    }),
-    button("notebook", "Notebook", `Open ${inspect.name} in a notebook`, () => open.notebook({ dataset: inspect.dataset })),
-  );
+  if (open.inspector) bar.append(button("metadata", "View metadata", `View metadata of ${name(inspect)}`, async () => open.inspector(await metadataUrl(inspect))));
+  if (open.globe) {
+    // Opened before the address is known, so that the click gets an answer at once.
+    bar.append(button("globe", "Visualise", `Visualise ${name(show)} on a 3D globe`, (element) => open.globe(globeTarget(show), name(show), element)));
+  }
+  if (open.notebook) bar.append(button("notebook", "Notebook", `Open ${inspect.name} in a notebook`, () => open.notebook({ dataset: inspect.dataset })));
   return bar;
 }
 
@@ -91,7 +89,7 @@ export function addItemActions(host, catalogUrl, endpoint, open) {
     const old = host.querySelector(".wp-actions--item");
     if (old && old.dataset.path !== path) old.remove();
     // An address like #/external/... is somebody else's catalogue.
-    if (!path.endsWith(".json") || path.startsWith("external/") || !host.querySelector(".item .right")) return;
+    if (!isItemPath(path) || path.startsWith("external/") || !host.querySelector(".item .right")) return;
     const place = await load(path);
     const column = host.querySelector(".item .right");
     if (!place || !column || current() !== path || column.querySelector(".wp-actions--item")) return;
