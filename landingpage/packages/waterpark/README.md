@@ -137,3 +137,27 @@ The package is a workspace of `landingpage/`, and the DKRZ site is its first
 user. `npm run prebuild-web -w @freva-org/waterpark` bundles the page script and
 the STAC Browser into `prebuilt/`; `npm pack` and `npm publish` do it by
 themselves.
+
+`scripts/test-template.sh` packs it and builds [`template/`](../../../template)
+with the result. CI does the same.
+
+### Release
+
+1. Set the new version in `packages/waterpark/package.json`,
+   `landingpage/package.json` and `template/package.json`, run `npm install` in
+   `landingpage/`, and note what changed in [`CHANGELOG.md`](CHANGELOG.md).
+2. Once that is on `main`, push the tag `waterpark-npm-v<version>`. The workflow
+   `publish-npm.yml` does the rest.
+
+The very first version has to be published by hand, because npm only trusts a
+workflow for a package that exists:
+
+```sh
+cd landingpage
+npm ci
+npm login
+npm publish -w @freva-org/waterpark
+```
+
+Then add the trusted publisher in the settings of the package on npmjs.com:
+GitHub Actions, `freva-org/waterpark`, workflow `publish-npm.yml`.

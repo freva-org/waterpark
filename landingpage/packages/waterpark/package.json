@@ -23,7 +23,7 @@
   },
   "types": "./index.d.ts",
   "bin": { "waterpark": "bin/waterpark.mjs" },
-  "files": ["index.mjs", "index.d.ts", "bin", "integrations/config.mjs", "integrations/freva.mjs", "scripts/buckets.mjs", "scripts/prepare.mjs", "src", "web/recipes.js", "prebuilt"],
+  "files": ["CHANGELOG.md", "index.mjs", "index.d.ts", "bin", "integrations/config.mjs", "integrations/freva.mjs", "scripts/buckets.mjs", "scripts/prepare.mjs", "src", "web/recipes.js", "prebuilt"],
   "publishConfig": { "access": "public" },
   "scripts": {
     "prebuild-web": "node scripts/prebuild.mjs",

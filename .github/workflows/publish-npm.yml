@@ -1,0 +1,43 @@
+name: Publish npm package
+
+# Publishes @freva-org/waterpark to npmjs.com when a tag waterpark-npm-v<version>
+# is pushed. There is no token: npm trusts this workflow (package settings on
+# npmjs.com > Trusted publisher > GitHub Actions, repository
+# freva-org/waterpark, workflow publish-npm.yml). npm allows that only for a
+# package that exists, so the first version is published by hand, see
+# landingpage/packages/waterpark/README.md#release.
+
+on:
+  push:
+    tags: ["waterpark-npm-v*"]
+
+permissions:
+  contents: read
+  id-token: write # to prove to npm which workflow this is
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: landingpage
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - name: The tag is the version of the package
+        run: |
+          version="$(node -p 'require("./packages/waterpark/package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "waterpark-npm-v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME, but package.json has $version"
+            exit 1
+          fi
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: packages/waterpark/scripts/test-template.sh
+      - run: npm publish -w @freva-org/waterpark

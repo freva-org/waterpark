@@ -1,0 +1,15 @@
+---
+title: About the data
+description: Who runs this hub, and how to open the data.
+---
+
+Write here who runs this hub, where the data comes from and how to cite it.
+Every file in `src/content/docs/` is a page, in Markdown or MDX.
+
+## Open a dataset
+
+```python
+import xarray as xr
+
+ds = xr.open_dataset("https://s3.example.org/bucket/dataset.zarr", engine="zarr")
+```

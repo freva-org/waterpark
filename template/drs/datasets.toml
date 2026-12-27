@@ -1,0 +1,20 @@
+# The datasets of your catalogue. One section becomes a collection in the STAC
+# Browser, and every .zarr folder below root_path an item in it.
+# https://github.com/freva-org/waterpark/tree/main/actions/catalogue#describe-your-datasets
+
+[cmorph]                             # CHANGE ME
+root_path = "s3://observations/atmos/gridded/satellite/noaa-cpc/cmorph"
+drs_format = "zarr"                  # the dialect in dialect.toml
+fs_type = "s3"
+
+[cmorph.storage_options]
+endpoint_url = "https://s3.waterpark.dkrz.de"
+anon = true
+
+[cmorph.stac]
+title = "CMORPH"
+description = "Precipitation from satellites, every 30 minutes, between 60S and 60N."
+picture = "cmorph.webp"              # next to this file, or https://
+docs = "https://www.ncei.noaa.gov/products/climate-data-records/precipitation-cmorph"
+keywords = ["precipitation", "satellite"]
+providers = [{ name = "NOAA CPC", roles = ["producer"] }]

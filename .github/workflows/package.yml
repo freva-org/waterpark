@@ -1,0 +1,51 @@
+name: Package
+
+# Tests @freva-org/waterpark the way others use it: packed as npm would
+# publish it, installed into the template, which has a brand of its own, and
+# built at the root, in a subfolder, and with nothing but a title.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "landingpage/packages/**"
+      - "landingpage/package-lock.json"
+      - "template/**"
+      - ".github/workflows/package.yml"
+  pull_request:
+    paths:
+      - "landingpage/packages/**"
+      - "landingpage/package-lock.json"
+      - "template/**"
+      - ".github/workflows/package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: landingpage
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: landingpage/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: packages/waterpark/scripts/test-template.sh "$RUNNER_TEMP/builds"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: template-site
+          path: ${{ runner.temp }}/builds/root
+          retention-days: 7
