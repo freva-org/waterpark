@@ -1,7 +1,7 @@
 # Development image for the Waterpark landing page.
 #
 # Serves the Astro Starlight site with live reload. The Freva parts are
-# whatever `just site::prepare` left in .prepared/; without them the site
+# whatever `just site::prepare` left in the checkout; without them the site
 # still serves, with plain code blocks and the widget pages' fallback text.
 
 FROM docker.io/library/node:24-slim

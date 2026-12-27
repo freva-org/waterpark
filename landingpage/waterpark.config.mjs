@@ -1,5 +1,6 @@
 // Everything that makes this site the Waterpark at DKRZ, apart from its pages.
-// The options are explained in integrations/config.mjs.
+// The options are explained in packages/waterpark/README.md.
+import { nav } from "./src/nav.mjs";
 
 const FREVA = "https://freva.dkrz.de";
 const CATALOGUES = "https://raw.githubusercontent.com/freva-org/waterpark/catalogues";
@@ -29,6 +30,12 @@ export default {
     // The second one is written by scripts/build_examples.py --notebooks.
     seeds: ["notebooks", ".cache/notebooks"],
     icon: "assets/icons/tree.svg",
+  },
+
+  starlight: {
+    sidebar: nav,
+    head: [{ tag: "link", attrs: { rel: "apple-touch-icon", href: "/assets/apple-touch-icon.png" } }],
+    customCss: ["./src/styles/providers.css"],
   },
 
   staticDirs: {

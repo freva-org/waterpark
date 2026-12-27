@@ -1,0 +1,68 @@
+{
+  "name": "@freva-org/waterpark",
+  "version": "2612.0.0",
+  "description": "A website for climate data on S3: an Astro integration on top of Starlight, with dataset tree, STAC Browser and Data Browser.",
+  "keywords": ["astro-integration", "withastro", "starlight", "stac", "zarr", "s3", "climate"],
+  "license": "BSD-3-Clause",
+  "homepage": "https://github.com/freva-org/waterpark/tree/main/landingpage/packages/waterpark#readme",
+  "bugs": "https://github.com/freva-org/waterpark/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/freva-org/waterpark.git",
+    "directory": "landingpage/packages/waterpark"
+  },
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.mjs" },
+    "./components": "./src/components/index.ts",
+    "./components/*": "./src/components/*",
+    "./styles/*": "./src/styles/*",
+    "./virtual": { "types": "./src/virtual.d.ts" },
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "bin": { "waterpark": "bin/waterpark.mjs" },
+  "files": ["index.mjs", "index.d.ts", "bin", "integrations/config.mjs", "integrations/freva.mjs", "scripts/buckets.mjs", "scripts/prepare.mjs", "src", "web/recipes.js", "prebuilt"],
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "prebuild-web": "node scripts/prebuild.mjs",
+    "prepack": "node scripts/prebuild.mjs",
+    "test": "node --test integrations/*.test.mjs web/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@astrojs/starlight": ">=0.42.7 <0.43",
+    "@freva-org/browser-python": "2610.1.0",
+    "@freva-org/jupyterlite-freva-data": "2610.3.0",
+    "@freva-org/jupyterlite-freva-kernel": "2610.2.0",
+    "astro": "^7.4.4"
+  },
+  "peerDependenciesMeta": {
+    "@freva-org/browser-python": { "optional": true },
+    "@freva-org/jupyterlite-freva-data": { "optional": true },
+    "@freva-org/jupyterlite-freva-kernel": { "optional": true }
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.5",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "astro-mermaid": "^2.2.0",
+    "katex": "^0.19.1",
+    "mermaid": "^11.17.2",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "shiki": "^4.5.0",
+    "smol-toml": "^1.9.1",
+    "starlight-links-validator": "^0.27.0"
+  },
+  "devDependencies": {
+    "@freva-org/browser-python": "2610.1.0",
+    "@freva-org/data-inspector": "2610.1.0",
+    "@freva-org/databrowser": "2610.0.0",
+    "@freva-org/dataset-tree": "2610.2.0",
+    "@freva-org/freva-client-terminal": "2610.0.0",
+    "esbuild": "0.28.2",
+    "postcss": "8.5.30",
+    "postcss-prefix-selector": "2.2.1"
+  }
+}

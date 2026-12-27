@@ -11,8 +11,8 @@
 /landingpage/dist/
 /landingpage/.astro/
 
-# The Freva parts, built by scripts/prebuild.mjs and scripts/prepare.mjs.
-/landingpage/prebuilt/
+# The Freva parts, built by landingpage/packages/waterpark/scripts/.
+/landingpage/packages/waterpark/prebuilt/
 /landingpage/.prepared/
 /landingpage/.python-wheels/
 

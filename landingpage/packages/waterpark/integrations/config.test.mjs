@@ -25,9 +25,9 @@ test("buckets switch the tree on", () => {
 });
 
 test("every mistake is reported at once", () => {
-  const wrong = { titel: "Hub", buckets, catalogue: { url: "catalog.json" }, features: { notebook: true, tre: true } };
+  const wrong = { titleX: "Hub", buckets, catalogue: { url: "catalog.json" }, features: { notebook: true, treeX: true } };
   assert.throws(() => resolveConfig(wrong, root), (error) => {
-    for (const text of ['"titel"', "title is missing", "buckets need s3", "catalogue.url", '"features.tre"', "needs features.python"]) {
+    for (const text of ['"titleX"', "title is missing", "buckets need s3", "catalogue.url", '"features.treeX"', "needs features.python"]) {
       assert.ok(error.message.includes(text), text);
     }
     return true;

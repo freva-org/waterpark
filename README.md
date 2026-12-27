@@ -16,7 +16,8 @@ pages are shared between the two sites; see [Shared pages](#shared-pages).
 
 | | |
 |---|---|
-| `landingpage/` | the site: pages, components, theme, build tooling |
+| `landingpage/` | the site of DKRZ: its pages, content and options |
+| `landingpage/packages/waterpark/` | [`@freva-org/waterpark`](landingpage/packages/waterpark/README.md), the npm package it is built with: components, theme, integration |
 | `catalogue/` | the tools that crawl the stores and build the catalogues, and the product texts |
 | `.dev/` | development stack: compose file, proxy config, secrets |
 | `justfile` | entry point for everything below; `just` lists every recipe |
@@ -139,7 +140,7 @@ container is serving.
   `ERROR`, which hides every "verification sent" and "address rejected"
   line. The stack sets `VERBOSITY=2` (INFO); `3` is DEBUG.
 - **No Python, notebook, tree, STAC or Data Browser.** Those come from
-  `landingpage/prebuilt/` and `landingpage/.prepared/`: run
+  `landingpage/packages/waterpark/prebuilt/` and `landingpage/.prepared/`: run
   `just site::prepare` (Node 22.23.4 or newer),
   then rebuild or restart the docs service.
 
@@ -216,11 +217,11 @@ the `.gitignore` it leaves in `src/content/docs/`.
 
 The landing page is `src/content/docs/index.mdx`. The title, the S3 endpoint,
 the catalogue and which features the site has are in
-`landingpage/waterpark.config.mjs`; `landingpage/integrations/config.mjs`
-explains the options. The colours and type are
-in `src/styles/theme.css`, and the Freva widgets (dataset tree, Data
+`landingpage/waterpark.config.mjs`; the README of the package explains the
+options. The colours and type are
+in the package's `src/styles/theme.css`, and the Freva widgets (dataset tree, Data
 Browser, STAC Browser, runnable code, notebook links) are wired in by
-`landingpage/integrations/freva.mjs`.
+the package's `integrations/freva.mjs`.
 
 ### Dataset listing
 

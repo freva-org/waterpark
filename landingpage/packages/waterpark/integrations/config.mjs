@@ -27,6 +27,7 @@
  *                  folders with .ipynb files, `start` is the one that opens.
  *
  *   starlight      further options of Starlight: sidebar, customCss, social, ...
+ *   markdown       further options of the Markdown processor: remarkPlugins, ...
  *   staticDirs     { address: folder } to serve besides public/
  *   links          { exclude }: addresses the link checker must not check
  *
@@ -42,7 +43,7 @@ const FEATURES = {
   tree: true, // the dataset tree (needs `s3` and `buckets`)
   inspector: true, // "View metadata"
   globe: true, // "Visualise", on gridlook.pages.dev
-  python: false, // runnable code blocks; needs the prepare step
+  python: false, // runnable code blocks; needs `waterpark prepare`
   notebook: false, // JupyterLite; needs `python`
   newsletter: false, // needs listmonk behind /api/newsletter/
   announcements: false, // needs a JSON file behind /api/announcements
@@ -62,7 +63,7 @@ const PYTHON = {
 const OPTIONS = {
   title: "string", description: "string", logo: ["string", "object"], favicon: "string", support: "string",
   s3: "object", buckets: ["string", "array"], searchIndex: "string", catalogue: "object", databrowser: "object",
-  features: "object", python: "object", notebook: "object", starlight: "object", staticDirs: "object", links: "object",
+  features: "object", python: "object", notebook: "object", starlight: "object", markdown: "object", staticDirs: "object", links: "object",
 };
 const NESTED = {
   s3: ["endpoint", "style"],
@@ -139,6 +140,7 @@ export function resolveConfig(user, root = process.cwd()) {
     python: { ...PYTHON, ...given.python },
     notebook: { title: given.title, seeds: ["notebooks"], ...given.notebook },
     starlight: given.starlight ?? {},
+    markdown: given.markdown ?? {},
     staticDirs: given.staticDirs ?? {},
     links: { exclude: given.links?.exclude ?? [] },
   };
