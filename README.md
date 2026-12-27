@@ -19,6 +19,7 @@ pages are shared between the two sites; see [Shared pages](#shared-pages).
 | `landingpage/` | the site of DKRZ: its pages, content and options |
 | `landingpage/packages/waterpark/` | [`@freva-org/waterpark`](landingpage/packages/waterpark/README.md), the npm package it is built with: components, theme, integration |
 | `catalogue/` | the tools that crawl the stores and build the catalogues, and the product texts |
+| [`actions/catalogue/`](actions/catalogue/README.md) | a GitHub action for other hubs: crawls Zarr stores and writes a static STAC catalogue |
 | `.dev/` | development stack: compose file, proxy config, secrets |
 | `justfile` | entry point for everything below; `just` lists every recipe |
 
@@ -239,7 +240,7 @@ itself still lists them.
 
 ## Continuous integration
 
-Seven workflows, all with `workflow_dispatch` so they can be run by hand
+These workflows, all with `workflow_dispatch` so they can be run by hand
 from the Actions tab.
 
 | workflow | runs on | what it does |
@@ -248,6 +249,7 @@ from the Actions tab.
 | `smoke` | changes to either, or to `dev/` | brings up the compose stack and runs the `stack`-marked tests |
 | `crawl` | twice a day; dry run on changes to it | crawls every bucket of s3.waterpark.dkrz.de but those in `catalogue/excluded-buckets.txt` and commits intake and STAC catalogues, the dataset tree's search index and copies of the settings to the `catalogues` branch. Uses the secrets `WATERPARK_S3_KEY`/`WATERPARK_S3_SECRET` only to list the buckets |
 | `catalogue-tools` | changes to `catalogue/bin/`, `catalogue/tests/` or the configs | unit tests of the tools the crawl runs |
+| `catalogue-action` | changes to `actions/catalogue/` | tests the action for other hubs |
 | `previews` | changes to `landingpage/scripts/build_previews.py`, or on demand | draws the pictures of the buckets, and of products without a recipe, from the data on S3 |
 | `sync-shared` | weekly, or on demand | re-pins the shared pages and opens a pull request |
 | `gallery` | changes under `landingpage/examples/`, weekly | runs the examples against S3 and opens a pull request with the refreshed figures |

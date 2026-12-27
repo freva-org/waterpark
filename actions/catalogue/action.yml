@@ -1,0 +1,70 @@
+name: Waterpark catalogue
+description: Crawl Zarr stores with metadata-crawler and write a static STAC catalogue of them.
+
+inputs:
+  config:
+    description: >-
+      DRS configs, one per line: files, folders, globs or https:// addresses.
+      Only use addresses you trust: a DRS config can run Python code.
+    required: true
+  title:
+    description: Title of the catalogue.
+    default: Data catalogue
+  description:
+    description: One or two sentences about it.
+    default: ""
+  out:
+    description: Folder to write the catalogue to. It is replaced.
+    default: catalogue
+  branch:
+    description: >-
+      Also commit the catalogue to this branch, as stac/. Needs the permission
+      `contents: write`. Leave it out to only write the folder.
+    default: ""
+  token:
+    description: Token for the commit.
+    default: ${{ github.token }}
+
+outputs:
+  url:
+    description: Address of the catalogue on the branch, for `catalogue.url` of the website.
+    value: ${{ steps.publish.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+
+    - name: Install metadata-crawler and the zarr-stac plugin
+      shell: bash
+      run: |
+        python -m venv "$RUNNER_TEMP/waterpark-catalogue"
+        "$RUNNER_TEMP/waterpark-catalogue/bin/pip" install --quiet "$GITHUB_ACTION_PATH"
+
+    - name: Crawl and write the catalogue
+      shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+        TITLE: ${{ inputs.title }}
+        DESCRIPTION: ${{ inputs.description }}
+        OUT: ${{ inputs.out }}
+      run: |
+        configs=()
+        while read -r line; do
+          if [ -n "$line" ]; then configs+=("$line"); fi
+        done <<< "$CONFIG"
+        "$RUNNER_TEMP/waterpark-catalogue/bin/waterpark-catalogue" \
+          --title "$TITLE" --description "$DESCRIPTION" --out "$OUT" -- "${configs[@]}"
+
+    - name: Commit it to the branch, if it changed
+      id: publish
+      if: inputs.branch != ''
+      shell: bash
+      env:
+        OUT: ${{ inputs.out }}
+        BRANCH: ${{ inputs.branch }}
+        TOKEN: ${{ inputs.token }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: bash "$GITHUB_ACTION_PATH/publish.sh"

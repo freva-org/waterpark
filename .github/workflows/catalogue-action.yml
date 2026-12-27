@@ -1,0 +1,68 @@
+name: Catalogue action
+
+# Tests actions/catalogue: the plugin on its own, and the action the way
+# others use it, on a store made here.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "actions/catalogue/**"
+      - ".github/workflows/catalogue-action.yml"
+  pull_request:
+    paths:
+      - "actions/catalogue/**"
+      - ".github/workflows/catalogue-action.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogue-action-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: actions/catalogue
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: actions/catalogue/pyproject.toml
+      - run: python -m pip install -e ".[tests]"
+      - run: python -m pytest -ra
+
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Make a store
+        run: |
+          python -m pip install --quiet xarray zarr
+          python - <<'EOF'
+          import numpy as np
+          import xarray as xr
+
+          time = np.arange("2020-01-01", "2020-01-04", dtype="datetime64[D]").astype("datetime64[ns]")
+          xr.Dataset({"tas": (("time", "cell"), np.zeros((3, 12), "f4"))}, {"time": time}).to_zarr("/tmp/data/demo.zarr")
+          EOF
+          mkdir drs
+          cp actions/catalogue/example/zarr.toml drs/
+          printf '[demo]\nroot_path = "/tmp/data"\ndrs_format = "zarr"\n[demo.stac]\ntitle = "Demo"\n' > drs/demo.toml
+      - uses: ./actions/catalogue
+        with:
+          title: Test
+          config: |
+            drs/*.toml
+      - run: jq -e '.title == "Demo"' catalogue/demo/collection.json

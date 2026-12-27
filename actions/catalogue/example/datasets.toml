@@ -1,0 +1,22 @@
+# One section for each dataset. It becomes a collection in the STAC Browser,
+# and every Zarr store below root_path an item in it.
+
+[demo]
+root_path = "s3://demo/rain"
+drs_format = "zarr"
+fs_type = "s3"
+
+[demo.storage_options]
+endpoint_url = "https://s3.example.org"
+anon = true
+
+# What the catalogue says about it. Everything is optional: without it, the attributes of the
+# stores are used (title, summary or description, license, institution, doi).
+[demo.stac]
+title = "Demo rain"
+description = "Rain made up for this example."
+picture = "demo.webp"                # next to this file, or https://
+license = "CC-BY-4.0"
+docs = "https://example.org/rain"
+keywords = ["precipitation"]
+providers = [{ name = "Example Institute", url = "https://example.org", roles = ["producer"] }]
