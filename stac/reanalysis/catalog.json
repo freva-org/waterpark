@@ -20,6 +20,12 @@
     },
     {
       "rel": "child",
+      "href": "./barra2/collection.json",
+      "type": "application/json",
+      "title": "barra2"
+    },
+    {
+      "rel": "child",
       "href": "./era5/collection.json",
       "type": "application/json",
       "title": "ERA5"

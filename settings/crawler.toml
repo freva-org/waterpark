@@ -3,6 +3,18 @@
 # Anonymous read through the routed public endpoint: the first part of
 # each root_path is the store kind, not a real bucket.
 
+[barra-r2-v1]
+root_path = "s3://reanalysis/atmos/bom/barra2"
+drs_format = "waterpark"
+fs_type = "s3"
+[barra-r2-v1.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[barra-r2-v1.defaults]
+data_type = "reanalysis"
+product = "barra2"
+realm = "atmos"
+
 [ceres-syn1deg-ed4b]
 root_path = "s3://observations/atmos/gridded/satellite/nasa-larc/ceres"
 drs_format = "waterpark"
@@ -71,8 +83,20 @@ data_type = "observations"
 product = "gpm-imerg"
 realm = "atmos"
 
+[icon-dream-eu-v1]
+root_path = "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-eu-v1-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[icon-dream-eu-v1.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[icon-dream-eu-v1.defaults]
+data_type = "reanalysis"
+product = "icon-dream"
+realm = "atmos"
+
 [icon-dream-global-v1]
-root_path = "s3://reanalysis/atmos/dwd/icon-dream"
+root_path = "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-global-v1-wp1.zarr"
 drs_format = "waterpark"
 fs_type = "s3"
 [icon-dream-global-v1.storage_options]

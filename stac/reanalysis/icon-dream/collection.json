@@ -45,26 +45,40 @@
       "v1"
     ],
     "model": [
+      "ICON-DREAM-EU",
       "ICON-DREAM-Global"
     ],
     "variables": [
+      "clt",
       "evspsbl",
+      "hussfc",
+      "orog",
       "pr",
+      "ps",
+      "psl",
       "rsds",
       "rsdsdif",
       "rsdsdir",
+      "sfcWind",
+      "sftlf",
+      "tas",
       "tasmax",
       "tasmin",
+      "tdps",
+      "uas",
+      "vas",
       "wsgsmax"
     ],
     "time_frequency": [
       "1hr",
-      "day"
+      "day",
+      "fx"
     ],
     "time_aggregation": [
       "max",
       "mean",
-      "min"
+      "min",
+      "point"
     ],
     "version": [
       "wp1"
@@ -79,7 +93,8 @@
       6,
       7,
       8,
-      9
+      9,
+      10
     ]
   },
   "links": [
@@ -106,6 +121,12 @@
       "href": "./card.webp",
       "type": "image/webp",
       "title": "ICON-DREAM"
+    },
+    {
+      "rel": "item",
+      "href": "./icon-dream-eu-v1-wp1/icon-dream-eu-v1-wp1.json",
+      "type": "application/geo+json",
+      "title": "icon-dream-eu-v1-wp1"
     },
     {
       "rel": "item",
