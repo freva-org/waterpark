@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: freva-org/waterpark/actions/catalogue@main
+      - uses: freva-org/waterpark/actions/catalogue@catalogue-v1
         with:
           title: My data hub
           config: |
@@ -42,6 +42,10 @@ jobs:
 | `branch` | none | also commit it to this branch, as `stac/`, if it changed |
 | `token` | the token of the job | for the commit |
 
+`@catalogue-v1` gets fixes and new features, but nothing that breaks your
+workflow. For a version that never changes, use a full one such as
+`@catalogue-v1.0.0`.
+
 The output `url` is the address of the catalogue on the branch, for
 `catalogue.url` of the website. Without `branch`, nothing is committed: do with
 the folder what you like. If the crawl fails or finds nothing, the last
@@ -56,7 +60,7 @@ To use configs of another repository, check it out into a folder first
 ## Anywhere else
 
 ```sh
-pip install "mdc-zarr-stac @ git+https://github.com/freva-org/waterpark#subdirectory=actions/catalogue"
+pip install "mdc-zarr-stac @ git+https://github.com/freva-org/waterpark@catalogue-v1#subdirectory=actions/catalogue"
 waterpark-catalogue drs/ --title "My data hub" --out catalogue
 ```
 
@@ -134,3 +138,20 @@ Credentials from `storage_options` never get into the catalogue.
 pip install -e ".[tests]"
 pytest
 ```
+
+### Release
+
+There is nothing to publish: GitHub takes the action from this repository, at
+the tag that a workflow names. Once a change is on `main` and its CI has passed:
+
+```sh
+git switch main && git pull
+git tag catalogue-v1.0.1         # new, never moved afterwards
+git tag -f catalogue-v1          # what people use: moves to it
+git push origin catalogue-v1.0.1
+git push -f origin catalogue-v1
+```
+
+A change that breaks workflows or DRS configs of others, such as a renamed input
+or field, starts `catalogue-v2` instead, and `catalogue-v1` stays where it is.
+Then change the version in this file and in `template/`, too.
