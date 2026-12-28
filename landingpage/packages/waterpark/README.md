@@ -83,6 +83,7 @@ not: Astro's `base` is added for you.
 | `searchIndex` | address of a search index for the tree |
 | `catalogue` | `{ url, settings }`: a static `catalog.json` or a STAC API |
 | `databrowser` | options of Freva's Data Browser, at least `{ apiBase }`; or `{ settings }` |
+| `announcements` | `{ url }`, the JSON file with the notices above the header. Default: `/api/announcements` on the server of the site |
 | `features` | see below |
 | `python`, `notebook` | see [Python](#python-in-the-browser) |
 | `starlight` | further options of Starlight: `sidebar`, `social`, `customCss`, `components`, ... |
@@ -102,7 +103,7 @@ need code. A mistake in the options stops the build and is named in the error.
 | `python` | off | `waterpark prepare` |
 | `notebook` | off | `python` |
 | `newsletter` | off | listmonk behind `/api/newsletter/`, a page at `/newsletter/` |
-| `announcements` | off | a JSON file behind `/api/announcements` |
+| `announcements` | on with `announcements` | else a JSON file behind `/api/announcements` |
 
 ### Your storage must allow the website (CORS)
 

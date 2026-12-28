@@ -56,7 +56,12 @@ const links = actions.filter((a) => a.variant === "minimal");
       image && "html" in image ? (
         <Fragment set:html={image.html} />
       ) : pictures.length ? (
-        pictures.map((picture) => <Image {...picture} alt={image?.alt ?? ""} width={960} loading="eager" />)
+        pictures.map(({ src, class: only }) => (
+          // The class is on an element of its own: <Image> does not pass it on.
+          <div class:list={[only]}>
+            <Image src={src} alt={image?.alt ?? ""} width={960} loading="eager" />
+          </div>
+        ))
       ) : (
         <HealpixGlobe />
       )

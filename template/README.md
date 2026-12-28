@@ -35,6 +35,16 @@ can make one from your Zarr stores:
 
 You do not need this workflow; delete it and `drs/` if you have a catalogue.
 
+## Announcements
+
+To show a notice above the header, for example for a maintenance window:
+
+1. Once: switch `announcements` on in `waterpark.config.mjs`.
+2. Start the workflow *Announcement* and fill in the form. Without a text, it
+   removes the notice.
+
+The repository has to be public for this.
+
 ## On your computer
 
 Needs [Node](https://nodejs.org) 22.23.4 or newer.
@@ -49,4 +59,6 @@ Commit the `package-lock.json` that `npm install` writes, so that every build
 uses the same versions.
 
 `dist/` is plain files: any web server can host it. Set `site` and `base` in
-`astro.config.mjs` for that. The build fails if a link leads nowhere.
+`astro.config.mjs` for that, or let the workflow *Site* write the site to a
+branch that the server fetches: see the comments in
+`.github/workflows/site.yml`. The build fails if a link leads nowhere.

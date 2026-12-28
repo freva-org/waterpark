@@ -1,9 +1,14 @@
 name: Site
 
-# Builds the site, and publishes it to GitHub Pages from main. Switch Pages on
-# first: Settings > Pages > Source: GitHub Actions.
-# To host it elsewhere, remove the job `pages` and copy the folder dist/ to
-# your server instead.
+# Builds the site and publishes it from main, in one of two ways:
+#
+# - On GitHub Pages. Switch Pages on first: Settings > Pages > Source: GitHub
+#   Actions.
+# - On your own server. Set the variable SITE_URL (Settings > Secrets and
+#   variables > Actions > Variables) to its address, such as
+#   https://hub.example.org. The finished site is then written to the branch
+#   gh-pages, for the server to fetch, and GitHub Pages is not used.
+#   https://github.com/freva-org/waterpark-template/wiki/Deploy-from-a-branch
 
 on:
   push:
@@ -30,21 +35,27 @@ jobs:
         with:
           node-version: "24"
       - id: pages
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !vars.SITE_URL
         uses: actions/configure-pages@v6
       - run: npm install --no-audit --no-fund
       - run: npm run build
         env:
-          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name != 'pull_request' && !vars.SITE_URL
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - if: github.event_name != 'pull_request' && vars.SITE_URL
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 1
 
   pages:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !vars.SITE_URL
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -55,3 +66,26 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  branch:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to write the branch gh-pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Write the site to the branch gh-pages
+        # Always one commit without history, so that the server has little to
+        # fetch. The index is a new one: main is not touched.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          git --work-tree="$RUNNER_TEMP/site" add --all --force .
+          commit="$(git commit-tree "$(git write-tree)" -m "Site: $GITHUB_SHA")"
+          git push --force origin "$commit:refs/heads/gh-pages"

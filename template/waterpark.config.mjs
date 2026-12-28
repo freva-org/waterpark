@@ -18,6 +18,9 @@ export default {
   // No catalogue: remove this line, src/content/docs/stac-browser.mdx and the links to it.
   catalogue: { url: "https://raw.githubusercontent.com/freva-org/waterpark/catalogues/stac/catalog.json" },
 
+  // Notices above the header, written by .github/workflows/announcement.yml:
+  // announcements: { url: "https://raw.githubusercontent.com/<you>/<repository>/announcements/announcements.json" },
+
   // Only with a Freva server:
   // databrowser: { apiBase: "https://freva.example.org/api/freva-nextgen/databrowser" },
 

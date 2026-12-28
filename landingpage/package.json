@@ -21,7 +21,7 @@
     "@freva-org/browser-python": "2610.1.2",
     "@freva-org/jupyterlite-freva-data": "2610.3.0",
     "@freva-org/jupyterlite-freva-kernel": "2610.2.2",
-    "@freva-org/waterpark": "2612.0.0",
+    "@freva-org/waterpark": "2612.1.0",
     "astro": "7.5.3",
     "sharp": "0.35.6"
   },
