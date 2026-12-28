@@ -65,4 +65,6 @@ jobs:
           title: Test
           config: |
             drs/*.toml
-      - run: jq -e '.title == "Demo"' catalogue/demo/collection.json
+          # Not the default: this repository has a folder catalogue/ of its own.
+          out: test-catalogue
+      - run: jq -e '.title == "Demo"' test-catalogue/demo/collection.json
