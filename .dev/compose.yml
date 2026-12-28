@@ -5,7 +5,7 @@
 #
 #   http://localhost:8000            the site
 #   http://localhost:8000/newsletter/    the signup form, posting to listmonk
-#   http://localhost:8000/lists/     listmonk's admin UI
+#   http://localhost:8000/admin      listmonk's admin UI
 #   http://localhost:8000/mailbox/   mailpit, catches every outgoing mail
 #
 # One published port, as before. The difference from the previous stack is

@@ -28,9 +28,9 @@ default:
     @echo
     @echo "  site     http://localhost:8000"
     @echo "  mailbox  http://localhost:8000/mailbox/  (catches every mail)"
-    @echo "  lists    http://localhost:8000/lists/    (listmonk admin)"
+    @echo "  lists    http://localhost:8000/admin     (listmonk admin)"
     @echo
-    @echo "  No setup needed. Mail is caught, not delivered. Details in README.md."
+    @echo "  No setup needed. Mail is caught, not delivered. Details in CONTRIBUTING.md."
     @echo "  Using podman?  COMPOSE=podman-compose just dev"
 
 # --- the stack --------------------------------------------------------------

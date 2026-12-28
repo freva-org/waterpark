@@ -8,7 +8,12 @@ MDX. The result is a folder of static files that any web server can host.
 
 It is what [waterpark.dkrz.de](https://waterpark.dkrz.de) is built with.
 
-## Set it up
+The quickest start is the template
+[waterpark-template](https://github.com/freva-org/waterpark-template), a complete
+small site, with [guides](https://github.com/freva-org/waterpark-template/wiki)
+for each step.
+
+## Set it up by hand
 
 ```sh
 npm install astro @astrojs/starlight @freva-org/waterpark
@@ -142,42 +147,5 @@ themselves.
 `scripts/test-template.sh` packs it and builds [`template/`](../../../template)
 with the result. CI does the same.
 
-### Release
-
-1. Set the new version in `packages/waterpark/package.json`,
-   `landingpage/package.json` and `template/package.json`, and run `npm install`
-   in `landingpage/`.
-2. Write what changed in [`CHANGELOG.md`](CHANGELOG.md), under `## <version>`.
-   It becomes the text of the GitHub release.
-3. Once that is on `main`, push the tag:
-
-   ```sh
-   git tag waterpark-npm-v<version>
-   git push origin waterpark-npm-v<version>
-   ```
-
-The workflow `publish-npm.yml` tests the package, publishes it and creates the
-GitHub release. To only build and test, start it by hand (Actions > Publish npm
-package > Run workflow).
-
-#### Once, for the first version
-
-npm only trusts a workflow for a package that exists, so somebody has to publish
-the first version by hand:
-
-```sh
-cd landingpage
-npm ci
-npm login
-npm publish -w @freva-org/waterpark
-```
-
-Then set up the workflow:
-
-1. On GitHub: Settings > Environments > New environment `npm`. With "Required
-   reviewers", somebody has to approve every release.
-2. On npmjs.com, in the settings of the package: Trusted publisher > GitHub
-   Actions, with `freva-org`, `waterpark`, `publish-npm.yml` and the environment
-   `npm`.
-3. Push the tag of the first version, too. The workflow sees that it is on npm
-   already and only creates the GitHub release.
+How to release a new version:
+[CONTRIBUTING.md](https://github.com/freva-org/waterpark/blob/main/CONTRIBUTING.md#npm-package).
