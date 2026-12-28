@@ -279,3 +279,8 @@ Podman Quadlet with nginx in front.
 The docs deploy from CI to `gh-pages`, which nginx serves from a shallow
 clone. The branch is always a single commit holding the built site
 (`landingpage/scripts/publish-gh-pages.sh`), so that clone stays small.
+
+## License
+
+The code is under the [BSD 3-Clause License](LICENSE). The datasets have
+licences of their own, named in the catalogue.
