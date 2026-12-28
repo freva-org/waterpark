@@ -1,22 +1,29 @@
 name: Publish npm package
+run-name: Release ${{ github.ref_name }} of the npm package
 
-# Publishes @freva-org/waterpark to npmjs.com when a tag waterpark-npm-v<version>
-# is pushed. There is no token: npm trusts this workflow (package settings on
-# npmjs.com > Trusted publisher > GitHub Actions, repository
-# freva-org/waterpark, workflow publish-npm.yml). npm allows that only for a
-# package that exists, so the first version is published by hand, see
-# landingpage/packages/waterpark/README.md#release.
+# A tag waterpark-npm-v<version> publishes @freva-org/waterpark to npmjs.com
+# and creates a GitHub release with the notes from its CHANGELOG.md. Started by
+# hand, it builds and tests the package but publishes nothing.
+#
+# There is no token: npm trusts this workflow in the environment `npm`. How to
+# set that up, and why the first version is published by hand:
+# landingpage/packages/waterpark/README.md#release
 
 on:
   push:
     tags: ["waterpark-npm-v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write # to prove to npm which workflow this is
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  # Everything that runs code of other packages is here, without any rights.
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -29,15 +36,80 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-          registry-url: https://registry.npmjs.org
-      - name: The tag is the version of the package
+
+      # npm does not allow to use a version number twice, so check first.
+      - name: Tag, package and changelog have the same version
         run: |
           version="$(node -p 'require("./packages/waterpark/package.json").version')"
-          if [ "$GITHUB_REF_NAME" != "waterpark-npm-v$version" ]; then
-            echo "::error::tag $GITHUB_REF_NAME, but package.json has $version"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "waterpark-npm-v$version" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, but package.json has $version"
             exit 1
           fi
+          # Everything between "## <version>" and the next "## ".
+          awk -v heading="## $version" '$0 == heading {found = 1; next} /^## / {found = 0} found' \
+            packages/waterpark/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md says nothing about $version"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: packages/waterpark/scripts/test-template.sh
-      - run: npm publish -w @freva-org/waterpark
+      - run: npm pack -w @freva-org/waterpark --pack-destination "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: |
+            ${{ runner.temp }}/freva-org-waterpark-*.tgz
+            ${{ runner.temp }}/notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write # to prove to npm which workflow this is
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        run: |
+          # setup-node writes an empty token, which npm would use instead of
+          # the trusted publisher.
+          sed -i '/_authToken/d' "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+          version="${GITHUB_REF_NAME#waterpark-npm-v}"
+          if npm view "@freva-org/waterpark@$version" version 2> /dev/null | grep -qxF "$version"; then
+            echo "::notice::$version is on npm already, for example because it was published by hand"
+          else
+            npm publish "./freva-org-waterpark-$version.tgz"
+          fi
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # for the GitHub release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "@freva-org/waterpark ${GITHUB_REF_NAME#waterpark-npm-v}" \
+            --notes-file notes.md

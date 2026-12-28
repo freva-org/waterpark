@@ -144,13 +144,25 @@ with the result. CI does the same.
 ### Release
 
 1. Set the new version in `packages/waterpark/package.json`,
-   `landingpage/package.json` and `template/package.json`, run `npm install` in
-   `landingpage/`, and note what changed in [`CHANGELOG.md`](CHANGELOG.md).
-2. Once that is on `main`, push the tag `waterpark-npm-v<version>`. The workflow
-   `publish-npm.yml` does the rest.
+   `landingpage/package.json` and `template/package.json`, and run `npm install`
+   in `landingpage/`.
+2. Write what changed in [`CHANGELOG.md`](CHANGELOG.md), under `## <version>`.
+   It becomes the text of the GitHub release.
+3. Once that is on `main`, push the tag:
 
-The very first version has to be published by hand, because npm only trusts a
-workflow for a package that exists:
+   ```sh
+   git tag waterpark-npm-v<version>
+   git push origin waterpark-npm-v<version>
+   ```
+
+The workflow `publish-npm.yml` tests the package, publishes it and creates the
+GitHub release. To only build and test, start it by hand (Actions > Publish npm
+package > Run workflow).
+
+#### Once, for the first version
+
+npm only trusts a workflow for a package that exists, so somebody has to publish
+the first version by hand:
 
 ```sh
 cd landingpage
@@ -159,5 +171,12 @@ npm login
 npm publish -w @freva-org/waterpark
 ```
 
-Then add the trusted publisher in the settings of the package on npmjs.com:
-GitHub Actions, `freva-org/waterpark`, workflow `publish-npm.yml`.
+Then set up the workflow:
+
+1. On GitHub: Settings > Environments > New environment `npm`. With "Required
+   reviewers", somebody has to approve every release.
+2. On npmjs.com, in the settings of the package: Trusted publisher > GitHub
+   Actions, with `freva-org`, `waterpark`, `publish-npm.yml` and the environment
+   `npm`.
+3. Push the tag of the first version, too. The workflow sees that it is on npm
+   already and only creates the GitHub release.

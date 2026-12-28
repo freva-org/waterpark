@@ -263,7 +263,7 @@ from the Actions tab.
 | `catalogue-tools` | changes to `catalogue/bin/`, `catalogue/tests/` or the configs | unit tests of the tools the crawl runs |
 | `catalogue-action` | changes to `actions/catalogue/` | tests the action for other hubs |
 | `package` | changes to the npm package or `template/` | packs the package and builds the template with it |
-| `publish-npm` | a tag `waterpark-npm-v*` | publishes the package to npmjs.com |
+| `publish-npm` | a tag `waterpark-npm-v*`, by hand | publishes the package to npmjs.com and creates a GitHub release; by hand it only tests |
 | `previews` | changes to `landingpage/scripts/build_previews.py`, or on demand | draws the pictures of the buckets, and of products without a recipe, from the data on S3 |
 | `sync-shared` | weekly, or on demand | re-pins the shared pages and opens a pull request |
 | `gallery` | changes under `landingpage/examples/`, weekly | runs the examples against S3 and opens a pull request with the refreshed figures |
