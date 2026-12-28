@@ -1,0 +1,32 @@
+---
+title: My data hub
+description: Climate data on S3, ready to open in Python.
+template: splash
+hero:
+  title: Your data, one address.
+  tagline: Say in two sentences what people find here and what they can do with it.
+  # Without an image, a HEALPix globe is shown.
+  image:
+    file: ../../assets/hero.svg
+    alt: ""
+  actions:
+    - text: Browse the catalogue
+      link: /stac-browser/
+      variant: primary
+    - text: About the data
+      link: /about/
+      variant: secondary
+---
+
+import { DatasetList } from "@freva-org/waterpark/components";
+import "@freva-org/waterpark/styles/landing.css";
+
+<section class="wp-section">
+
+## Datasets
+
+<p class="wp-section-lead">Open a folder to see its datasets, look at their metadata, or copy the code that opens them.</p>
+
+<DatasetList />
+
+</section>

@@ -1,0 +1,6 @@
+/* What every page loads. */
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "katex/dist/katex.min.css";
+@import "./theme.css";
+@import "./freva.css";

@@ -1,0 +1,14 @@
+/* The colours of the site. Everything that can be set:
+   https://github.com/freva-org/waterpark/blob/main/landingpage/packages/waterpark/src/styles/theme.css */
+
+:root {
+  --sl-color-accent-low: #2a2352;
+  --sl-color-accent: #8f7ee7;
+  --sl-color-accent-high: #dcd6fb;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e2dcfb;
+  --sl-color-accent: #5b45c9;
+  --sl-color-accent-high: #35277d;
+}

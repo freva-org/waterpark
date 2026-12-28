@@ -1,0 +1,19 @@
+# How to read plain Zarr stores: every facet comes from the global attributes
+# of the store, and the variables and the time range from its data. Change the
+# names on the right if your attributes are called something else.
+#
+# https://metadata-crawler.readthedocs.io explains everything a dialect can do.
+
+[drs_settings.dialect.zarr]
+sources = ["data"]
+
+[drs_settings.dialect.zarr.data_specs.globals]
+variable = "__variables__"
+institute = "institution"
+model = "source"
+experiment = "experiment"
+time_frequency = "frequency"
+
+[drs_settings.dialect.zarr.data_specs.stats.time]
+stat = "range"
+coord = "time"

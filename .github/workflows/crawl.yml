@@ -31,12 +31,12 @@ on:
 permissions: {}
 
 env:
-  # Ref of metadata-crawler. Default main. To pin one without a PR (e.g. when
-  # main is broken), set the repository variable CRAWLER_REF (Settings >
-  # Secrets and variables > Actions > Variables) to a branch, tag or commit.
-  # A broken main shows up as a failed crawl; publish does not run then, so
-  # the catalogues branch keeps the last good state.
-  CRAWLER_REF: ${{ vars.CRAWLER_REF || 'main' }}
+  # The release of metadata-crawler. To try a branch, tag or commit without a
+  # PR, set the repository variable CRAWLER_REF (Settings > Secrets and
+  # variables > Actions > Variables). If a crawl fails, publish does not run,
+  # so the catalogues branch keeps the last good state.
+  CRAWLER_VERSION: "2612.0.0"
+  CRAWLER_REF: ${{ vars.CRAWLER_REF }}
 
 concurrency:
   group: crawl-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
@@ -66,9 +66,12 @@ jobs:
 
       - name: Install metadata-crawler
         run: |
-          python -m pip install \
-            "metadata-crawler @ git+https://github.com/freva-org/metadata-crawler@$CRAWLER_REF" \
-            pyyaml
+          if [ -n "$CRAWLER_REF" ]; then
+            crawler="metadata-crawler @ git+https://github.com/freva-org/metadata-crawler@$CRAWLER_REF"
+          else
+            crawler="metadata-crawler==$CRAWLER_VERSION"
+          fi
+          python -m pip install "$crawler" pyyaml
 
       # The only step with keys: listing buckets is not anonymous. The config
       # it writes reads every bucket anonymously (root_path s3://<bucket>/,

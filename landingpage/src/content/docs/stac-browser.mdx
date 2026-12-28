@@ -5,19 +5,11 @@ template: splash
 tableOfContents: false
 ---
 
-{/*
-  An ordinary page: web/site.js mounts the application into #stac-browser-mount.
-  Its behaviour is configured in assets/stac-browser.config.js, its layout in
-  src/styles/app-page.css and src/styles/stac-browser.css.
-*/}
+{/* Its behaviour is configured in assets/stac-browser.config.js. */}
 
-import "../../styles/app-page.css";
-import "../../styles/stac-browser.css";
+import { StacBrowser } from "@freva-org/waterpark/components";
 
-<div class="wp-app waterpark-stac-wrapper not-content">
-  <div id="stac-browser-mount"></div>
-  <p class="wp-app-fallback">
+<StacBrowser>
     The STAC Browser is loading. If it does not appear, the
     <a href="/databrowser/">Data Browser</a> searches the same holdings.
-  </p>
-</div>
+</StacBrowser>

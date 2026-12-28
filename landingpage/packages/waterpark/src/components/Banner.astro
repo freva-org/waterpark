@@ -1,0 +1,9 @@
+---
+/** Starlight's banner, which only knows the frontmatter of a page, plus the announcements of the site. */
+import Default from "@astrojs/starlight/components/Banner.astro";
+import { site } from "virtual:waterpark/freva";
+import Announcements from "./Announcements.astro";
+---
+
+<Default />
+{site.features.announcements && <Announcements />}

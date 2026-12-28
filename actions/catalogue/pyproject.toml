@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdc-zarr-stac"
+version = "2612.0.0"
+description = "metadata-crawler plugin that writes a static STAC catalogue of Zarr stores"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.11"
+dependencies = ["metadata-crawler==2612.0.0", "pystac>=1.16,<2", "zarr>=3", "fsspec", "aiohttp"]
+
+[project.optional-dependencies]
+tests = ["pytest", "xarray", "jsonschema"]
+
+[project.scripts]
+waterpark-catalogue = "mdc_zarr_stac.cli:main"
+
+# How metadata-crawler finds its index systems; solr and mongo are the built-in ones.
+[project.entry-points."metadata_crawler.ingester"]
+zarr-stac = "mdc_zarr_stac:ZarrStacIndex"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

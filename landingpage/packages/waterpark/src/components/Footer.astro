@@ -1,0 +1,41 @@
+---
+/**
+ * Starlight's footer (pagination, edit link) plus the one line every page
+ * ends with: whom to write to, and the newsletter if the site has one.
+ */
+import Default from "@astrojs/starlight/components/Footer.astro";
+import { site } from "virtual:waterpark/freva";
+import { withBase } from "../lib/base";
+
+const { support, features } = site;
+---
+
+<Default />
+{
+  (support || features.newsletter) && (
+    <p class="wp-footer">
+      {support && <span>Questions or problems? Write to <a href={`mailto:${support}`}>{support}</a>.</span>}
+      {features.newsletter && <a href={withBase("/newsletter/")}>Get the newsletter</a>}
+    </p>
+  )
+}
+
+<style>
+  .wp-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .wp-footer a {
+    color: var(--sl-color-gray-2);
+  }
+  .wp-footer a:hover {
+    color: var(--sl-color-accent-high);
+  }
+</style>

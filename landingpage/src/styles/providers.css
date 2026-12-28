@@ -1,0 +1,17 @@
+/* Logos of the data providers in the STAC Browser. */
+#stac-browser .provider:is([href*="awi.de"], [href*="hereon.de"], [href*="uni-hamburg"], [href*="mpimet.mpg.de"], [href*="www.dkrz.de"], [href*="freva"]) .title::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: 0.5em;
+  vertical-align: -0.25em;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+#stac-browser .provider[href*="awi.de"] .title::before { background-image: url("/assets/logos/awi.svg"); }
+#stac-browser .provider[href*="hereon.de"] .title::before { background-image: url("/assets/logos/hereon.svg"); }
+#stac-browser .provider[href*="uni-hamburg"] .title::before { background-image: url("/assets/logos/uni-hamburg.svg"); }
+#stac-browser .provider[href*="mpimet.mpg.de"] .title::before { background-image: url("/assets/logos/mpi-m.svg"); }
+#stac-browser .provider[href*="www.dkrz.de"] .title::before { background-image: url("/assets/logos/dkrz.svg"); }

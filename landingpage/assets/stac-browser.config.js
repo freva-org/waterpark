@@ -1,14 +1,9 @@
 const here = (path) => new URL(path, import.meta.url).href;
 
-// The static catalogue built from the crawls (catalogue/bin/waterpark-stac):
-// bucket, product, store. It is on the `catalogues` branch of this
-// repository. raw.githubusercontent.com answers with
-// Access-Control-Allow-Origin: *.
-const STATIC_CATALOG = "https://raw.githubusercontent.com/freva-org/waterpark/catalogues/stac/catalog.json";
+// Which catalogue it shows is in waterpark.config.mjs: the static one built from
+// the crawls (catalogue/bin/waterpark-stac), on the `catalogues` branch.
 
 export default {
-    catalogUrl: STATIC_CATALOG,
-
     // Header
     catalogTitle: "STAC Browser",
     catalogImage: here("logo-512.png"),

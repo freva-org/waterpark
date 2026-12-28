@@ -1,0 +1,17 @@
+# The buckets in the tree on the landing page, in this order.
+#
+#   name    as in s3://<name>/
+#   title   shown in the tree
+#   label   one line about what is in it
+#   href    optional: https:// link to more information
+#   locked  optional: listed, but cannot be opened yet; the text says why
+
+[[bucket]]
+name = "observations"
+title = "Observations"
+label = "What satellites measured: rain, clouds and radiation"
+
+[[bucket]]
+name = "reanalysis"
+title = "Reanalysis"
+label = "The weather of the past decades, rebuilt from observations and a weather model"

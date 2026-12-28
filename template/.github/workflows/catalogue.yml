@@ -1,0 +1,33 @@
+name: Catalogue
+
+# Optional: finds your Zarr stores and writes the STAC catalogue to the branch
+# `catalogues`. Describe your datasets in drs/ first, then start it by hand
+# (Actions > Catalogue > Run workflow). If it works, switch the schedule on.
+# https://github.com/freva-org/waterpark/tree/main/actions/catalogue
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "23 5 * * *"
+
+permissions:
+  contents: write # to commit to `catalogues`
+
+concurrency: catalogue
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: freva-org/waterpark/actions/catalogue@main
+        with:
+          title: My data hub
+          config: |
+            drs/*.toml
+          # Without this line the catalogue is only written to the folder
+          # catalogue/, for you to publish as you like. Then change
+          # catalogue.url in waterpark.config.mjs, too.
+          branch: catalogues
