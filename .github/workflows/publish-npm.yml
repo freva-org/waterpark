@@ -7,7 +7,7 @@ run-name: Release ${{ github.ref_name }} of the npm package
 #
 # There is no token: npm trusts this workflow in the environment `npm`. How to
 # set that up, and why the first version is published by hand:
-# landingpage/packages/waterpark/README.md#release
+# CONTRIBUTING.md#npm-package
 
 on:
   push:

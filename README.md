@@ -1,284 +1,166 @@
 # Waterpark
 
-The landing page and backend for [waterpark.dkrz.de](https://waterpark.dkrz.de),
-the HEALPix data hub on S3.
+The website and the catalogues of [waterpark.dkrz.de](https://waterpark.dkrz.de),
+the HEALPix data hub on S3 at DKRZ.
 
-Multiple things live here. The **landing page** is an
-[Astro Starlight](https://starlight.astro.build) site published to
-`gh-pages` and served by nginx on the VM. The **API** is a
-small FastAPI service behind the same nginx, serving `/api`.
+This page is about running the hub: how data, pages and notices get onto it.
 
-The `grid-doctor` package and its technical documentation live in
-[freva-org/grid-doctor](https://github.com/freva-org/grid-doctor). A few
-pages are shared between the two sites; see [Shared pages](#shared-pages).
-
-## Layout
-
-| | |
+| You want to | |
 |---|---|
-| `landingpage/` | the site of DKRZ: its pages, content and options |
-| `landingpage/packages/waterpark/` | [`@freva-org/waterpark`](landingpage/packages/waterpark/README.md), the npm package it is built with: components, theme, integration |
-| `catalogue/` | the tools that crawl the stores and build the catalogues, and the product texts |
-| [`actions/catalogue/`](actions/catalogue/README.md) | a GitHub action for other hubs: crawls Zarr stores and writes a static STAC catalogue |
-| [`template/`](template/README.md) | a website for somebody else's data, built with the package; copy it to start |
-| `.dev/` | development stack: compose file, proxy config, secrets |
-| `justfile` | entry point for everything below; `just` lists every recipe |
+| **build a website like this for your own data** | use the template [waterpark-template](https://github.com/freva-org/waterpark-template), see [below](#a-site-for-your-own-data) |
+| suggest or add a dataset | [waterpark-recipes](https://github.com/freva-org/waterpark-recipes) |
+| change the website or the tools, or release a new version | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 ## A site for your own data
 
-[`template/`](template/README.md) is a complete small site. It needs no server
-and no Freva: S3 storage that websites may read, and optionally a STAC
-catalogue, which the action in [`actions/catalogue/`](actions/catalogue/README.md)
-can write. Copy it, or create it with
+[**waterpark-template**](https://github.com/freva-org/waterpark-template) is a
+complete small site: press **Use this template** there, change the title and the
+address of your storage, and GitHub Pages or your own web server shows it. You
+need S3 storage that websites may read. A STAC catalogue and Freva are optional.
 
-```sh
-npm create astro@latest -- --template freva-org/waterpark/template
+The [guides](https://github.com/freva-org/waterpark-template/wiki) explain each
+step, from the first page to web servers, catalogue and newsletter. Behind it are
+two things that you can also use on their own:
+
+- [`@freva-org/waterpark`](landingpage/packages/waterpark/README.md), the npm
+  package that the site is built with
+- [`actions/catalogue`](actions/catalogue/README.md), a GitHub action that crawls
+  Zarr stores and writes a STAC catalogue
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  S3[("s3.waterpark.dkrz.de")]
+  Recipes["waterpark-recipes<br>names, texts, pictures"]
+  Main["this repository, main"]
+  Cat["branch catalogues"]
+  Pages["branch gh-pages"]
+  VM["the website<br>nginx on the VM"]
+  Solr["Solr<br>Data Browser"]
+  S3 -- "crawl, twice a day" --> Cat
+  Recipes -- "crawl" --> Cat
+  Main -- "docs, on every change" --> Pages
+  Pages -- "is pulled by" --> VM
+  Cat -- "is read by" --> VM
+  Cat --> Solr
 ```
 
-## Development
+The branches `catalogues` and `gh-pages` are written by workflows. Do not edit
+them: the next run overwrites it.
 
-Everything runs in containers behind a proxy, so development is
-**same-origin** exactly like production behind nginx. The only thing to
-install is [just](https://just.systems) (`nix-shell -p just`,
-`conda install -c conda-forge just`, `pip install rust-just`, or your
-package manager).
+## Updating the data
 
-```sh
-just dev          # foreground, Ctrl-C stops it
-just up           # same, detached
+### A new or changed dataset
+
+Nothing to do in this repository. Once the store is in its bucket, the next crawl
+finds it and puts it into the STAC Browser, the search of the dataset tree and
+the Data Browser. The crawl runs at 5:23 and 17:23 UTC. To not wait for it:
+**Actions > Crawl > Run workflow**.
+
+Title, description and picture come from the recipe in
+[waterpark-recipes](https://github.com/freva-org/waterpark-recipes), also with
+the next crawl. For a product without a recipe they are in
+[`catalogue/products.toml`](catalogue/products.toml).
+
+How the crawl works, and what to do if a store is missing:
+[`catalogue/README.md`](catalogue/README.md).
+
+### A new bucket
+
+1. Add it to [`landingpage/buckets.toml`](landingpage/buckets.toml), with a title
+   and one line about it. A bucket that is not in there does not show up on the
+   website. That hides it, but does not protect it.
+2. Where a store really is, and what is hidden from the tree, is decided by nginx
+   on s3.waterpark.dkrz.de: role `s3_table` in
+   [dkrz-deployments](https://github.com/freva-org/dkrz-deployments).
+
+### A bucket that should not be crawled
+
+Add its name to [`catalogue/excluded-buckets.txt`](catalogue/excluded-buckets.txt).
+The crawl covers all others, also those that are not in `buckets.toml`.
+
+## Updating the website
+
+A change under `landingpage/` that is merged to `main` is built, checked and
+published by the workflow `docs`. To publish again without a change:
+**Actions > docs > Run workflow**.
+
+How to write pages and try them out first: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Announcements
+
+The bar at the top of the website comes from a file on the VM,
+`/var/lib/waterpark/announcements.json`. Edit it, and the next visitor sees the
+change after a minute at most. There is nothing to build or to restart.
+
+```json
+{
+  "announcements": [
+    {
+      "id": "2027-01-maintenance",
+      "level": "warning",
+      "text": "The storage is offline on 12 January from 8:00 to 12:00.",
+      "expires": "2027-01-12T12:00:00+01:00"
+    }
+  ]
+}
 ```
 
-| | |
-|---|---|
-| `http://localhost:8000` | the site, with `/api` on the same origin |
-| `http://localhost:8000/mailbox/` | every outgoing email lands here |
+- `expires` is required, so that no notice stays forever. What is always true
+  belongs on a page.
+- `level` is `info`, `warning` or `outage`.
+- Use a new `id` for a new text: people who closed the notice do not see the same
+  `id` again.
+- A missing comma hides all notices. Check with
+  `python3 -m json.tool /var/lib/waterpark/announcements.json`.
 
-Using podman: `COMPOSE=podman-compose just dev`, or export `COMPOSE` once
-in your shell. Rootless is fine for either runtime.
+[All fields](https://github.com/freva-org/waterpark-template/wiki/Announcements).
+The nginx part is in
+[`nginx-announcements.conf`](landingpage/web-server-conf/nginx-announcements.conf).
 
-### Reading the mail
+## Newsletter
 
-Nothing you send in development leaves your machine. The API talks to a
-mailpit container that accepts every message and delivers none, so you can
-sign up with real addresses all day without mailing anyone. Mailpit is not
-published on a port of its own; like everything else it is reached through
-the proxy, at `/mailbox/`.
-
-A confirmation link in a message there is clickable and takes you to
-`/newsletter/?status=success`, which is the whole double opt-in flow.
-
-To check without opening the UI, `just mail` prints what listmonk logged
-alongside what mailpit actually holds. If those two disagree, you know
-which side to look at.
-
-### Sending for real
-
-Optional, and the only configuration this stack has. Write one file per
-setting into `.dev/secrets/`. The filename is the setting name, the
-contents are the value.
-
-With that directory empty, which is the default and how CI runs,
-everything goes to the mailbox.
-
-### What runs where
-
-Only the proxy is published. Everything else talks over the `waterpark`
-bridge by service name, which is what keeps development same-origin:
-nothing can reach the API on a second port and start needing CORS.
-
-| service | what it is |
-|---|---|
-| `proxy` | Caddy. `/api/*` to the API, `/mailbox/*` to mailpit, the rest to the docs |
-| `docs` | `astro dev` with live reload, on the `landingpage/` checkout |
-| `mailbox` | mailpit |
-
-What the containers install and cache (`node_modules`, `.astro`, `.cache`)
-goes to named volumes. The one exception is the pages the docs container
-generates into `landingpage/src/content/docs/`, which are gitignored there
-and are what `just site::serve` leaves on the host too.
-
-### Live reload
-
-Editing or adding anything under `landingpage/src/` reloads the page.
-Pages generated from `landingpage/shared/` and `landingpage/examples/` are
-built when the service starts, so a change there needs:
-
-```sh
-just restart docs
-```
-
-### Commands
-
-```sh
-just logs listmonk   # follow one service (no argument: all of them)
-just shell docs      # shell inside a container
-just restart docs    # restart one or more services
-just ps              # what is running
-just mail            # what the mailbox has caught
-just announce        # seed a test announcement so the banner shows
-just rebuild         # rebuild images ignoring the layer cache
-just down            # stop, keep volumes
-just clean           # stop, remove images, KEEP the database
-just seed-dump       # save listmonk's settings and lists as the dev seed
-just nuke            # delete everything, database included (asks first)
-just check           # everything CI runs for the docs
-just doctor          # dump everything needed to diagnose a broken stack
-```
-
-The docs site has its own justfile in `landingpage/`, usable on its own
-(`cd landingpage && just serve`) or from here as a module:
-
-```sh
-just site::prepare   # the Freva parts (Python, notebook, tree, STAC and Data Browser)
-just site::serve     # docs alone on :8000, no listmonk or mailbox
-just site::build     # build into landingpage/dist, every internal link checked
-just site::deploy    # build, then publish dist/ to gh-pages (CI normally does this)
-```
-
-### When something is wrong
-
-Start with `just doctor`. It prints the parsed compose config, the
-container list including exited ones, published ports, recent logs from
-proxy, docs, listmonk and the mailbox, and which generated pages the docs
-container is serving.
-
-- **A 404 in the browser.** If the page says "This response came from
-  Caddy", the proxy could not reach an upstream container. If it does not,
-  the 404 came from the site or the API and the proxy is fine.
-- **Nothing on `:8000` at all.** Check for a stray process holding the
-  port: `pgrep -af "astro dev"`.
-- **Emails not arriving.** They are in the mailbox, not your inbox.
-  `just mail` settles it either way.
-- **No log output from the API.** The application logger defaults to
-  `ERROR`, which hides every "verification sent" and "address rejected"
-  line. The stack sets `VERBOSITY=2` (INFO); `3` is DEBUG.
-- **No Python, notebook, tree, STAC or Data Browser.** Those come from
-  `landingpage/packages/waterpark/prebuilt/` and `landingpage/.prepared/`: run
-  `just site::prepare` (Node 22.23.4 or newer),
-  then rebuild or restart the docs service.
-
-## Content
-
-### Shared pages
-
-`landingpage/shared/` holds pages owned by grid-doctor and rendered by both
-sites. They are vendored at a pinned commit rather than fetched at build
-time, so builds work offline and an upstream change arrives as a reviewable
-diff.
-
-```sh
-cd landingpage
-python scripts/sync_shared.py --check     # CI guard: did someone edit them here?
-python scripts/sync_shared.py --update    # re-pin to grid-doctor's tip
-```
-
-The pin lives in `landingpage/shared-sources.toml`. A scheduled workflow
-bumps it weekly and opens a pull request. Edit these pages upstream, never
-here: a local change is reverted by the next sync, and `--check` fails the
-build in the meantime.
-
-### Announcements
-
-The banner across the top of the site is served at runtime from
-`/api/announcements`, backed by a TOML file on the host. Editing that file
-is the whole publishing workflow: no rebuild, no workflow run, no restart.
-
-Every entry needs an `expires`, deliberately. A notice that cannot clear
-itself is how the previous banner got stuck; anything true indefinitely is
-documentation and belongs in a page.
-
-Locally, `just announce` seeds a four-hour test notice.
-
-### Gallery
-
-`landingpage/examples/` holds short, complete programs that do something
-useful with the data in the hub, and `scripts/build_examples.py` turns them
-into pages. Each script runs on its own against the public endpoint with
-nothing but `examples/requirements.txt`, which is the property to protect:
-nothing in there may depend on being inside a documentation build.
-
-Execution and rendering are deliberately separate, for the same reason the
-shared pages are vendored rather than fetched.
-
-```
-python scripts/build_examples.py --render    # offline, every docs build (npm run content)
-just site::examples          # run the examples, refresh assets/examples/
-just site::examples 03       # just one
-just site::examples-check    # which figures no longer match their example
-```
-
-The figures in `landingpage/assets/examples/` are committed. The docs build
-therefore never touches S3, a changed plot arrives as a reviewable diff, and
-a bucket being migrated shows up as a red `gallery` run rather than as a
-documentation build nobody can merge past. A page whose figure is missing
-still builds, with a notice in place of the plot.
-
-A new example appears in the sidebar and the header menu on its own,
-ordered by the number its file name starts with. The gallery page itself
-is `landingpage/examples/index.md`, written by hand; the card grid goes
-where its `<!-- examples-cards -->` marker is.
-
-### Pages and navigation
-
-Pages written for the site live in `landingpage/src/content/docs/`, in
-Starlight's Markdown (`.md`, or `.mdx` to use components). The sidebar and
-the header menus both come from `landingpage/src/nav.mjs`, and a page's
-label there is its own title. Pages from `shared/` and `examples/` arrive
-in Material for MkDocs' Markdown and are translated on every build by
-`landingpage/scripts/sync-content.mjs`; the files it writes are listed in
-the `.gitignore` it leaves in `src/content/docs/`.
-
-The landing page is `src/content/docs/index.mdx`. The title, the S3 endpoint,
-the catalogue and which features the site has are in
-`landingpage/waterpark.config.mjs`; the README of the package explains the
-options. The colours and type are
-in the package's `src/styles/theme.css`, and the Freva widgets (dataset tree, Data
-Browser, STAC Browser, runnable code, notebook links) are wired in by
-the package's `integrations/freva.mjs`.
-
-### Dataset listing
-
-`landingpage/buckets.toml` lists the buckets the website shows, with their
-titles. Edit it by hand; a new bucket does not show up until it is in there. Which real bucket a store is in does not matter here: nginx on
-s3.waterpark.dkrz.de looks that up (role `s3_table` in dkrz-deployments,
-which also decides what is hidden from the tree).
-
-The tree's search index is built from the `crawl` workflow's catalogue
-(`catalogue/bin/waterpark-search-index`, for the buckets listed here) and
-published to `search/dataset-tree-search-index.json` on the `catalogues`
-branch; `searchIndex` in `waterpark.config.mjs` says where the site finds it. Folders that hold no store the
-crawl found are not in the index, so search does not find them; the tree
-itself still lists them.
-
-## Continuous integration
-
-These workflows, all with `workflow_dispatch` so they can be run by hand
-from the Actions tab.
-
-| workflow | runs on | what it does |
-|---|---|---|
-| `docs` | changes under `landingpage/` | `just check` (build, links, spelling, shared pin); publishes to `gh-pages` from `main` |
-| `smoke` | changes to either, or to `dev/` | brings up the compose stack and runs the `stack`-marked tests |
-| `crawl` | twice a day; dry run on changes to it | crawls every bucket of s3.waterpark.dkrz.de but those in `catalogue/excluded-buckets.txt` and commits intake and STAC catalogues, the dataset tree's search index and copies of the settings to the `catalogues` branch. Uses the secrets `WATERPARK_S3_KEY`/`WATERPARK_S3_SECRET` only to list the buckets |
-| `catalogue-tools` | changes to `catalogue/bin/`, `catalogue/tests/` or the configs | unit tests of the tools the crawl runs |
-| `catalogue-action` | changes to `actions/catalogue/` | tests the action for other hubs |
-| `package` | changes to the npm package or `template/` | packs the package and builds the template with it |
-| `publish-npm` | a tag `waterpark-npm-v*`, by hand | publishes the package to npmjs.com and creates a GitHub release; by hand it only tests |
-| `previews` | changes to `landingpage/scripts/build_previews.py`, or on demand | draws the pictures of the buckets, and of products without a recipe, from the data on S3 |
-| `sync-shared` | weekly, or on demand | re-pins the shared pages and opens a pull request |
-| `gallery` | changes under `landingpage/examples/`, weekly | runs the examples against S3 and opens a pull request with the refreshed figures |
-
-`docs` takes a `deploy` input, on by default, so a manual run can build
-without republishing.
+[listmonk](https://listmonk.app) keeps the addresses and sends the emails. The
+form on the website sends to `/api/newsletter/subscribe`, which nginx passes on to
+listmonk. Our templates for its emails and pages are in
+[`listmonk/`](listmonk/listmonk-static).
 
 ## Deployment
 
-The dev stack above is for development only. Production is Ansible plus
-Podman Quadlet with nginx in front.
+Production is Ansible plus Podman Quadlet, with nginx in front, in
+[dkrz-deployments](https://github.com/freva-org/dkrz-deployments).
 
-The docs deploy from CI to `gh-pages`, which nginx serves from a shallow
-clone. The branch is always a single commit holding the built site
-(`landingpage/scripts/publish-gh-pages.sh`), so that clone stays small.
+nginx serves the website from a shallow clone of `gh-pages`. That branch is always
+a single commit, so the clone stays small.
+
+## Workflows
+
+All of them can also be started by hand in the Actions tab.
+
+| Workflow | Runs on | What it does |
+|---|---|---|
+| `Crawl` | twice a day; a dry run on pull requests that change it | crawls all buckets but the excluded ones and writes the intake and STAC catalogues and the search index of the tree to the branch `catalogues` |
+| `docs` | changes under `landingpage/` | builds and checks the website; from `main`, publishes it to `gh-pages` |
+| `previews` | changes to its script, by hand | draws the pictures of the buckets, and of products without a recipe, from the data on S3 |
+| `examples` | weekly; pull requests that change them get a check | runs the examples against S3 and opens a pull request with new figures |
+| `sync-shared` | daily | updates the pages shared with grid-doctor in a pull request |
+| `smoke` | changes under `landingpage/` or `.dev/` | starts the development stack |
+| `Package` | changes to the npm package or `template/` | packs the package and builds the template with it |
+| `Catalogue action`, `Catalogue tools` | changes to them | tests |
+| `Publish npm package` | a tag `waterpark-npm-v*` | [releases the npm package](CONTRIBUTING.md#npm-package) |
+
+`Crawl` uses the secrets `WATERPARK_S3_KEY` and `WATERPARK_S3_SECRET`, only to
+list the buckets. The data itself is read without a login.
+
+## If something is wrong
+
+| | |
+|---|---|
+| A dataset is missing | open the last run of `Crawl`: its page lists the stores that need a look, and why. More in [`catalogue/README.md`](catalogue/README.md#when-something-breaks) |
+| `Crawl` failed | nothing is lost, the catalogues stay as they were |
+| `docs` failed | the old website stays online. Mostly it is a link that leads nowhere; the log names it |
+| A notice does not appear | the file is not valid JSON, or `expires` is missing or over |
 
 ## License
 

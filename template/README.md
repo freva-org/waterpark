@@ -1,7 +1,8 @@
 # My data hub
 
 A website for climate data on S3, built with
-[Waterpark](https://github.com/freva-org/waterpark).
+[Waterpark](https://github.com/freva-org/waterpark). The
+[guides](https://github.com/freva-org/waterpark-template/wiki) explain every step.
 
 ## Start
 
