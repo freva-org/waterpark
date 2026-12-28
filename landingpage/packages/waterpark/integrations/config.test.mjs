@@ -24,6 +24,14 @@ test("buckets switch the tree on", () => {
   assert.equal(resolveConfig({ title: "Hub", s3, buckets: "buckets.toml" }, root).buckets[0].name, "data");
 });
 
+test("an address of the announcements switches them on", () => {
+  const announcements = { url: "https://example.org/announcements.json" };
+  assert.equal(resolveConfig({ title: "Hub", announcements }, root).features.announcements, true);
+  assert.equal(resolveConfig({ title: "Hub", announcements, features: { announcements: false } }, root).features.announcements, false);
+  assert.equal(resolveConfig({ title: "Hub", features: { announcements: true } }, root).announcements, undefined);
+  assert.throws(() => resolveConfig({ title: "Hub", announcements: { url: "a.json" } }, root), /announcements\.url/);
+});
+
 test("every mistake is reported at once", () => {
   const wrong = { titleX: "Hub", buckets, catalogue: { url: "catalog.json" }, features: { notebook: true, treeX: true } };
   assert.throws(() => resolveConfig(wrong, root), (error) => {

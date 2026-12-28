@@ -1,7 +1,8 @@
 /* Waterpark announcement banner.
  *
- * Fills the announcement bar (src/components/Banner.astro) from
- * /api/announcements at page load, which nginx serves straight off disk.
+ * Fills the announcement bar (src/components/Banner.astro) at page load from
+ * the address in `data-url` (the option `announcements.url`), or else from
+ * /api/announcements, which nginx serves straight off disk.
  * Nothing about the current state of the machine is baked into the built
  * site, so clearing a notice
  * never needs a rebuild or a workflow run -- just an edit to one file.
@@ -26,6 +27,10 @@
   };
 
   const apiBase = () => window.WP_API_BASE || "";
+
+  /* A link to a page of the site, "/about/", also has to work in a subfolder. */
+  const withBase = (link, base = "/") =>
+    /^\/(?!\/)/.test(link) && !link.startsWith(base) ? base + link.slice(1) : link;
 
   /* An entry is shown between `starts` (optional) and `expires`
      (required). A missing or unparsable `expires` drops the entry: the
@@ -109,7 +114,7 @@
 
       if (item.link) {
         const link = el("a", "wp-announce__link", item.link_text || "More");
-        link.href = item.link;
+        link.href = withBase(item.link, host.dataset.base);
         link.rel = "noopener";
         row.append(link);
       }
@@ -141,7 +146,7 @@
     if (!host) return;
 
     try {
-      const res = await fetch(apiBase() + "/api/announcements", {
+      const res = await fetch(host.dataset.url || apiBase() + "/api/announcements", {
         headers: { Accept: "application/json" },
       });
       if (!res.ok) throw new Error("HTTP " + res.status);

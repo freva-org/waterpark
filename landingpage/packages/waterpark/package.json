@@ -1,6 +1,6 @@
 {
   "name": "@freva-org/waterpark",
-  "version": "2612.0.0",
+  "version": "2612.1.0",
   "description": "A website for climate data on S3: an Astro integration on top of Starlight, with dataset tree, STAC Browser and Data Browser.",
   "keywords": ["astro-integration", "withastro", "starlight", "stac", "zarr", "s3", "climate"],
   "license": "BSD-3-Clause",

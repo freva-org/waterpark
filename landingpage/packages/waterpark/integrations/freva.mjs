@@ -103,7 +103,7 @@ function playground(config, web, python) {
 }
 
 /** What the components need at build time. */
-const publicConfig = ({ title, support, buckets, features }) => ({ title, support, buckets, features });
+const publicConfig = ({ title, support, buckets, features, announcements }) => ({ title, support, buckets, features, announcements: announcements?.url });
 
 // ---------------------------------------------------------------------------
 // Static directories

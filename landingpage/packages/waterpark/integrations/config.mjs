@@ -20,6 +20,9 @@
  *   databrowser    Freva's Data Browser: its options ({ apiBase, ... }), or
  *                  { settings } with a .js file of the site
  *
+ *   announcements  { url }: the JSON file with the notices above the header, by
+ *                  default /api/announcements on the server of the site
+ *
  *   features       what to switch on or off, see FEATURES below
  *   python         { label, packages, addons, optionalAddons, connectOrigins,
  *                  indexUrl }: Python in the browser
@@ -46,7 +49,7 @@ const FEATURES = {
   python: false, // runnable code blocks; needs `waterpark prepare`
   notebook: false, // JupyterLite; needs `python`
   newsletter: false, // needs listmonk behind /api/newsletter/
-  announcements: false, // needs a JSON file behind /api/announcements
+  announcements: false, // on if there is `announcements`; else needs a JSON file behind /api/announcements
   mermaid: true, // diagrams in Markdown
 };
 
@@ -63,11 +66,13 @@ const PYTHON = {
 const OPTIONS = {
   title: "string", description: "string", logo: ["string", "object"], favicon: "string", support: "string",
   s3: "object", buckets: ["string", "array"], searchIndex: "string", catalogue: "object", databrowser: "object",
+  announcements: "object",
   features: "object", python: "object", notebook: "object", starlight: "object", markdown: "object", staticDirs: "object", links: "object",
 };
 const NESTED = {
   s3: ["endpoint", "style"],
   catalogue: ["url", "settings"],
+  announcements: ["url"],
   features: Object.keys(FEATURES),
   python: Object.keys(PYTHON),
   notebook: ["title", "start", "seeds", "icon"],
@@ -93,6 +98,7 @@ export function resolveConfig(user, root = process.cwd()) {
   if (given.s3 && !/^https?:\/\/[^/]/.test(given.s3.endpoint ?? "")) errors.push("s3.endpoint must be an https:// address");
   if (given.s3?.style && !["path", "virtual-host"].includes(given.s3.style)) errors.push('s3.style must be "path" or "virtual-host"');
   if (given.catalogue && !address(given.catalogue.url)) errors.push('catalogue.url must be an https:// address, or start with "/"');
+  if (given.announcements && !address(given.announcements.url)) errors.push('announcements.url must be an https:// address, or start with "/"');
   if (given.searchIndex !== undefined && !address(given.searchIndex)) errors.push('searchIndex must be an https:// address, or start with "/"');
   if (given.databrowser && !given.databrowser.settings && !address(given.databrowser.apiBase)) errors.push("databrowser needs an apiBase, or settings");
   for (const [option, file] of [["catalogue.settings", given.catalogue?.settings], ["databrowser.settings", given.databrowser?.settings]]) {
@@ -119,7 +125,7 @@ export function resolveConfig(user, root = process.cwd()) {
   }
   if (buckets.length && !given.s3) errors.push("buckets need s3.endpoint");
 
-  const features = { ...FEATURES, ...given.features };
+  const features = { ...FEATURES, announcements: Boolean(given.announcements), ...given.features };
   if (!buckets.length) {
     if (given.features?.tree) errors.push("features.tree needs buckets");
     features.tree = false;

@@ -32,6 +32,8 @@ export interface WaterparkOptions {
   catalogue?: { url: string; settings?: string };
   /** Freva's Data Browser: its options, or a .js file of the site with them. */
   databrowser?: { settings?: string; apiBase?: string; [option: string]: unknown };
+  /** The JSON file with the notices above the header. By default /api/announcements on the server of the site. */
+  announcements?: { url: string };
   features?: {
     /** The dataset tree. On if there are buckets. */
     tree?: boolean;
@@ -45,7 +47,7 @@ export interface WaterparkOptions {
     notebook?: boolean;
     /** Needs listmonk behind /api/newsletter/. */
     newsletter?: boolean;
-    /** Needs a JSON file behind /api/announcements. */
+    /** On if there is `announcements`. Else it needs a JSON file behind /api/announcements. */
     announcements?: boolean;
     /** Mermaid diagrams in Markdown. On by default. */
     mermaid?: boolean;

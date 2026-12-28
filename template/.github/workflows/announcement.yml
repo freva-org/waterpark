@@ -1,0 +1,69 @@
+name: Announcement
+
+# Shows a notice above the header of the website, or removes it: Actions >
+# Announcement > Run workflow. The website is not built again; visitors see the
+# change after about 5 minutes.
+#
+# The notice is written to the branch `announcements`, which holds nothing else.
+# For the website to read it, switch `announcements` on in waterpark.config.mjs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Text. Leave it empty to remove the notice"
+        type: string
+      level:
+        description: "Kind"
+        type: choice
+        options: [info, warning, outage]
+      expires:
+        description: 'Disappears after "3 days", "12 hours", or at "2027-01-12 18:00 +0100"'
+        type: string
+        default: "3 days"
+      link:
+        description: 'Link, optional: "https://..." or a page like "/about/"'
+        type: string
+
+permissions:
+  contents: write # to write the branch `announcements`
+
+concurrency: announcement
+
+jobs:
+  announcement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Write the notice
+        env:
+          TEXT: ${{ inputs.text }}
+          LEVEL: ${{ inputs.level }}
+          EXPIRES: ${{ inputs.expires }}
+          LINK: ${{ inputs.link }}
+          ID: ${{ github.run_id }}
+        run: |
+          file="$RUNNER_TEMP/announcements.json"
+          if [ -z "${TEXT//[[:space:]]/}" ]; then
+            echo '{ "announcements": [] }' > "$file"
+          else
+            # Without an offset, a time is UTC.
+            if ! end="$(TZ=UTC date -d "$EXPIRES" +%s)" || [ "$end" -le "$(date +%s)" ]; then
+              echo "::error::\"$EXPIRES\" is not a time in the future. Write for example: 3 days"
+              exit 1
+            fi
+            case "$LINK" in
+              "" | https://* | http://* | /*) ;;
+              *) echo "::error::The link must start with https:// or /"; exit 1 ;;
+            esac
+            jq -n --arg id "$ID" --arg level "$LEVEL" --arg text "$TEXT" --arg link "$LINK" \
+              --arg expires "$(date -u -d "@$end" +%Y-%m-%dT%H:%M:%SZ)" \
+              '{announcements: [{$id, $level, $text, $expires} + (if $link == "" then {} else {$link} end)]}' > "$file"
+          fi
+          tee -a "$GITHUB_STEP_SUMMARY" < "$file"
+
+          # One commit with one file. main is not touched.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tree="$(printf '100644 blob %s\tannouncements.json\n' "$(git hash-object -w "$file")" | git mktree)"
+          git push --force origin "$(git commit-tree "$tree" -m "Announcement"):refs/heads/announcements"
