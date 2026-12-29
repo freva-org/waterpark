@@ -44,6 +44,9 @@ them:
 | 02, 05, 06 | ERA5 `mon/mean` level 4 | hundreds of time steps, or cell geometry you can see |
 | 07 | ERA5 `mon/mean` levels 5 and 4 | checks the pyramid against itself |
 | 08 | ERA5 and GPM IMERG, `mon/mean` level 5 | cross-dataset comparison |
+| 09 | NUKLEUS `day/mean` level 11, ERA5 `day/mean` level 7 | regional stores, five days |
+| 10 | BARRA-R2 level 9 and BARRA-C2 level 10, `1hr/mean` | two regional domains and levels, three days |
+| 11 | ERA5-Land `mon/mean` levels 9 and 7 | a mask from a shapefile |
 
 Matching both the level *and* the frequency to the question is the single
 biggest lever anybody has over how long an analysis takes, so the examples
@@ -51,8 +54,8 @@ demonstrate it rather than describing it.
 
 ## Adding one
 
-1. Write `09_your_topic.py` following the format above. One figure, saved
-   with `fig.savefig("09_your_topic.png", ...)`.
+1. Write `12_your_topic.py` following the format above. One figure, saved
+   with `fig.savefig("12_your_topic.png", ...)`.
 2. Copy the `S3 = {...}` line verbatim from an existing example.
 3. Keep it small. The whole examples routine runs in a couple of minutes because no
    example downloads more than a few tens of megabytes, and that is worth
@@ -60,11 +63,13 @@ demonstrate it rather than describing it.
 4. Run it and render the page:
    ```bash
    cd ..
-   python scripts/build_examples.py --run --only 09
+   python scripts/build_examples.py --run --only 12
    just build
    ```
 5. Nothing to register: the page joins the sidebar and the header menu by
-   itself, ordered by the number the file name starts with.
+   itself, ordered by the number the file name starts with. Its card goes into
+   the section of `index.md` whose marker includes that number, for example
+   `<!-- examples-cards: 01-08 -->`; `09-` means 09 and everything after it.
 6. Commit the figure and thumbnail in `assets/examples/` with the updated
    `examples.lock`. Figures are committed on purpose: the docs build stays
    offline and reproducible, and a changed plot arrives as a diff someone

@@ -213,4 +213,5 @@ plt.show()
 #     HEALPix can be laid over a sphere or over the WGS 84 ellipsoid. ERA5
 #     here uses the sphere, IMERG the ellipsoid, which moves the same cell by
 #     up to 14 km. That is less than a tenth of a cell at level 5, so this
-#     example ignores it. At fine levels it is several cells.
+#     example ignores it. At fine levels it matters: see
+#     [the 3 km example](09_regional_flood.md).

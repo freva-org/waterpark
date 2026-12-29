@@ -2,9 +2,9 @@
 
 Below you can find short, complete examples that do something useful with the
 data in the hub. Browse through them an select the example you are interested in.
-Every one of them runs on its own against the public endpoint, needs no
-credentials, and finishes in seconds, because they all work at coarse pyramid
-levels where a global field is a few tens of kilobytes.
+Every one of them runs on its own against the public endpoint and needs no
+credentials. Most finish in seconds, because they work at coarse pyramid levels
+where a global field is small. The regional ones read more and take longer.
 
 They are also a HEALPix tutorial in disguise. The grid makes some things
 easier than a lon/lat grid does and a few things harder, and the examples are
@@ -23,11 +23,19 @@ ordered so that each one introduces exactly one of those.
     CI pipeline, against the live data hub, so if a page renders, the code on
     it worked.
 
-<!-- examples-cards -->
+<!-- examples-cards: 01-08 -->
+
+## Regional grids
+
+Regional stores cover one part of the world in much more detail. They hold only
+the cells of their domain, which changes how you select from them. The last
+example works on any store: it cuts out a country with a shapefile.
+
+<!-- examples-cards: 09- -->
 
 ## Where to go next
 
-The examples stay at coarse levels to stay fast. For the regional stores at
+The examples stay small to stay fast. For the regional stores at
 levels 16 and above, where the full cell axis cannot be held in memory at all
 and every selection has to be index-driven, see
 [Tips and tricks](../high-level-access.md).

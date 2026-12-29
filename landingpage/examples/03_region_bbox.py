@@ -196,3 +196,7 @@ plt.show()
 # pattern through in full for the city-scale stores at level 16 and above,
 # where it is not an optimisation but the only thing that works, and where
 # aligning the cover with the store's chunk size starts to pay as well.
+#
+# This store is global. For one that covers only part of the world, see
+# [the 3 km example](09_regional_flood.md), and for a region that is not a box
+# [the shapefile example](11_shapefile.md).
