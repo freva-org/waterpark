@@ -138,13 +138,13 @@
       "rel": "parent",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "barra2"
+      "title": "BARRA2"
     },
     {
       "rel": "collection",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "barra2"
+      "title": "BARRA2"
     }
   ],
   "assets": {

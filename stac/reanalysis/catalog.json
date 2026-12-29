@@ -22,7 +22,7 @@
       "rel": "child",
       "href": "./barra2/collection.json",
       "type": "application/json",
-      "title": "barra2"
+      "title": "BARRA2"
     },
     {
       "rel": "child",
@@ -40,7 +40,7 @@
       "rel": "child",
       "href": "./icon-dream/collection.json",
       "type": "application/json",
-      "title": "ICON-DREAM"
+      "title": "ICON-DREAM-EU"
     },
     {
       "rel": "preview",

@@ -3,9 +3,9 @@
   "stac_version": "1.1.0",
   "stac_extensions": [],
   "id": "reanalysis-barra2",
-  "title": "barra2",
-  "description": "HEALPix Zarr stores of barra2.",
-  "license": "other",
+  "title": "BARRA2",
+  "description": "Regional reanalysis for Australia of the Bureau of Meteorology, driven by ERA5: BARRA-R2 at about 12 km over Australia, New Zealand and the Maritime Continent, and BARRA-C2 at about 4.4 km over Australia. Hourly from 1979, with pressure levels.",
+  "license": "CC-BY-4.0",
   "keywords": [
     "HEALPix",
     "Zarr",
@@ -134,6 +134,18 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Reanalysis"
+    },
+    {
+      "rel": "about",
+      "href": "https://doi.org/10.1071/ES25032",
+      "type": "text/html",
+      "title": "About this dataset"
+    },
+    {
+      "rel": "preview",
+      "href": "./card.webp",
+      "type": "image/webp",
+      "title": "BARRA2"
     },
     {
       "rel": "item",

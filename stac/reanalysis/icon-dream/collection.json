@@ -3,8 +3,8 @@
   "stac_version": "1.1.0",
   "stac_extensions": [],
   "id": "reanalysis-icon-dream",
-  "title": "ICON-DREAM",
-  "description": "Global reanalysis of the German weather service (DWD) with the ICON model. Hourly and daily.",
+  "title": "ICON-DREAM-EU",
+  "description": "European reanalysis of the German weather service (DWD) with the ICON model at about 6.5 km, nested in ICON-DREAM-Global. Hourly and daily.",
   "license": "CC-BY-4.0",
   "keywords": [
     "HEALPix",
@@ -120,7 +120,7 @@
       "rel": "preview",
       "href": "./card.webp",
       "type": "image/webp",
-      "title": "ICON-DREAM"
+      "title": "ICON-DREAM-EU"
     },
     {
       "rel": "item",
