@@ -25,10 +25,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 
-URL = "s3://reanalysis/healpix/era5/P1M/level_4.zarr"
+URL = "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
+GROUP = "mon/mean/level_04"
 S3 = {"anon": True, "endpoint_url": "https://s3.waterpark.dkrz.de"}
 
-ds = xr.open_zarr(URL, storage_options=S3, chunks=None)
+ds = xr.open_zarr(URL, group=GROUP, storage_options=S3, chunks=None)
 level = ds.attrs["healpix_level"]
 
 longitude = ds["longitude"].values

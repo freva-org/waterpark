@@ -34,16 +34,16 @@ would.
 
 ## Which store an example uses
 
-There is no catalogue file; each script names its own store, at the top,
-where a reader will look. The choices are deliberate and the pages explain
+There is no catalogue file; each script names its own store and group, at
+the top, where a reader will look. The choices are deliberate and the pages explain
 them:
 
 | example | store | why |
 | ------- | ----- | --- |
-| 01, 03, 04 | ERA5 `P1M` level 7 | maps and profiles, where detail is the point |
-| 02, 05, 06 | ERA5 `P1M` level 4 | hundreds of time steps, or cell geometry you can see |
-| 07 | ERA5 `P1M` levels 5 and 4 | checks the pyramid against itself |
-| 08 | ERA5 `P1M` level 5, ngc4008 `P1D` level 5 | cross-dataset comparison |
+| 01, 03, 04 | ERA5 `mon/mean` level 7 | maps and profiles, where detail is the point |
+| 02, 05, 06 | ERA5 `mon/mean` level 4 | hundreds of time steps, or cell geometry you can see |
+| 07 | ERA5 `mon/mean` levels 5 and 4 | checks the pyramid against itself |
+| 08 | ERA5 and GPM IMERG, `mon/mean` level 5 | cross-dataset comparison |
 
 Matching both the level *and* the frequency to the question is the single
 biggest lever anybody has over how long an analysis takes, so the examples

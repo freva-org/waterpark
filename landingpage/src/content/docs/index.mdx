@@ -40,8 +40,8 @@ import "@freva-org/waterpark/styles/landing.css";
 
 ## Compare datasets cell by cell
 
-Two stores on the same grid line up cell for cell, so a model bias against
-ERA5 is a subtraction. Every store holds a range of levels and frequencies as
+Two stores on the same grid line up cell for cell, so comparing ERA5
+with satellite observations is a subtraction. Every store holds a range of levels and frequencies as
 groups: develop against a coarse monthly group, then switch to a finer one in
 the same store.
 
@@ -52,12 +52,12 @@ the same store.
   parts={[
     { text: "reanalysis", name: "kind" },
     { text: "atmos", name: "realm" },
-    { text: "dwd", name: "institute" },
-    { text: "icon-dream", name: "product" },
-    { text: "icon-dream-global-v1.zarr", name: "store" },
+    { text: "ecmwf", name: "institute" },
+    { text: "era5", name: "product" },
+    { text: "era5-wp0.zarr", name: "store" },
     { text: "mon", name: "frequency" },
     { text: "mean", name: "method" },
-    { text: "level_5", name: "level" },
+    { text: "level_05", name: "level" },
   ]}
 />
 
@@ -67,21 +67,24 @@ For high levels and small regions, read
 </div>
 <div class="wp-span">
 
-```python title="bias.py"
+```python title="compare.py"
 import xarray as xr
 
 S3 = {"anon": True, "endpoint_url": "https://s3.waterpark.dkrz.de"}
 
-era5 = xr.open_zarr(
-    "s3://reanalysis/healpix/era5/P1M/level_5.zarr", storage_options=S3, chunks=None
-)
-model = xr.open_zarr(
-    "s3://nextgems/healpix/ngc4008/P1D/level_5.zarr", storage_options=S3, chunks=None
+ERA5 = "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
+IMERG = (
+    "s3://observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg/"
+    "gpm-imerg-final-v07b-wp1.zarr"
 )
 
-bias = (
-    model["tas"].sel(time="2021").mean("time")
-    - era5["tas"].sel(time="2021").mean("time")
+group = "mon/mean/level_05"
+era5 = xr.open_zarr(ERA5, group=group, storage_options=S3, chunks=None)
+imerg = xr.open_zarr(IMERG, group=group, storage_options=S3, chunks=None)
+
+difference = (
+    era5["pr"].sel(time="2021").mean("time")
+    - imerg["pr"].sel(time="2021").mean("time")
 )
 ```
 
