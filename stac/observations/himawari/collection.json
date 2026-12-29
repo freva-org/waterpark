@@ -1,0 +1,98 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "observations-himawari",
+  "title": "himawari",
+  "description": "HEALPix Zarr stores of himawari.",
+  "license": "other",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "atmos",
+    "himawari"
+  ],
+  "providers": [
+    {
+      "name": "JMA-NOAA",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -71.0,
+          180.0,
+          71.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2021-03-23T03:00:00Z",
+          "2026-12-28T23:00:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "experiment": [
+      "nccf"
+    ],
+    "model": [
+      "Himawari-AHI-L2-Clouds"
+    ],
+    "variables": [
+      "clprob",
+      "clt",
+      "cod",
+      "cte",
+      "cth",
+      "ctp",
+      "ctt"
+    ],
+    "time_frequency": [
+      "1hr"
+    ],
+    "time_aggregation": [
+      "point"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Observations"
+    },
+    {
+      "rel": "item",
+      "href": "./himawari-ahi-l2-clouds-nccf-wp1/himawari-ahi-l2-clouds-nccf-wp1.json",
+      "type": "application/geo+json",
+      "title": "himawari-ahi-l2-clouds-nccf-wp1"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "reanalysis-oras5",
+  "title": "oras5",
+  "description": "HEALPix Zarr stores of oras5.",
+  "license": "other",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "ocean",
+    "oras5"
+  ],
+  "providers": [
+    {
+      "name": "ECMWF",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -78.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1979-01-01T00:00:00Z",
+          "2018-12-01T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "experiment": [
+      "opa0",
+      "opa1",
+      "opa2",
+      "opa3",
+      "opa4"
+    ],
+    "model": [
+      "ORAS5"
+    ],
+    "variables": [
+      "deptho",
+      "hfds",
+      "sftof",
+      "siconc",
+      "sithick",
+      "siu",
+      "siv",
+      "so",
+      "sohtc300",
+      "sohtc700",
+      "sohtcbtm",
+      "somxl010",
+      "sos",
+      "t20d",
+      "tauuo",
+      "tauvo",
+      "thetao",
+      "tos",
+      "uo",
+      "vo",
+      "wfo",
+      "zos"
+    ],
+    "time_frequency": [
+      "fx",
+      "mon"
+    ],
+    "time_aggregation": [
+      "mean",
+      "point"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Reanalysis"
+    },
+    {
+      "rel": "item",
+      "href": "./oras5-opa0-wp1/oras5-opa0-wp1.json",
+      "type": "application/geo+json",
+      "title": "oras5-opa0-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./oras5-opa1-wp1/oras5-opa1-wp1.json",
+      "type": "application/geo+json",
+      "title": "oras5-opa1-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./oras5-opa2-wp1/oras5-opa2-wp1.json",
+      "type": "application/geo+json",
+      "title": "oras5-opa2-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./oras5-opa3-wp1/oras5-opa3-wp1.json",
+      "type": "application/geo+json",
+      "title": "oras5-opa3-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./oras5-opa4-wp1/oras5-opa4-wp1.json",
+      "type": "application/geo+json",
+      "title": "oras5-opa4-wp1"
+    }
+  ]
+}

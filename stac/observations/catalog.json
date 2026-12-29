@@ -37,6 +37,12 @@
       "title": "GPM IMERG"
     },
     {
+      "rel": "child",
+      "href": "./himawari/collection.json",
+      "type": "application/json",
+      "title": "himawari"
+    },
+    {
       "rel": "preview",
       "href": "https://waterpark.dkrz.de/assets/previews/observations.webp",
       "type": "image/webp",

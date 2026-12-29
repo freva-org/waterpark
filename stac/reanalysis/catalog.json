@@ -43,6 +43,12 @@
       "title": "ICON-DREAM-EU"
     },
     {
+      "rel": "child",
+      "href": "./oras5/collection.json",
+      "type": "application/json",
+      "title": "oras5"
+    },
+    {
       "rel": "preview",
       "href": "https://waterpark.dkrz.de/assets/previews/reanalysis.webp",
       "type": "image/webp",

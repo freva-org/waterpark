@@ -1,0 +1,667 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "oras5-opa4-wp1",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          -78.0
+        ],
+        [
+          180.0,
+          -78.0
+        ],
+        [
+          180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          90.0
+        ],
+        [
+          -180.0,
+          -78.0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -180.0,
+    -78.0,
+    180.0,
+    90.0
+  ],
+  "properties": {
+    "title": "oras5-opa4-wp1",
+    "datetime": null,
+    "start_datetime": "1979-01-01T00:00:00Z",
+    "end_datetime": "2018-12-01T00:00:00Z",
+    "project": "waterpark",
+    "product": "oras5",
+    "institute": "ECMWF",
+    "model": "ORAS5",
+    "experiment": "opa4",
+    "realm": "ocean",
+    "variables": [
+      "deptho",
+      "hfds",
+      "sftof",
+      "siconc",
+      "sithick",
+      "siu",
+      "siv",
+      "so",
+      "sohtc300",
+      "sohtc700",
+      "sohtcbtm",
+      "somxl010",
+      "sos",
+      "t20d",
+      "tauuo",
+      "tauvo",
+      "thetao",
+      "tos",
+      "uo",
+      "vo",
+      "wfo",
+      "zos"
+    ],
+    "time_frequency": [
+      "fx",
+      "mon"
+    ],
+    "time_aggregation": [
+      "mean",
+      "point"
+    ],
+    "grid_label": "healpix",
+    "level_type": [
+      "2d",
+      "ml"
+    ],
+    "data_category": "reanalysis",
+    "processing_level": "remapped",
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "version": "wp1",
+    "description": "One Zarr store with 18 groups, HEALPix levels 0 to 8, for fx/point, mon/mean.\n\nOpen one group in Python with xarray:\n\n```python\nimport xarray as xr\n\nstore = \"https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr\"\nds = xr.open_dataset(store, engine=\"zarr\", group=\"mon/mean/level_06\")\n```\n\nOr all of them as a tree. This reads only the metadata:\n\n```python\ntree = xr.open_datatree(store, engine=\"zarr\", create_default_indexes=False)\nds = tree[\"mon/mean/level_06\"].to_dataset()\n```\n\nNeeds `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when\nyou use it. A higher HEALPix level has more detail: each one has four times as\nmany cells. Start with a low one.\n\nThe groups:\n\n- `fx/point/level_NN`, NN from 00 to 08\n- `mon/mean/level_NN`, NN from 00 to 08"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "oras5"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "oras5"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "oras5-opa4-wp1.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-00": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_00",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-01": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_01",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-02": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_02",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-03": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_03",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-04": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_04",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-05": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_05",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-06": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_06",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-07": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_07",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-08": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_08",
+      "variables": [
+        "deptho",
+        "sftof"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/fx/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-00": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_00",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_00",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 0,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_00",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-01": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_01",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_01",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 1,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_01",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-02": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_02",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_02",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 2,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_02",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-03": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_03",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_03",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 3,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_03",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-04": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_04",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-05": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_05",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-06": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data",
+        "overview"
+      ],
+      "title": "mon/mean/level_06",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-07": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_07",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "mon-mean-level-08": {
+      "href": "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "mon/mean/level_08",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2018-12-01T00:00:00Z",
+      "variables": [
+        "hfds",
+        "siconc",
+        "sithick",
+        "siu",
+        "siv",
+        "so",
+        "sohtc300",
+        "sohtc700",
+        "sohtcbtm",
+        "somxl010",
+        "sos",
+        "t20d",
+        "tauuo",
+        "tauvo",
+        "thetao",
+        "tos",
+        "uo",
+        "vo",
+        "wfo",
+        "zos"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr/mon/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "reanalysis-oras5"
+}

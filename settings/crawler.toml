@@ -95,6 +95,18 @@ data_type = "observations"
 product = "gpm-imerg"
 realm = "atmos"
 
+[himawari-ahi-l2-clouds-nccf]
+root_path = "s3://observations/atmos/gridded/satellite/jma/himawari"
+drs_format = "waterpark"
+fs_type = "s3"
+[himawari-ahi-l2-clouds-nccf.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[himawari-ahi-l2-clouds-nccf.defaults]
+data_type = "observations"
+product = "himawari"
+realm = "atmos"
+
 [icon-dream-eu-v1]
 root_path = "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-eu-v1-wp1.zarr"
 drs_format = "waterpark"
@@ -526,6 +538,66 @@ endpoint_url = "https://s3.waterpark.dkrz.de"
 data_type = "regional"
 product = "nukleus"
 realm = "atmos"
+
+[oras5-opa0]
+root_path = "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa0-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[oras5-opa0.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[oras5-opa0.defaults]
+data_type = "reanalysis"
+product = "oras5"
+realm = "ocean"
+
+[oras5-opa1]
+root_path = "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa1-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[oras5-opa1.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[oras5-opa1.defaults]
+data_type = "reanalysis"
+product = "oras5"
+realm = "ocean"
+
+[oras5-opa2]
+root_path = "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa2-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[oras5-opa2.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[oras5-opa2.defaults]
+data_type = "reanalysis"
+product = "oras5"
+realm = "ocean"
+
+[oras5-opa3]
+root_path = "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa3-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[oras5-opa3.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[oras5-opa3.defaults]
+data_type = "reanalysis"
+product = "oras5"
+realm = "ocean"
+
+[oras5-opa4]
+root_path = "s3://reanalysis/ocean/ecmwf/oras5/oras5-opa4-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[oras5-opa4.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[oras5-opa4.defaults]
+data_type = "reanalysis"
+product = "oras5"
+realm = "ocean"
 
 # The metadata-crawler dialect of the Waterpark stores, shared by all datasets.
 # bin/waterpark-crawler-config writes the dataset sections and appends this
