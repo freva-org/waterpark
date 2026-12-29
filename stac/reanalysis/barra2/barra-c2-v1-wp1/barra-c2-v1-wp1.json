@@ -1,0 +1,1128 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "barra-c2-v1-wp1",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          108.02,
+          -45.69
+        ],
+        [
+          159.9,
+          -45.69
+        ],
+        [
+          159.9,
+          -5.01
+        ],
+        [
+          108.02,
+          -5.01
+        ],
+        [
+          108.02,
+          -45.69
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    108.02,
+    -45.69,
+    159.9,
+    -5.01
+  ],
+  "properties": {
+    "title": "barra-c2-v1-wp1",
+    "datetime": null,
+    "start_datetime": "1979-01-01T00:00:00Z",
+    "end_datetime": "2026-01-31T23:00:00Z",
+    "project": "waterpark",
+    "product": "barra2",
+    "institute": "BOM",
+    "model": "BARRA-C2",
+    "experiment": "v1",
+    "realm": "atmos",
+    "variables": [
+      "clh",
+      "clivi",
+      "cll",
+      "clm",
+      "clt",
+      "clwvi",
+      "evspsbl",
+      "evspsblpot",
+      "hfls",
+      "hfss",
+      "hurs",
+      "hus",
+      "huss",
+      "orog",
+      "pr",
+      "prhmax",
+      "prsn",
+      "prw",
+      "ps",
+      "psl",
+      "rlds",
+      "rlus",
+      "rlut",
+      "rsds",
+      "rsdsdir",
+      "rsdt",
+      "rsus",
+      "rsut",
+      "sfcWind",
+      "sfcWindmax",
+      "sftlf",
+      "ta",
+      "tas",
+      "tasmax",
+      "tasmin",
+      "ts",
+      "ua",
+      "uas",
+      "va",
+      "vas",
+      "wa",
+      "wsgsmax",
+      "zg",
+      "zmla"
+    ],
+    "time_frequency": [
+      "1hr",
+      "day",
+      "fx"
+    ],
+    "time_aggregation": [
+      "max",
+      "mean",
+      "min",
+      "point"
+    ],
+    "grid_label": "healpix",
+    "level_type": [
+      "2d",
+      "pl"
+    ],
+    "data_category": "reanalysis",
+    "processing_level": "remapped",
+    "driving_model": "ECMWF-ERA5",
+    "healpix_levels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "version": "wp1",
+    "description": "One Zarr store with 35 groups, HEALPix levels 4 to 10, for 1hr/mean, 1hr/point, day/max, day/min, fx/point.\n\nOpen one group in Python with xarray:\n\n```python\nimport xarray as xr\n\nstore = \"https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr\"\nds = xr.open_dataset(store, engine=\"zarr\", group=\"day/max/level_06\")\n```\n\nOr all of them as a tree. This reads only the metadata:\n\n```python\ntree = xr.open_datatree(store, engine=\"zarr\", create_default_indexes=False)\nds = tree[\"day/max/level_06\"].to_dataset()\n```\n\nNeeds `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when\nyou use it. A higher HEALPix level has more detail: each one has four times as\nmany cells. Start with a low one.\n\nThe groups:\n\n- `1hr/mean/level_NN`, NN from 04 to 10\n- `1hr/point/level_NN`, NN from 04 to 10\n- `day/max/level_NN`, NN from 04 to 10\n- `day/min/level_NN`, NN from 04 to 10\n- `fx/point/level_NN`, NN from 04 to 10"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "barra2"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "barra2"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "barra-c2-v1-wp1.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-04": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_04",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-05": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_05",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-06": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_06",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-07": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_07",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-08": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_08",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-09": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_09",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-mean-level-10": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/mean/level_10",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clh",
+        "cll",
+        "clm",
+        "clt",
+        "evspsbl",
+        "evspsblpot",
+        "hfls",
+        "hfss",
+        "pr",
+        "prsn",
+        "rlds",
+        "rlus",
+        "rlut",
+        "rsds",
+        "rsdsdir",
+        "rsdt",
+        "rsus",
+        "rsut"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/mean/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-04": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_04",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-05": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_05",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-06": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_06",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-07": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_07",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-08": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_08",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-09": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_09",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-10": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_10",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T23:00:00Z",
+      "variables": [
+        "clivi",
+        "clwvi",
+        "hurs",
+        "hus",
+        "huss",
+        "prw",
+        "ps",
+        "psl",
+        "sfcWind",
+        "ta",
+        "tas",
+        "ts",
+        "ua",
+        "uas",
+        "va",
+        "vas",
+        "wa",
+        "zg",
+        "zmla"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/1hr/point/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-04": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_04",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-05": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_05",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-06": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data",
+        "overview"
+      ],
+      "title": "day/max/level_06",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-07": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_07",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-08": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_08",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-09": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_09",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-max-level-10": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/max/level_10",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "prhmax",
+        "sfcWindmax",
+        "tasmax",
+        "wsgsmax"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/max/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-04": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_04",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-05": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_05",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-06": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_06",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-07": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_07",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-08": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_08",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-09": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_09",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "day-min-level-10": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "day/min/level_10",
+      "start_datetime": "1979-01-01T00:00:00Z",
+      "end_datetime": "2026-01-31T00:00:00Z",
+      "variables": [
+        "tasmin"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/day/min/level_10",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-04": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_04",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-05": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_05",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-06": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_06",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-07": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_07",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-08": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_08",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-09": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_09",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "fx-point-level-10": {
+      "href": "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "fx/point/level_10",
+      "variables": [
+        "orog",
+        "sftlf"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr/fx/point/level_10",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "reanalysis-barra2"
+}

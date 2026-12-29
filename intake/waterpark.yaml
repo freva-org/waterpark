@@ -6,7 +6,7 @@ metadata:
   index_names:
     all: files
     latest: latest
-  indexed_objects: 6170
+  indexed_objects: 6240
   prefix: waterpark
   schema:
     bbox:
@@ -322,7 +322,7 @@ metadata:
       type: string
       unique: false
   storage_options: {}
-  total_objects: 6170
+  total_objects: 6240
   version: 1
 sources:
   files:

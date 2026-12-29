@@ -3,8 +3,20 @@
 # Anonymous read through the routed public endpoint: the first part of
 # each root_path is the store kind, not a real bucket.
 
+[barra-c2-v1]
+root_path = "s3://reanalysis/atmos/bom/barra2/barra-c2-v1-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[barra-c2-v1.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[barra-c2-v1.defaults]
+data_type = "reanalysis"
+product = "barra2"
+realm = "atmos"
+
 [barra-r2-v1]
-root_path = "s3://reanalysis/atmos/bom/barra2"
+root_path = "s3://reanalysis/atmos/bom/barra2/barra-r2-v1-wp1.zarr"
 drs_format = "waterpark"
 fs_type = "s3"
 [barra-r2-v1.storage_options]
