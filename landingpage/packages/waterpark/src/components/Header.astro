@@ -7,6 +7,7 @@
  * with one link renders as a plain link rather than a menu of one.
  */
 import Default from "@astrojs/starlight/components/Header.astro";
+import { Icon } from "@astrojs/starlight/components";
 
 type Entry = {
   type: "link" | "group";
@@ -15,6 +16,10 @@ type Entry = {
   isCurrent?: boolean;
   entries?: Entry[];
 };
+
+// Pages with `template: splash` have no sidebar, and Starlight then leaves out
+// its menu button too. They get a menu of their own on small screens.
+const { hasSidebar } = Astro.locals.starlightRoute;
 
 const links = (entry: Entry): Entry[] =>
   entry.type === "link" ? [entry] : (entry.entries ?? []).flatMap(links);
@@ -73,6 +78,33 @@ const menus = (Astro.locals.starlightRoute.sidebar as Entry[]).map((entry) => {
       }
     </ul>
   </nav>
+  {
+    !hasSidebar && (
+      <>
+        <button class="wp-small-toggle" type="button" popovertarget="wp-small-menu">
+          <Icon name="bars" class="wp-small-open" />
+          <Icon name="close" class="wp-small-close" />
+          <span class="sr-only">{Astro.locals.t("menuButton.accessibleLabel")}</span>
+        </button>
+        <nav id="wp-small-menu" class="wp-small-menu" popover aria-label="Site">
+          {menus.map((menu) => (
+            <section>
+              <h2>{menu.label}</h2>
+              <ul>
+                {menu.items.map((item) => (
+                  <li>
+                    <a href={item.href} aria-current={item.isCurrent ? "page" : undefined}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </nav>
+      </>
+    )
+  }
 </div>
 
 <script>
@@ -115,7 +147,8 @@ const menus = (Astro.locals.starlightRoute.sidebar as Entry[]).map((entry) => {
   }
 
   /* The menus sit between the site title and search. Below 72rem the
-     sidebar (behind the menu button) carries the same links. */
+     sidebar (behind the menu button) carries the same links, or on pages
+     without a sidebar .wp-small-menu. */
   .wp-menus {
     display: none;
   }
@@ -145,6 +178,58 @@ const menus = (Astro.locals.starlightRoute.sidebar as Entry[]).map((entry) => {
     }
     .wp-header > :global(.header) > :global(.right-group) {
       grid-column: 4;
+    }
+  }
+
+  .wp-small-toggle {
+    display: inline-flex;
+    margin-inline-start: 0.75rem;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 50%;
+    color: var(--sl-color-black);
+    background: var(--sl-color-white);
+    cursor: pointer;
+  }
+  .wp-small-menu {
+    position: fixed;
+    inset: var(--sl-nav-height) 0 0;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 1rem var(--sl-nav-pad-x);
+    border: 0;
+    overflow-y: auto;
+    color: var(--sl-color-white);
+    background: var(--sl-color-black);
+  }
+  .wp-small-menu h2 {
+    margin: 1rem 0 0.25rem;
+    font-size: var(--sl-text-base);
+  }
+  .wp-small-menu ul {
+    padding: 0;
+    list-style: none;
+  }
+  .wp-small-menu a {
+    display: block;
+    padding: 0.4rem 0;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .wp-small-toggle:has(+ :popover-open) .wp-small-open,
+  .wp-small-toggle:not(:has(+ :popover-open)) .wp-small-close {
+    display: none;
+  }
+  @media (max-width: 71.99rem) {
+    :global(body:has(#wp-small-menu:popover-open)) {
+      overflow: hidden;
+    }
+  }
+  @media (min-width: 72rem) {
+    .wp-small-toggle,
+    .wp-small-menu {
+      display: none;
     }
   }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Pages with `template: splash` had no menu on phones and tablets, because
+  Starlight leaves out its menu button there. They now have one in the header,
+  with the same links as the menus on wide screens.
+
 ## 2612.1.0
 
 - New option `announcements: { url }`: read the notices above the header from any
