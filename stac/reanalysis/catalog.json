@@ -40,13 +40,13 @@
       "rel": "child",
       "href": "./icon-dream/collection.json",
       "type": "application/json",
-      "title": "ICON-DREAM-EU"
+      "title": "ICON-DREAM"
     },
     {
       "rel": "child",
       "href": "./oras5/collection.json",
       "type": "application/json",
-      "title": "oras5"
+      "title": "ORAS5"
     },
     {
       "rel": "preview",

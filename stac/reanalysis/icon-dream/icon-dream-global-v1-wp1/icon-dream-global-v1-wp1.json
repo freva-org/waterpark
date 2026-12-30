@@ -99,13 +99,13 @@
       "rel": "parent",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "ICON-DREAM-EU"
+      "title": "ICON-DREAM"
     },
     {
       "rel": "collection",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "ICON-DREAM-EU"
+      "title": "ICON-DREAM"
     }
   ],
   "assets": {

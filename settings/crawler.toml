@@ -96,7 +96,7 @@ product = "gpm-imerg"
 realm = "atmos"
 
 [himawari-ahi-l2-clouds-nccf]
-root_path = "s3://observations/atmos/gridded/satellite/jma/himawari"
+root_path = "s3://observations/atmos/gridded/satellite/jma/himawari/himawari-ahi-l2-clouds-nccf-wp1.zarr"
 drs_format = "waterpark"
 fs_type = "s3"
 [himawari-ahi-l2-clouds-nccf.storage_options]
@@ -106,6 +106,30 @@ endpoint_url = "https://s3.waterpark.dkrz.de"
 data_type = "observations"
 product = "himawari"
 realm = "atmos"
+
+[himawari-ahi-l2-rain-nccf]
+root_path = "s3://observations/atmos/gridded/satellite/jma/himawari/himawari-ahi-l2-rain-nccf-wp1.zarr"
+drs_format = "waterpark"
+fs_type = "s3"
+[himawari-ahi-l2-rain-nccf.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[himawari-ahi-l2-rain-nccf.defaults]
+data_type = "observations"
+product = "himawari"
+realm = "atmos"
+
+[himawari-ahi-l2-sst-acspo]
+root_path = "s3://observations/ocean/gridded/satellite/jma/himawari"
+drs_format = "waterpark"
+fs_type = "s3"
+[himawari-ahi-l2-sst-acspo.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[himawari-ahi-l2-sst-acspo.defaults]
+data_type = "observations"
+product = "himawari"
+realm = "ocean"
 
 [icon-dream-eu-v1]
 root_path = "s3://reanalysis/atmos/dwd/icon-dream/icon-dream-eu-v1-wp1.zarr"

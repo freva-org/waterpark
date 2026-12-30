@@ -114,13 +114,13 @@
       "rel": "parent",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "oras5"
+      "title": "ORAS5"
     },
     {
       "rel": "collection",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "oras5"
+      "title": "ORAS5"
     }
   ],
   "assets": {

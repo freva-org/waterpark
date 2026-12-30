@@ -1,0 +1,285 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json"
+  ],
+  "id": "himawari-ahi-l2-sst-acspo-wp1",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          -71.0
+        ],
+        [
+          180.0,
+          -71.0
+        ],
+        [
+          180.0,
+          71.0
+        ],
+        [
+          -180.0,
+          71.0
+        ],
+        [
+          -180.0,
+          -71.0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -180.0,
+    -71.0,
+    180.0,
+    71.0
+  ],
+  "properties": {
+    "title": "himawari-ahi-l2-sst-acspo-wp1",
+    "datetime": null,
+    "start_datetime": "2019-12-10T00:00:00Z",
+    "end_datetime": "2022-12-13T04:00:00Z",
+    "project": "waterpark",
+    "product": "himawari",
+    "institute": "NOAA-STAR",
+    "model": "Himawari-AHI-L2P-SST",
+    "experiment": "acspo",
+    "realm": "ocean",
+    "variables": [
+      "dt_analysis",
+      "sses_bias",
+      "sses_sd",
+      "sst",
+      "sst_frac"
+    ],
+    "time_frequency": "1hr",
+    "time_aggregation": "point",
+    "grid_label": "healpix",
+    "level_type": "2d",
+    "data_category": "observations",
+    "processing_level": "remapped",
+    "healpix_levels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "version": "wp1",
+    "description": "One Zarr store with 7 groups, HEALPix levels 4 to 10, for 1hr/point.\n\nOpen one group in Python with xarray:\n\n```python\nimport xarray as xr\n\nstore = \"https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr\"\nds = xr.open_dataset(store, engine=\"zarr\", group=\"1hr/point/level_06\")\n```\n\nOr all of them as a tree. This reads only the metadata:\n\n```python\ntree = xr.open_datatree(store, engine=\"zarr\", create_default_indexes=False)\nds = tree[\"1hr/point/level_06\"].to_dataset()\n```\n\nNeeds `pip install -U xarray zarr fsspec aiohttp`. Data is only downloaded when\nyou use it. A higher HEALPix level has more detail: each one has four times as\nmany cells. Start with a low one.\n\nThe groups:\n\n- `1hr/point/level_NN`, NN from 04 to 10"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "himawari"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "himawari"
+    }
+  ],
+  "assets": {
+    "zarr": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "himawari-ahi-l2-sst-acspo-wp1.zarr",
+      "description": "The whole Zarr tree; each group is an asset of its own.",
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-04": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_04",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_04",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 4,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_04",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-05": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_05",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_05",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 5,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_05",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-06": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_06",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data",
+        "overview"
+      ],
+      "title": "1hr/point/level_06",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 6,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_06",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-07": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_07",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_07",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 7,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_07",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-08": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_08",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_08",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 8,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_08",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-09": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_09",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_09",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 9,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_09",
+          "title": "HTTPS"
+        }
+      }
+    },
+    "1hr-point-level-10": {
+      "href": "s3://observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_10",
+      "type": "application/vnd+zarr",
+      "roles": [
+        "data"
+      ],
+      "title": "1hr/point/level_10",
+      "start_datetime": "2019-12-10T00:00:00Z",
+      "end_datetime": "2022-12-13T04:00:00Z",
+      "variables": [
+        "dt_analysis",
+        "sses_bias",
+        "sses_sd",
+        "sst",
+        "sst_frac"
+      ],
+      "healpix_level": 10,
+      "alternate": {
+        "https": {
+          "href": "https://s3.waterpark.dkrz.de/observations/ocean/gridded/satellite/jma/himawari/himawari-ahi-l2-sst-acspo-wp1.zarr/1hr/point/level_10",
+          "title": "HTTPS"
+        }
+      }
+    }
+  },
+  "collection": "observations-himawari"
+}

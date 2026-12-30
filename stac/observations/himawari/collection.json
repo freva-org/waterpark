@@ -10,11 +10,18 @@
     "HEALPix",
     "Zarr",
     "atmos",
-    "himawari"
+    "himawari",
+    "ocean"
   ],
   "providers": [
     {
       "name": "JMA-NOAA",
+      "roles": [
+        "producer"
+      ]
+    },
+    {
+      "name": "NOAA-STAR",
       "roles": [
         "producer"
       ]
@@ -34,7 +41,7 @@
     "temporal": {
       "interval": [
         [
-          "2021-03-23T03:00:00Z",
+          "2019-12-10T00:00:00Z",
           "2026-12-28T23:00:00Z"
         ]
       ]
@@ -42,10 +49,13 @@
   },
   "summaries": {
     "experiment": [
+      "acspo",
       "nccf"
     ],
     "model": [
-      "Himawari-AHI-L2-Clouds"
+      "Himawari-AHI-L2-Clouds",
+      "Himawari-AHI-L2-Rain",
+      "Himawari-AHI-L2P-SST"
     ],
     "variables": [
       "clprob",
@@ -54,7 +64,13 @@
       "cte",
       "cth",
       "ctp",
-      "ctt"
+      "ctt",
+      "dt_analysis",
+      "pr",
+      "sses_bias",
+      "sses_sd",
+      "sst",
+      "sst_frac"
     ],
     "time_frequency": [
       "1hr"
@@ -93,6 +109,18 @@
       "href": "./himawari-ahi-l2-clouds-nccf-wp1/himawari-ahi-l2-clouds-nccf-wp1.json",
       "type": "application/geo+json",
       "title": "himawari-ahi-l2-clouds-nccf-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./himawari-ahi-l2-rain-nccf-wp1/himawari-ahi-l2-rain-nccf-wp1.json",
+      "type": "application/geo+json",
+      "title": "himawari-ahi-l2-rain-nccf-wp1"
+    },
+    {
+      "rel": "item",
+      "href": "./himawari-ahi-l2-sst-acspo-wp1/himawari-ahi-l2-sst-acspo-wp1.json",
+      "type": "application/geo+json",
+      "title": "himawari-ahi-l2-sst-acspo-wp1"
     }
   ]
 }

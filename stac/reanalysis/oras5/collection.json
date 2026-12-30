@@ -3,9 +3,9 @@
   "stac_version": "1.1.0",
   "stac_extensions": [],
   "id": "reanalysis-oras5",
-  "title": "oras5",
-  "description": "HEALPix Zarr stores of oras5.",
-  "license": "other",
+  "title": "ORAS5",
+  "description": "Ocean and sea-ice reanalysis of ECMWF at about 0.25 deg with 75 depth levels: monthly temperature, salinity, currents, sea level, heat content, fluxes and sea ice, 1979-2018, five ensemble members.",
+  "license": "CC-BY-4.0",
   "keywords": [
     "HEALPix",
     "Zarr",
@@ -110,6 +110,18 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Reanalysis"
+    },
+    {
+      "rel": "about",
+      "href": "https://doi.org/10.5194/os-15-779-2019",
+      "type": "text/html",
+      "title": "About this dataset"
+    },
+    {
+      "rel": "preview",
+      "href": "./card.webp",
+      "type": "image/webp",
+      "title": "ORAS5"
     },
     {
       "rel": "item",
