@@ -129,6 +129,20 @@ def read(ds: xr.Dataset, variable: str, when: int, positions: np.ndarray) -> np.
     return out
 
 
+def ellipsoid(ds: xr.Dataset) -> str:
+    """The shape of the Earth the cells of *ds* are laid over.
+
+    Stores from the recipes use WGS 84 and say so in ``crs``. A ``crs`` without
+    an ellipsoid means a sphere, as in ERA5 and ERA5-Land. The wrong one moves
+    the data by up to 14 km.
+    """
+    if "crs" not in ds.variables:
+        return "WGS84"
+    attrs = ds["crs"].attrs
+    named = {"reference_ellipsoid_name", "semi_major_axis", "inverse_flattening"}
+    return "WGS84" if named & attrs.keys() else "sphere"
+
+
 def field(picture: Picture, lons: np.ndarray, lats: np.ndarray) -> np.ndarray:
     """The data on the pixels; NaN where there is none."""
     level = int(picture.group.rsplit("_", 1)[1])
@@ -139,7 +153,9 @@ def field(picture: Picture, lons: np.ndarray, lats: np.ndarray) -> np.ndarray:
     if abs(times[when] - np.datetime64(picture.time)) > np.timedelta64(1, "D"):
         raise ValueError(f"{picture.store}: nothing near {picture.time}")
     seen = np.isfinite(lons)
-    cells = nested.lonlat_to_healpix(lons[seen], lats[seen], level).astype("int64")
+    shape = ellipsoid(ds)
+    cells = nested.lonlat_to_healpix(lons[seen], lats[seen], level, ellipsoid=shape)
+    cells = cells.astype("int64")
     wanted, back = np.unique(cells, return_inverse=True)
     if ds.sizes["cell"] == 12 * 4**level:
         positions, there = wanted, np.ones(wanted.size, bool)
@@ -154,7 +170,7 @@ def field(picture: Picture, lons: np.ndarray, lats: np.ndarray) -> np.ndarray:
     out = np.full(lons.shape, np.nan)
     out[seen] = (values * picture.scale + picture.offset)[back]
     valid = np.isfinite(out)
-    print(f"  {np.datetime_as_string(times[when], 'm')}, {100 * valid.mean():.0f} % of the "
+    print(f"  {np.datetime_as_string(times[when], 'm')}, {shape}, {100 * valid.mean():.0f} % of the "
           f"pixels, 1/50/99 %: {np.nanpercentile(out, [1, 50, 99]).round(2)}", flush=True)
     return out
 
