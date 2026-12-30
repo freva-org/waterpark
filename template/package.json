@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.42.7",
-    "@freva-org/waterpark": "2612.1.0",
+    "@freva-org/waterpark": "2612.1.1",
     "astro": "7.5.3",
     "sharp": "0.35.6"
   }

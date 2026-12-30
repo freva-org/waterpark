@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2612.1.1
 
 - Pages with `template: splash` had no menu on phones and tablets, because
   Starlight leaves out its menu button there. They now have one in the header,
