@@ -53,7 +53,7 @@ def cells_in_region(region, level):
     box, _, _ = nested.zone_coverage(tuple(region.total_bounds), level)
     box = np.sort(np.asarray(box).astype("int64"))
     lon, lat = nested.healpix_to_lonlat(box.astype("uint64"), level)
-    lon = np.where(np.asarray(lon) > 180, np.asarray(lon) - 360, lon)
+    lon = (np.asarray(lon) + 180) % 360 - 180  # -180 to 180, like the shapefile
 
     # Two coordinates along one dimension: regionmask sees a list of points.
     lon = xr.DataArray(lon, dims="cell")
