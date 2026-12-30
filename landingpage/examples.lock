@@ -16,7 +16,7 @@ figure = "cdb2779fe97deea511bb4be60c3f538d85ee97ec4425af4a33851a42960a22e0"
 
 [examples.03_region_bbox_py]
 file = "03_region_bbox.py"
-script = "5fd629182ad269d3382966baecac3a96efdac22da1c95a9dc601358986bf45e4"
+script = "5ff093c800a2174cc8674e0f72fc7a51a855ab177e00f21767a6f3e3551a55bd"
 figure = "b6aa03526058f4a2b9851e75088dc94855f7e82cdaef9b37e0dd68d845013604"
 
 [examples.04_zonal_mean_py]
@@ -41,5 +41,15 @@ figure = "bfdf026fe6dfb4ebb1abd2109b81dbe99cc83b5ab5d1a301b397b69ba5e23368"
 
 [examples.08_cross_dataset_py]
 file = "08_cross_dataset.py"
-script = "2afbb4b849a385e242c6deef16eb79b7e4262827c5f0a3702bc539b896e28c0b"
+script = "f083f3632516ee2c961ea46a41a353b55c76ef79ab51c58cded7098adef25a22"
 figure = "f2fb976673505a6c05c831907f5c7627c14af880b6a141c8b19caa995f35813d"
+
+[examples.09_regional_flood_py]
+file = "09_regional_flood.py"
+script = "9fa5c887dc683e0be01e7f546b7a7ddcc2f8320f8277c15a91fa17c177c85988"
+figure = "c9d67b571911f662b9cdab6db19c20a1d11af7a43bf1ed9884ef6db271b3e156"
+
+[examples.11_shapefile_py]
+file = "11_shapefile.py"
+script = "8a66f3a60ba49a1cfe07be56d665088f7891007b6176fae31d0eee1fff05b7a7"
+figure = "bbcdba5d969ecc2691c0f871b4957a0722b424d6084c6bd18788443c9666184f"
