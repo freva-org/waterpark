@@ -104,9 +104,10 @@ imerg_mean = annual_mean(imerg_months)
 # 12288 patches of the Earth, so subtraction is defined. No weights file, no
 # interpolation, and no target grid to agree on.
 #
-# IMERG has gaps at high latitudes. They are NaN, and they stay NaN in the
-# difference, so only cells that both datasets have are compared. Take the
-# two means over those cells as well, or they describe different areas.
+# In 2021 both datasets have a value in every cell. Satellite products often
+# have gaps, though. A gap is NaN and stays NaN in the difference, so the
+# code takes both means over the cells that both have. Otherwise they would
+# describe different areas.
 
 # %%
 difference = era5_mean.values - imerg_mean.values
