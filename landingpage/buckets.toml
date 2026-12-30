@@ -27,3 +27,9 @@ label = "Global climate and storm-resolving simulations"
 name = "regional"
 title = "Regional models"
 label = "Detailed climate simulations for single regions of the world, past and future"
+
+[[bucket]]
+name = "global-hackathon-27"
+title = "Global Hackathon 2027"
+label = "Model output prepared for the Global Hackathon in June 2027"
+href = "https://github.com/km-scale/data-forge"
