@@ -40,7 +40,7 @@
       "rel": "child",
       "href": "./himawari/collection.json",
       "type": "application/json",
-      "title": "himawari"
+      "title": "Himawari"
     },
     {
       "rel": "preview",

@@ -88,13 +88,13 @@
       "rel": "parent",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "himawari"
+      "title": "Himawari"
     },
     {
       "rel": "collection",
       "href": "../collection.json",
       "type": "application/json",
-      "title": "himawari"
+      "title": "Himawari"
     }
   ],
   "assets": {
