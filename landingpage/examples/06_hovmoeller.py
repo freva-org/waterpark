@@ -15,7 +15,7 @@ difference between a figure and a coffee break.
 # hundred pixels along its time axis covering four decades. Monthly is
 # already finer than the plot can show.
 #
-# Reading the hourly store and averaging it down would move seven hundred
+# Reading the hourly group and averaging it down would move seven hundred
 # times the bytes to draw exactly the same picture.
 
 # %%
@@ -24,10 +24,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 
-URL = "s3://reanalysis/healpix/era5/P1M/level_4.zarr"
+URL = "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
+GROUP = "mon/mean/level_04"
 S3 = {"anon": True, "endpoint_url": "https://s3.waterpark.dkrz.de"}
 
-ds = xr.open_zarr(URL, storage_options=S3, chunks=None)
+ds = xr.open_zarr(URL, group=GROUP, storage_options=S3, chunks=None)
 level = ds.attrs["healpix_level"]
 
 field = ds["tas"].sel(time=slice("1980", "2024"))
@@ -37,7 +38,7 @@ print(f"{field.sizes['time']} months x {field.sizes['cell']} cells, "
 # %% [md]
 # Level 4 for the same reason: a zonal mean has no longitudinal detail left
 # in it, and 63 rings is already more than the figure resolves vertically.
-# The level in the URL and the frequency in the URL are two independent
+# The level and the frequency in the group name are two independent
 # knobs, and both should be turned down to whatever the question actually
 # needs.
 #

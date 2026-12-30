@@ -3,25 +3,26 @@ Comparing two datasets without regridding
 
 This is the example the hub exists for.
 
-Comparing a model run against a reanalysis normally starts with a day of
-grid work: find the two grids, pick a common target, choose a remapping
-scheme, generate weights, argue about conservative versus bilinear, and
-discover afterwards that the difference field has a suspicious pattern at
-the poles. The comparison itself is the easy part and it is never where the
-time goes.
+Comparing a reanalysis against satellite observations normally starts with a
+day of grid work: find the two grids, pick a common target, choose a
+remapping scheme, generate weights, argue about conservative versus
+bilinear, and discover afterwards that the difference field has a suspicious
+pattern at the poles. The comparison itself is the easy part and it is never
+where the time goes.
 
-Both stores below are HEALPix, nested, on the same sphere. Cell `i` at level
-5 is the same patch of the planet in both files, by construction, because
-the grid is defined by the index rather than agreed by convention. So the
-grid work is not simplified here. It is absent.
+Both stores below are HEALPix, nested, at the same level. Cell `i` is the
+same patch of the planet in both, by construction, because the grid is
+defined by the index rather than agreed by convention. So the grid work is
+not simplified here. It is absent.
 """
 
 # %% [md]
 # ## The two stores
 #
-# ECMWF's ERA5 reanalysis and the nextGEMS ICON cycle-4 run, from different
-# institutions through different pipelines, both published at HEALPix level
-# 5. One is monthly, the other daily.
+# Precipitation from ECMWF's ERA5 reanalysis and from NASA's GPM IMERG, which
+# merges satellite and rain gauge measurements. They come from different
+# institutions through different pipelines, and both have a monthly group at
+# HEALPix level 5.
 
 # %%
 import cartopy.crs as ccrs
@@ -31,153 +32,155 @@ import xarray as xr
 from healpix_geo import nested
 
 S3 = {"anon": True, "endpoint_url": "https://s3.waterpark.dkrz.de"}
-ERA5 = "s3://reanalysis/healpix/era5/P1M/level_5.zarr"
-MODEL = "s3://nextgems/healpix/ngc4008/P1D/level_5.zarr"
+ERA5 = "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
+IMERG = (
+    "s3://observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg/"
+    "gpm-imerg-final-v07b-wp1.zarr"
+)
+LEVEL = 5
+GROUP = f"mon/mean/level_{LEVEL:02d}"
 
-era5 = xr.open_zarr(ERA5, storage_options=S3, chunks=None)
-model = xr.open_zarr(MODEL, storage_options=S3, chunks=None)
+era5 = xr.open_zarr(ERA5, group=GROUP, storage_options=S3, chunks=None)
+imerg = xr.open_zarr(IMERG, group=GROUP, storage_options=S3, chunks=None)
 
-for name, store in (("ERA5", era5), ("ngc4008", model)):
+for name, store in (("ERA5", era5), ("IMERG", imerg)):
     print(
-        f"{name:8s} level {store.attrs.get('healpix_level', '7')}, "
-        f"{store.sizes['cell']:6d} cells, "
-        f"{store.sizes['time']:6d} time steps"
+        f"{name:5s} {store.sizes['cell']} cells, {store.sizes['time']} months, "
+        f"pr in {store['pr'].attrs.get('units')}"
     )
 
-assert era5.sizes["cell"] == model.sizes["cell"]
+assert era5.sizes["cell"] == imerg.sizes["cell"] == 12 * 4**LEVEL
 
 # %% [md]
-# ## Three things have to line up
+# ## Four things have to line up
 #
-# Variable, level and time. Only the middle one is a grid problem, and it is
-# the one that turns out to be free.
+# Variable, units, level and time. Only the level is a grid problem, and it
+# is the one that turns out to be free.
 #
-# **Variable.** Both of these happen to use CMOR names, so `tas` is `tas` in
-# each. Do not count on it: the hub carries stores using ECMWF short names
-# and stores using native model names, and no amount of clever indexing
-# fixes a naming difference. That is a lookup table you write once.
+# **Variable and units.** Both stores call precipitation `pr` and give it in
+# kg m-2 s-1. Multiplied by the 86400 seconds of a day, that is millimetres
+# per day.
 #
-# **Level.** Equal, so there is nothing to do. Had the model been a level
-# finer, `model.coarsen(cell=4).mean()` would have been the entire
-# adjustment, as in the [previous example](07_pyramid_levels.md).
+# **Level.** Equal, so there is nothing to do. Had one been a level finer,
+# `coarsen(cell=4).mean()` would have been the entire adjustment, as in the
+# [previous example](07_pyramid_levels.md).
 #
-# **Time.** A monthly mean series and a daily mean series, both reduced to
-# one annual mean. Neither reduction is a plain `.mean("time")`: months have
-# different lengths, so the monthly series needs day weights, and the daily
-# series needs a check that the year is actually complete.
+# **Time.** Both are monthly, but look at the time stamps:
 
 # %%
 YEAR = "2021"
+SECONDS_PER_DAY = 86400
 
-era5_months = era5["tas"].sel(time=YEAR)
-model_days = model["tas"].sel(time=YEAR)
+era5_months = era5["pr"].sel(time=YEAR)
+imerg_months = imerg["pr"].sel(time=YEAR)
 
-days_in_month = era5_months["time"].dt.days_in_month
-era5_mean = ((era5_months * days_in_month).sum("time") / days_in_month.sum()).load()
-model_mean = model_days.mean("time").load()
+print("ERA5 ", era5_months["time"].values[0])
+print("IMERG", imerg_months["time"].values[0])
 
-print(f"{era5_months.sizes['time']} ERA5 months, {model_days.sizes['time']} model days")
-print(
-    f"month lengths {int(days_in_month.min())}-{int(days_in_month.max())}, "
-    f"summing to {int(days_in_month.sum())}"
-)
+# %% [md]
+# !!! warning "Same month, different time stamp"
+#
+#     One dataset marks a month at midnight, the other at noon. xarray only
+#     subtracts time steps whose stamps are equal, so `era5 - imerg` on the
+#     monthly fields gives an empty result and no error. Average over time
+#     first, as below, or give both the same time axis.
+#
+# Months have different lengths, so the annual mean weights them by their
+# number of days.
+
+# %%
+def annual_mean(months):
+    days = months["time"].dt.days_in_month
+    return (months.weighted(days).mean("time") * SECONDS_PER_DAY).load()
+
+
+era5_mean = annual_mean(era5_months)
+imerg_mean = annual_mean(imerg_months)
 
 # %% [md]
 # ## The comparison
 #
 # And that is it. Two arrays of 12288 numbers each, describing the same
 # 12288 patches of the Earth, so subtraction is defined. No weights file, no
-# interpolation, no target grid to agree on, and nothing that needed to be
-# told where the poles are.
+# interpolation, and no target grid to agree on.
+#
+# In 2021 both datasets have a value in every cell. Satellite products often
+# have gaps, though. A gap is NaN and stays NaN in the difference, so the
+# code takes both means over the cells that both have. Otherwise they would
+# describe different areas.
 
 # %%
-bias = model_mean.values - era5_mean.values
+difference = era5_mean.values - imerg_mean.values
+both = np.isfinite(difference)
 
-print(f"mean bias  {bias.mean():+.2f} K")
-print(f"rms  bias  {np.sqrt((bias**2).mean()):.2f} K")
-print(f"worst cell {np.abs(bias).max():.2f} K")
+print(f"cells with data in both: {both.sum()} of {both.size}")
+print(f"ERA5 mean        {era5_mean.values[both].mean():.2f} mm/day")
+print(f"IMERG mean       {imerg_mean.values[both].mean():.2f} mm/day")
+print(f"mean difference  {difference[both].mean():+.2f} mm/day")
+print(f"rms  difference  {np.sqrt((difference[both] ** 2).mean()):.2f} mm/day")
 
 # %% [md]
-# The global mean bias is an unweighted mean over cells, and correct for the
-# reason given in the [equal area example](02_global_mean.md).
+# These are unweighted means over cells, and correct for the reason given in
+# the [equal area example](02_global_mean.md).
 #
 # ## The plot
 
 # %%
-level = era5.attrs["healpix_level"]
-latitude = era5["latitude"].values
-_, rings = np.unique(np.round(latitude, 8), return_inverse=True)
-ring_lat = np.array([latitude[rings == r][0] for r in range(rings.max() + 1)])
-zonal_bias = np.array([bias[rings == r].mean() for r in range(rings.max() + 1)])
+_, rings = np.unique(np.round(era5["latitude"].values, 8), return_inverse=True)
+ring = xr.DataArray(rings, dims="cell", name="ring")
+ring_lat = xr.DataArray(era5["latitude"].values, dims="cell").groupby(ring).first()
+
+
+def zonal_mean(values):
+    return xr.DataArray(np.where(both, values, np.nan), dims="cell").groupby(ring).mean()
 
 
 def rasterize(values, nlon=1080, nlat=540):
     lon = np.linspace(-180, 180, nlon)
     lat = np.linspace(90, -90, nlat)
     mesh_lon, mesh_lat = np.meshgrid(lon, lat)
-    cells = nested.lonlat_to_healpix(mesh_lon.ravel(), mesh_lat.ravel(), level)
+    cells = nested.lonlat_to_healpix(mesh_lon.ravel(), mesh_lat.ravel(), LEVEL)
     return np.asarray(values)[cells.astype("int64")].reshape(mesh_lat.shape), lon, lat
 
 
-vmin = float(min(era5_mean.values.min(), model_mean.values.min()))
-vmax = float(max(era5_mean.values.max(), model_mean.values.max()))
-span = float(np.percentile(np.abs(bias), 99))
+vmax = float(np.nanpercentile(imerg_mean.values, 99))
+span = float(np.nanpercentile(np.abs(difference), 99))
+panels = [
+    (f"ERA5 {YEAR}", era5_mean.values, dict(cmap="YlGnBu", vmin=0, vmax=vmax)),
+    (f"GPM IMERG {YEAR}", imerg_mean.values, dict(cmap="YlGnBu", vmin=0, vmax=vmax)),
+    ("ERA5 minus IMERG", difference, dict(cmap="BrBG", vmin=-span, vmax=span)),
+]
 
 fig = plt.figure(figsize=(12, 6.6), layout="constrained")
 
-for index, (title, values) in enumerate(
-    [
-        (f"ERA5 {YEAR}", era5_mean.values),
-        (f"nextGEMS ngc4008 {YEAR}", model_mean.values),
-    ],
-    start=1,
-):
+for index, (title, values, colours) in enumerate(panels, start=1):
     raster, lon, lat = rasterize(values)
     ax = fig.add_subplot(2, 2, index, projection=ccrs.Robinson())
+    ax.set_facecolor("0.85")
     ax.coastlines(linewidth=0.3, color="0.3")
     ax.set_global()
     mesh = ax.pcolormesh(
-        lon,
-        lat,
-        raster,
-        cmap="RdYlBu_r",
-        vmin=vmin,
-        vmax=vmax,
-        shading="auto",
-        transform=ccrs.PlateCarree(),
+        lon, lat, raster, shading="auto", transform=ccrs.PlateCarree(), **colours
     )
     ax.set_title(title, fontsize=10)
-    fig.colorbar(mesh, ax=ax, shrink=0.72, pad=0.02, label="K")
-
-raster, lon, lat = rasterize(bias)
-ax = fig.add_subplot(2, 2, 3, projection=ccrs.Robinson())
-ax.coastlines(linewidth=0.3, color="0.3")
-ax.set_global()
-mesh = ax.pcolormesh(
-    lon,
-    lat,
-    raster,
-    cmap="RdBu_r",
-    vmin=-span,
-    vmax=span,
-    shading="auto",
-    transform=ccrs.PlateCarree(),
-)
-ax.set_title("model minus reanalysis", fontsize=10)
-fig.colorbar(mesh, ax=ax, shrink=0.72, pad=0.02, label="K")
+    fig.colorbar(mesh, ax=ax, shrink=0.72, pad=0.02, label="mm/day", extend="max"
+                 if index < 3 else "both")
 
 ax_zonal = fig.add_subplot(2, 2, 4)
-ax_zonal.plot(zonal_bias, ring_lat, color="#c62828", lw=1.6)
-ax_zonal.axvline(0.0, color="0.4", lw=0.8)
+ax_zonal.plot(zonal_mean(era5_mean.values), ring_lat, color="#1565c0", lw=1.6,
+              label="ERA5")
+ax_zonal.plot(zonal_mean(imerg_mean.values), ring_lat, color="#c62828", lw=1.6,
+              label="GPM IMERG")
 ax_zonal.set_yticks(np.arange(-90, 91, 30))
 ax_zonal.set_ylim(-90, 90)
-ax_zonal.set_xlabel("bias [K]")
+ax_zonal.set_xlabel("precipitation [mm/day]")
 ax_zonal.set_ylabel("latitude [deg]")
-ax_zonal.set_title("zonal mean bias", fontsize=10)
+ax_zonal.set_title("zonal mean, cells with data in both", fontsize=10)
 ax_zonal.grid(alpha=0.3)
+ax_zonal.legend(frameon=False)
 
 fig.suptitle(
-    f"{YEAR} annual mean tas, ngc4008 against ERA5, level {level}, "
+    f"{YEAR} annual mean precipitation, ERA5 against GPM IMERG, level {LEVEL}, "
     "no regridding anywhere",
     fontsize=12,
 )
@@ -193,19 +196,22 @@ plt.show()
 # The grid stopped being a problem, which means the remaining problems are
 # the interesting ones, and they are all scientific:
 #
-# - **The two `tas` fields are not the same thing.** ERA5's is a diagnostic
-#   from a reanalysis with data assimilation; the model's is a diagnostic
-#   from a free-running simulation. A free run has no reason to reproduce a
-#   particular year's weather, so day-to-day agreement is not expected and
-#   only the climatology is worth reading.
-# - **One year is a short climatology.** The bias field contains a real
-#   model bias plus one realisation of internal variability, and the figure
-#   cannot tell you which is which. Widen `YEAR` before drawing any
-#   conclusion from it.
-# - **Sea ice and orography dominate the extremes.** The largest values in
-#   the difference map are where the two datasets disagree about what is at
-#   the surface, not where they disagree about the atmosphere. That is worth
-#   masking before quoting a number.
+# - **Neither dataset is the truth.** ERA5 precipitation comes from a weather
+#   model held close to observations. IMERG is an estimate from satellites,
+#   adjusted with rain gauges where there are any. A difference says that
+#   they disagree, not which one is wrong.
+# - **One year is short.** Widen `YEAR` to a slice of several years before
+#   drawing any conclusion from the pattern.
+# - **High latitudes are hard for IMERG.** Snowfall and ice-covered ground are
+#   difficult to measure from space, so read the differences there with
+#   particular care.
 #
 # Those are questions about climate, not about file formats, which is the
 # point.
+#
+# !!! note "Sphere or ellipsoid"
+#
+#     HEALPix can be laid over a sphere or over the WGS 84 ellipsoid. ERA5
+#     here uses the sphere, IMERG the ellipsoid, which moves the same cell by
+#     up to 14 km. That is less than a tenth of a cell at level 5, so this
+#     example ignores it. At fine levels it is several cells.

@@ -9,9 +9,9 @@
 # same place: the docs build renders committed figures and never touches S3,
 # and the examples workflow runs the examples and never builds the site.
 
-xarray~=2024.10
-zarr~=2.18
-s3fs~=2024.10          # the S3 filesystem behind the s3:// URLs
+xarray~=2026.12
+zarr~=3.5              # the hub has stores in Zarr format 2 and 3
+s3fs~=2026.9           # the S3 filesystem behind the s3:// URLs
 numpy~=2.1
 matplotlib~=3.9
 cartopy~=0.24          # coastlines

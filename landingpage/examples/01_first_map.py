@@ -17,6 +17,10 @@ everybody makes on the way.
 # Nothing here is HEALPix-specific. It is a public Zarr store on S3, so an
 # anonymous client and an endpoint URL are the whole of the access story.
 #
+# A store holds many versions of the same data, one per group. The group
+# name says which: `mon/mean/level_07` is monthly, a mean, at HEALPix
+# level 7.
+#
 # `chunks=None` gives plain lazy Zarr-backed arrays that slice in the size
 # of the selection, rather than dask arrays whose chunk grid is built
 # eagerly from the global shape. At these levels either would work. At the
@@ -30,10 +34,11 @@ import numpy as np
 import xarray as xr
 from healpix_geo import nested
 
-URL = "s3://reanalysis/healpix/era5/P1M/level_7.zarr"
+URL = "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
+GROUP = "mon/mean/level_07"
 S3 = {"anon": True, "endpoint_url": "https://s3.waterpark.dkrz.de"}
 
-ds = xr.open_zarr(URL, storage_options=S3, chunks=None)
+ds = xr.open_zarr(URL, group=GROUP, storage_options=S3, chunks=None)
 print(ds)
 
 # %% [md]
@@ -126,15 +131,15 @@ plt.show()
 #
 # ## Picking a level
 #
-# This store is a pyramid. The same field is written at every level, and
-# changing one number in the URL changes how much you download:
+# This store is a pyramid. The same field is written at levels 0 to 7, and
+# changing one number in the group changes how much you download:
 #
 # | level | cells | one monthly field |
 # | ----- | ----- | ----------------- |
 # | 4     | 3 072 | 25 KB             |
 # | 5     | 12 288 | 98 KB            |
+# | 6     | 49 152 | 393 KB           |
 # | 7     | 196 608 | 1.6 MB          |
-# | 8     | 786 432 | 6.3 MB          |
 #
 # Level 7 is used here because the figure is a map and detail is the point.
 # The examples that read hundreds of time steps use level 4 instead, and

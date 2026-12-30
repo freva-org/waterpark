@@ -3,8 +3,8 @@ Moving up and down the pyramid
 
 Every dataset on the hub is stored as a pyramid: the same field written out
 at a series of HEALPix levels, each one four times coarser than the last.
-Choosing a level is normally all you need to do, and the number in the URL
-is the whole of the API.
+Choosing a level is normally all you need to do, and the number at the end
+of the group name is the whole of the API.
 
 Sometimes you need to do it yourself, in memory, on a field you have already
 computed or selected. Nested ordering makes that a reshape. The four
@@ -28,11 +28,12 @@ import xarray as xr
 from healpix_geo import nested
 
 S3 = {"anon": True, "endpoint_url": "https://s3.waterpark.dkrz.de"}
-FINE = "s3://reanalysis/healpix/era5/P1M/level_5.zarr"
-COARSE = "s3://reanalysis/healpix/era5/P1M/level_4.zarr"
+URL = "s3://reanalysis/atmos/ecmwf/era5/era5-wp0.zarr"
+FINE = "mon/mean/level_05"
+COARSE = "mon/mean/level_04"
 
-fine = xr.open_zarr(FINE, storage_options=S3, chunks=None)
-coarse = xr.open_zarr(COARSE, storage_options=S3, chunks=None)
+fine = xr.open_zarr(URL, group=FINE, storage_options=S3, chunks=None)
+coarse = xr.open_zarr(URL, group=COARSE, storage_options=S3, chunks=None)
 
 for name, store in (("fine", fine), ("coarse", coarse)):
     print(f"{name:6s} level {store.attrs['healpix_level']}, "
