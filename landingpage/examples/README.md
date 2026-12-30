@@ -45,7 +45,6 @@ them:
 | 07 | ERA5 `mon/mean` levels 5 and 4 | checks the pyramid against itself |
 | 08 | ERA5 and GPM IMERG, `mon/mean` level 5 | cross-dataset comparison |
 | 09 | NUKLEUS `day/mean` level 11, ERA5 `day/mean` level 7 | regional stores, five days |
-| 10 | BARRA-R2 level 9 and BARRA-C2 level 10, `1hr/mean` | two regional domains and levels, three days |
 | 11 | ERA5-Land `mon/mean` levels 9 and 7 | a mask from a shapefile |
 
 Matching both the level *and* the frequency to the question is the single

@@ -220,5 +220,4 @@ plt.show()
 # which is what the third map shows. Rain gauges would have to decide which
 # one was right.
 #
-# The [next example](10_regional_resolution.md) compares two regional stores
-# that differ in level and in domain.
+# For a region that is not a box, see [the shapefile example](11_shapefile.md).
