@@ -41,5 +41,5 @@ figure = "bfdf026fe6dfb4ebb1abd2109b81dbe99cc83b5ab5d1a301b397b69ba5e23368"
 
 [examples.08_cross_dataset_py]
 file = "08_cross_dataset.py"
-script = "74f8f1688f3ef817368ca9349a703f78b0b15796b5a31b6350700a3e99962a25"
+script = "2afbb4b849a385e242c6deef16eb79b7e4262827c5f0a3702bc539b896e28c0b"
 figure = "f2fb976673505a6c05c831907f5c7627c14af880b6a141c8b19caa995f35813d"
