@@ -39,11 +39,16 @@ anything against S3.
 
 The index page is NOT generated. ``examples/index.md`` is an ordinary
 page, written and edited by hand like every other page on the site, and this
-script only substitutes the card grid into it where it finds the marker::
+script only substitutes the card grids into it where it finds a marker::
 
-    <!-- examples-cards -->
+    <!-- examples-cards: 01-08 -->
+    <!-- examples-cards: 09- -->
 
-Everything around the marker is yours. The marker is an HTML comment, so the
+The numbers say which examples go there, so the page can have sections. An
+open end means "and everything after it", and a marker without numbers takes
+all examples. Every example has to land in exactly one section.
+
+Everything around the markers is yours. A marker is an HTML comment, so the
 source file renders correctly on its own, which means the page can be read on
 GitHub and edited in ``just serve`` with live reload. Prefer this shape for
 anything else that needs machine-generated content on a human-written page:
@@ -95,8 +100,10 @@ SECTION = re.compile(r"^#\s*%%\s*(?:\[(?P<kind>\w+)\])?\s*$")
 
 THUMB_WIDTH = 520
 
-#: Replaced by the card grid in the hand-written index page.
-CARD_MARKER = "<!-- examples-cards -->"
+#: Replaced by a card grid in the hand-written index page.
+CARD_MARKER = re.compile(
+    r"<!-- examples-cards(?::\s*(?P<first>\d+)-(?P<last>\d*))? -->"
+)
 
 DEFAULT_SITE_URL = "https://waterpark.dkrz.de/"
 
@@ -105,15 +112,17 @@ RUN_TIP = """\
 !!! tip "Run it here"
 
     Every code block on this page has a **Try in Python** button. The blocks share one
-    Python session, like notebook cells, so run them in order from the top.{healpix}
+    Python session, like notebook cells, so run them in order from the top.{extra}
     You can edit a block and run it again; **Reset** brings the original back.
     **Open in Notebook** opens the whole lesson in a notebook of its own, with its own session.
 """
 
-HEALPIX_NOTE = (
-    " This example also needs `healpix-geo`: where it is not installed, the blocks"
-    " that use it stop with an import error."
-)
+#: Packages the browser may not have, by the name they are imported under.
+EXTRA_PACKAGES = {
+    "healpix_geo": "healpix-geo",
+    "geopandas": "geopandas",
+    "regionmask": "regionmask",
+}
 ADMONITION = re.compile(r'^!!!\s+(?P<kind>\w+)\s+"(?P<title>[^"]*)"\s*$')
 MD_LINK = re.compile(r"\]\((?P<target>[^)\s]+?\.md)(?P<anchor>#[^)\s]*)?\)")
 
@@ -252,14 +261,28 @@ def figure_markdown(example: Example, present: bool) -> str:
     )
 
 
+def extra_note(source: str) -> str:
+    """Name the packages an example needs that the browser may not have."""
+    needed = [
+        f"`{package}`"
+        for module, package in EXTRA_PACKAGES.items()
+        if re.search(rf"^(?:import|from) {module}\b", source, re.MULTILINE)
+    ]
+    if not needed:
+        return ""
+    names = " and ".join(filter(None, [", ".join(needed[:-1]), needed[-1]]))
+    return (
+        f" This example also needs {names}. If a package is missing in the browser,"
+        " the blocks that use it stop with an import error."
+    )
+
+
 def render(example: Example, present: bool) -> str:
     parts = [
         BANNER.format(name=example.path.name),
         f"# {example.title}\n",
         f"{example.lead}\n",
-        RUN_TIP.format(
-            healpix=HEALPIX_NOTE if "healpix_geo" in example.path.read_text() else ""
-        ),
+        RUN_TIP.format(extra=extra_note(example.path.read_text())),
     ]
 
     for block in example.blocks:
@@ -279,7 +302,7 @@ def render(example: Example, present: bool) -> str:
 
 
 def render_cards(examples: Sequence[Example]) -> str:
-    """The card grid that replaces the marker. Nothing else on the page."""
+    """The card grid that replaces a marker. Nothing else on the page."""
     cards = []
     for example in examples:
         thumb = (
@@ -303,7 +326,7 @@ def render_cards(examples: Sequence[Example]) -> str:
 
 
 def inject_cards(examples: Sequence[Example], out: Path) -> None:
-    """Substitute the card grid into the hand-written index page.
+    """Substitute the card grids into the hand-written index page.
 
     The page has already been copied into the output tree by
     scripts/sync-content.mjs. The file is replaced rather than written
@@ -314,17 +337,27 @@ def inject_cards(examples: Sequence[Example], out: Path) -> None:
     if not page.exists():
         raise SystemExit(
             f"[examples] {page} is missing. The index is a normal page: create "
-            f"examples/index.md and put {CARD_MARKER} where the cards go."
+            "examples/index.md and put <!-- examples-cards --> where the cards go."
         )
 
     text = page.read_text()
-    if CARD_MARKER not in text:
-        raise SystemExit(
-            f"[examples] no {CARD_MARKER} in examples/index.md, so there is "
-            "nowhere to put the cards. Add the marker on a line of its own."
-        )
+    placed: List[str] = []
 
-    rendered = text.replace(CARD_MARKER, render_cards(examples))
+    def section(match: re.Match) -> str:
+        first = int(match["first"] or 0)
+        last = int(match["last"]) if match["last"] else sys.maxsize
+        chosen = [e for e in examples if first <= int(e.stem.split("_")[0]) <= last]
+        placed.extend(e.stem for e in chosen)
+        return render_cards(chosen)
+
+    rendered = CARD_MARKER.sub(section, text)
+    wrong = [e.stem for e in examples if placed.count(e.stem) != 1]
+    if wrong:
+        raise SystemExit(
+            f"[examples] not in exactly one section of examples/index.md: "
+            f"{', '.join(wrong)}. Check the numbers in the "
+            "<!-- examples-cards: 01-08 --> markers."
+        )
     page.unlink()  # never write through the serve symlink
     page.write_text(rendered)
 
