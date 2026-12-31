@@ -623,6 +623,18 @@ data_type = "reanalysis"
 product = "oras5"
 realm = "ocean"
 
+[screamv1-cess2]
+root_path = "s3://global-hackathon-27/screamv1"
+drs_format = "waterpark"
+fs_type = "s3"
+[screamv1-cess2.storage_options]
+anon = true
+endpoint_url = "https://s3.waterpark.dkrz.de"
+[screamv1-cess2.defaults]
+data_type = "global-hackathon-27"
+product = "screamv1"
+realm = "screamv1"
+
 # The metadata-crawler dialect of the Waterpark stores, shared by all datasets.
 # bin/waterpark-crawler-config writes the dataset sections and appends this
 # file.

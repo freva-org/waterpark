@@ -1,0 +1,168 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "global-hackathon-27-screamv1",
+  "title": "screamv1",
+  "description": "HEALPix Zarr stores of screamv1.",
+  "license": "other",
+  "keywords": [
+    "HEALPix",
+    "Zarr",
+    "screamv1"
+  ],
+  "providers": [
+    {
+      "name": "e3sm-project",
+      "roles": [
+        "producer"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2019-08-08T00:00:00Z",
+          "2019-08-09T23:00:00Z"
+        ]
+      ]
+    }
+  },
+  "summaries": {
+    "experiment": [
+      "CESS2"
+    ],
+    "model": [
+      "SCREAMv1"
+    ],
+    "variables": [
+      "LongwaveCloudForcing",
+      "RimeWaterPath",
+      "SW_clrsky_flux_dn_at_model_top",
+      "ShortwaveCloudForcing",
+      "T_mid_at_cldtop",
+      "cdnc_at_cldtop",
+      "cl",
+      "cldfrac_ice_at_cldtop",
+      "cldfrac_liq_at_cldtop",
+      "cldfrac_tot_at_cldtop",
+      "cli",
+      "clivi",
+      "cllvi",
+      "clw",
+      "diag_equiv_reflectivity_vert_max",
+      "eff_radius_qc_at_cldtop",
+      "eff_radius_qi_at_cldtop",
+      "evspsbl",
+      "hfls",
+      "hfss",
+      "hur",
+      "hurs",
+      "hus",
+      "huss",
+      "intuaw",
+      "intvaw",
+      "omega_at_2500m_above_surface",
+      "omega_at_5000m_above_surface",
+      "omega_at_7500m_above_surface",
+      "p_mid_at_cldtop",
+      "pr",
+      "pres_msl",
+      "prra",
+      "prsn",
+      "prw",
+      "ps",
+      "qm",
+      "qr",
+      "qrvi",
+      "rlds",
+      "rldscs",
+      "rlus",
+      "rlut",
+      "rlutcs",
+      "rsds",
+      "rsdscs",
+      "rsdt",
+      "rsus",
+      "rsuscs",
+      "rsut",
+      "rsutcs",
+      "sfcWind",
+      "sfcWind100m",
+      "sftlf",
+      "sftof",
+      "ta",
+      "tas",
+      "tauu",
+      "tauv",
+      "ts",
+      "ua",
+      "ua100m",
+      "uas",
+      "va",
+      "va100m",
+      "vas",
+      "wap",
+      "wap500",
+      "wap850",
+      "zg",
+      "zg200",
+      "zg300",
+      "zg500"
+    ],
+    "time_frequency": [
+      "1hr",
+      "3hr"
+    ],
+    "time_aggregation": [
+      "point"
+    ],
+    "version": [
+      "wp1"
+    ],
+    "healpix_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "Waterpark"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Global Hackathon 2027"
+    },
+    {
+      "rel": "item",
+      "href": "./screamv1-cess2-wp1/screamv1-cess2-wp1.json",
+      "type": "application/geo+json",
+      "title": "screamv1-cess2-wp1"
+    }
+  ]
+}

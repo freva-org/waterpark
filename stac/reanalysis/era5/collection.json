@@ -35,26 +35,60 @@
       "interval": [
         [
           "1940-01-01T00:00:00Z",
-          "2026-09-29T23:00:00Z"
+          "2026-09-30T23:00:00Z"
         ]
       ]
     }
   },
   "summaries": {
+    "experiment": [
+      "reanalysis"
+    ],
     "model": [
       "ERA5"
     ],
     "variables": [
+      "cape",
+      "cl",
+      "cli",
+      "clt",
+      "clw",
+      "evspsbl",
+      "hfls",
+      "hfss",
+      "hus",
+      "huss",
+      "orog",
+      "pa",
       "pr",
+      "prsn",
+      "prw",
+      "ps",
       "psl",
+      "rlds",
+      "rlut",
+      "rsds",
+      "rsdt",
+      "rsut",
+      "sftlf",
+      "ta",
       "tas",
+      "tauu",
+      "tauv",
+      "tdps",
+      "ts",
+      "ua",
+      "ua100m",
       "uas",
+      "va",
+      "va100m",
       "vas",
-      "zg"
+      "wa"
     ],
     "time_frequency": [
       "1hr",
       "day",
+      "fx",
       "mon"
     ],
     "time_aggregation": [
@@ -62,7 +96,7 @@
       "point"
     ],
     "version": [
-      "wp0"
+      "wp1"
     ],
     "healpix_levels": [
       0,
@@ -72,7 +106,8 @@
       4,
       5,
       6,
-      7
+      7,
+      8
     ]
   },
   "links": [
@@ -96,9 +131,9 @@
     },
     {
       "rel": "item",
-      "href": "./era5-wp0/era5-wp0.json",
+      "href": "./era5-wp1/era5-wp1.json",
       "type": "application/geo+json",
-      "title": "era5-wp0"
+      "title": "era5-wp1"
     }
   ]
 }

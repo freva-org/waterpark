@@ -29,6 +29,12 @@
       "href": "./regional/catalog.json",
       "type": "application/json",
       "title": "Regional models"
+    },
+    {
+      "rel": "child",
+      "href": "./global-hackathon-27/catalog.json",
+      "type": "application/json",
+      "title": "Global Hackathon 2027"
     }
   ]
 }
