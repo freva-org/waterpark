@@ -1,0 +1,1 @@
+import{n}from"./chunk-AMVFOWMQ.znu94Pz3.js";import{r as t}from"./mermaid-layout-elk.core.Bi3dkWBu.js";var e=class{static{t(this,`ImperativeState`)}constructor(n){this.init=n,this.records=this.init()}static{n(this,`ImperativeState`)}reset(){this.records=this.init()}};export{e as t};
