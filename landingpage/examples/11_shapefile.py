@@ -163,8 +163,7 @@ ax.set_title("monthly means 2022, level 7", fontsize=10)
 ax.grid(alpha=0.3)
 ax.legend(frameon=False)
 
-fig.suptitle("ERA5-Land, Argentina with the Islas Malvinas / Falkland Islands",
-             fontsize=12)
+fig.suptitle("ERA5-Land, Argentina", fontsize=12)
 fig.savefig("11_shapefile.png", dpi=110, bbox_inches="tight", facecolor="white")
 plt.show()
 
